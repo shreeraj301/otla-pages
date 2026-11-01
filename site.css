@@ -76,3 +76,8 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 #stage,#plain{text-transform:lowercase}
 #stage .case,#stage .case *,#plain .case,#plain .case *,#stage input,#stage textarea{text-transform:none}
 #stage button,#plain button,#stage select,#plain select{text-transform:inherit}#stage .case button{text-transform:none}
+/* batch 4: leave-a-note wash fades in over 420ms and out over 0.3s; back link = the 'see all 33' link, wash eases in */
+.ctl.nb .wash{transition:opacity 300ms ease}.ctl.nb:hover .wash,.ctl.nb.hov .wash,.ctl.nb:focus-visible .wash{opacity:1;transition:opacity 420ms cubic-bezier(.2,.72,.24,1)}
+.lnk{transition:background-color 420ms cubic-bezier(.2,.72,.24,1)}
+.backlnk{font-size:19px;white-space:nowrap}.backlnk .arr{display:inline-block;transition:transform 420ms cubic-bezier(.2,.72,.24,1)}.backlnk:hover .arr{transform:translateX(-3px)}
+.sound-toggle{transition:right 600ms cubic-bezier(.2,.72,.24,1)}body.bookopen .sound-toggle{right:14px}

@@ -96,11 +96,11 @@ function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.cla
  const on=()=>{btn.setAttribute('aria-pressed','true');setLbl('on',RM?0:260);dimDiya(0);if(RM){mode='lit';L=1;still();fl.style.opacity=1;return}
   emitting=false;emberA=0;spark.style.transformOrigin='30px 34.5px';spark.setAttribute('opacity',1);A(spark,[{opacity:1,transform:'scale(.4)'},{opacity:1,transform:'scale(1.6)',offset:.4},{opacity:0,transform:'scale(.6)'}],{duration:200,easing:'ease-out'}).then(()=>spark.setAttribute('opacity',0));
   setTimeout(()=>{mode='in';t0=performance.now();vel=6},110)};
- btn.addEventListener('click',()=>{APP.sound=!APP.sound;localStorage.setItem('otla.sound',APP.sound?'on':'off');APP.sfx.push({name:APP.sound?'sound-on':'sound-off',t:performance.now()});APP.sound?on():off();if(!APP.sound)musicStop()});
+ btn.addEventListener('click',()=>{APP.sound=!APP.sound;localStorage.setItem('otla.sound',APP.sound?'on':'off');APP.sfx.push({name:APP.sound?'sound-on':'sound-off',t:performance.now()});APP.sound?on():off();if(!APP.sound&&APP.player&&APP.player.state=='playing')musicPause()});
  if(!APP.sound)off(true);APP.diya=btn}
 // opt-in music player, option C cassette card: tape window with two reels, gold progress line (click or drag to seek), prev / play-pause / next, gold off
 // audio: two or more decks through Web Audio gains; every change is an equal-power crossfade that starts from wherever the gains are right now
-const TRACKS=[{name:'rain on the otla',src:'music/rain-on-the-otla.mp3'},{name:'lamp at eight',src:'music/lamp-at-eight.mp3'}];
+const TRACKS=[{name:'the night yard',where:"you're in the night yard",src:'music/night-yard.mp3'},{name:'the overnight flight',where:"you're on the overnight flight",src:'music/overnight-flight.mp3'}];
 const GOLD='#83531a',XF=3,MVOL=.32;
 function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=958,PY=680,PWd=272,PHt=88;
  const box=H('div',{position:'absolute',left:PX+'px',top:PY+'px',width:PWd+'px',height:PHt+'px',pointerEvents:'auto'},L);P.box=box;
@@ -108,7 +108,10 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  const circ=(g,cx,cy,r,sd,w=1.6)=>{seed(sd);const c=[];for(let k=0;k<=16;k++){const a=k/16*Math.PI*2;c.push([cx+r*Math.cos(a)+jit(.6),cy+r*Math.sin(a)+jit(.6)])}return inkPath(g,smooth(c),{'stroke-width':w})};
  seed(101);inkPath(s,wobRect(1,1,PWd-2,PHt-2,[1,1,1,1],22),{'stroke-width':1.5});seed(102);inkPath(s,wobRect(12,8,248,30,[1,1,1,1],16),{'stroke-width':1.1});
  P.reels=[[32,23,103],[240,23,105]].map(([cx,cy,sd])=>{const g=S('g',{class:'reel',style:`transform-origin:${cx}px ${cy}px`},s);circ(g,cx,cy,8,sd,1.3);circ(g,cx,cy,2.5,sd+1,1);inkPath(g,`M${cx} ${cy-7} L${cx} ${cy-3.5} M${cx+6} ${cy+3.6} L${cx+3} ${cy+1.8} M${cx-6} ${cy+3.6} L${cx-3} ${cy+1.8}`,{'stroke-width':1});return g});
- P.name=H('div',{position:'absolute',left:'50px',top:'11px',width:'172px',textAlign:'center',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'18px',color:C.ink,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'},box,'music, if you like');
+ {const nb=H('div',{position:'absolute',left:'46px',top:'11px',width:'180px',height:'18px'},box);nb.setAttribute('aria-live','polite');const mk=()=>H('div',{position:'absolute',left:0,top:0,width:'180px',textAlign:'center',fontFamily:'Kalam,cursive',fontSize:'14.5px',lineHeight:'18px',color:C.ink,whiteSpace:'nowrap',transition:'opacity 700ms cubic-bezier(.45,.05,.3,1)'},nb);
+  const ly=[mk(),mk()];let cur=0;ly[0].textContent='music, if you like';ly[1].style.opacity=0;
+  // setting textContent crossfades the old line out and the new one in
+  P.name={get textContent(){return ly[cur].textContent},set textContent(v){if(ly[cur].textContent==v)return;if(RM){ly[cur].textContent=v;return}const nx=1-cur;ly[nx].textContent=v;ly[nx].style.opacity=1;ly[cur].style.opacity=0;cur=nx}}}
  // progress line, x 44..228 at y 48; the hit strip is taller than the line
  const X0=44,X1=228,LY=48;seed(107);inkPath(s,`M${X0} ${LY} Q120 47.5 ${X1} ${LY}`,{'stroke-width':.9,opacity:.45});
  P.bar=S('path',{d:`M${X0} ${LY} L${X0} ${LY}`,fill:'none',stroke:GOLD,'stroke-width':2.2,'stroke-linecap':'round'},s);P.knob=circ(S('g',{},s),0,0,3,108,1.4).parentNode;P.knob.setAttribute('transform',`translate(${X0} ${LY})`);
@@ -143,7 +146,7 @@ function fade(d,to,dur){const ctx=APP.player.ctx,g=d.g.gain,from=gNow(d),t=ctx.c
  g.cancelScheduledValues(0);g.setValueAtTime(from,t);try{g.setValueCurveAtTime(curve,t,dur)}catch(e){g.linearRampToValueAtTime(to,t+dur)}d.env={t,d:dur,f};return dur}
 function newDeck(i){const P=APP.player,ctx=musicCtx();const a=new Audio();a.crossOrigin='anonymous';a.preload='auto';a.src=TRACKS[i].src;const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(P.master);const d={a,g,i,env:null};P.decks.push(d);return d}
 function retire(d,dur){d.out=true;fade(d,0,dur);clearTimeout(d.kt);d.kt=setTimeout(()=>{d.a.pause();d.a.removeAttribute('src');try{d.g.disconnect()}catch(e){}const P=APP.player;P.decks=P.decks.filter(x=>x!==d)},dur*1000+200)}
-async function musicTry(i,failed=0,xf=false,loop=false){const P=APP.player;i=((i%TRACKS.length)+TRACKS.length)%TRACKS.length;
+async function musicTry(i,failed=0,xf=false,loop=false){const P=APP.player;if(!APP.sound&&APP.diya)APP.diya.click();i=((i%TRACKS.length)+TRACKS.length)%TRACKS.length;
  const cur=musicDeck();
  // resume a paused deck of the same track instead of restarting it
  if(!xf&&cur&&cur.i==i&&P.state=='paused'){P.state='playing';try{await cur.a.play()}catch(e){}fade(cur,1,.6);musicUI();return}
@@ -158,5 +161,5 @@ function musicSeek(f){f=Math.max(0,Math.min(.995,+f||0));const d=musicDeck();if(
 function musicPause(){const P=APP.player,d=musicDeck();if(!d)return;P.state='paused';fade(d,0,.5);clearTimeout(P.pt);P.pt=setTimeout(()=>{if(P.state=='paused')d.a.pause()},560);musicUI()}
 function musicStop(){const P=APP.player;if(!P)return;P.decks.forEach(d=>{if(!d.out)retire(d,P.ctx?.8:.05)});P.state='idle';P.name.textContent='music, if you like';P.setIcon(false);musicReels();setTimeout(()=>{if(P.state=='idle'){drawProgIdle()}},900)}
 function drawProgIdle(){const P=APP.player;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';P.t1.textContent='0:00'}
-function musicUI(){const P=APP.player;P.name.textContent=TRACKS[P.i].name;P.setIcon(P.state=='playing');musicReels()}
+function musicUI(){const P=APP.player;P.name.textContent=TRACKS[P.i].where;P.setIcon(P.state=='playing');musicReels()}
 function musicReels(){const P=APP.player;P.reels.forEach(r=>r.classList.toggle('spin',P.state=='playing'&&!RM))}

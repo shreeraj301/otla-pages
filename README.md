@@ -7,7 +7,7 @@ a quiet, hand-drawn online library of shreeraj narwade's poetry and stories. you
 - rough ink shelves for poems and stories, drawn in a wobbly hand-inked style
 - real books with spines and covers, opening into pdf spreads rendered from the final books
 - a diya that works as the sound toggle
-- a cassette player with two tracks (rain on the otla, lamp at eight), with smooth crossfades
+- a cassette player with two tracks (the night yard, the overnight flight), with smooth crossfades
 - a writing room and a guestbook wall
 
 ## file structure

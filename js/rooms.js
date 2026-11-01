@@ -38,7 +38,7 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
  const ps=S('svg',{width:W,height:HH,style:'position:absolute;left:0;top:0;overflow:visible;pointer-events:none'},root);out.ps=ps;
  const d=wobRect(BX,BY,BW,BH,[1.4,1.4,1.4,1.4],40);S('path',{d,fill:C.shelfBack},ps);washPath(ps,d,C.mitti,.42);inkPath(ps,d,{'stroke-width':2});inkPath(ps,wobRect(BX+10,BY+10,BW-20,BH-20,[1,1,1,1],40),{'stroke-width':1,opacity:.5});
  const pieces=Q.get('empty')=='writing'?[]:DATA.pieces;
- if(!pieces.length){emptyWall(root,'The wall is bare for now.','New pieces are pinned here as they are written. The shelves next door are full.');return out}
+ if(!pieces.length){emptyWall(root,'The wall is bare for now.','Pieces are pinned here as they are written. The shelves next door are full.');return out}
  // a real pinboard: every piece, in loose staggered rows that overlap, each at its own angle; titles stay clear of the overlaps
  const rows=[];{let i=0;const per=[7,7,7,6,6];per.forEach(n=>{rows.push(pieces.slice(i,i+n));i+=n});if(i<pieces.length)rows[rows.length-1]=rows[rows.length-1].concat(pieces.slice(i))}
  let zi=1;rows.forEach((row,r)=>{const n=row.length,w=112,h=118,x0=BX+16+(r%2?22:0),x1=BX+BW-16-w-(r%2?0:22),step=n>1?(x1-x0)/(n-1):0;
@@ -60,7 +60,6 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
   c.addEventListener('focus',()=>c.style.zIndex=200);c.addEventListener('blur',()=>c.style.zIndex=z);
   c.addEventListener('click',()=>openPiece(p,c));out.cards.push(c)})});
  const all=H('button',{position:'absolute',left:'1064px',top:'122px',pointerEvents:'auto'},root,'see all 33');all.className='lnk hand';all.style.fontSize='19px';all.style.fontFamily='Kalam,cursive';all.addEventListener('click',()=>openAllPieces());
- H('div',{position:'absolute',left:'1064px',top:'160px',width:'150px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'19px',color:C.mittiDeep},root,'newest at eye level, older ones drift lower');
  return out}
 function emptyWall(root,head,line){const card=H('div',{position:'absolute',left:'440px',top:'300px',width:'400px',height:'130px'},root);const s=S('svg',{width:400,height:130,style:'position:absolute;overflow:visible'},card);seed(56);const d=wobRect(0,0,400,130,[1.2,1.2,1.2,1.2],18);S('path',{d,fill:C.raised},s);washPath(s,d,C.wash,.28);inkPath(s,d);
  H('div',{position:'absolute',left:'24px',top:'18px',right:'20px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'27px',color:C.ink},card,head);H('div',{position:'absolute',left:'24px',top:'62px',right:'24px',fontFamily:'Kalam,cursive',fontSize:'14px',lineHeight:'21px',color:C.inkSoft},card,line)}
@@ -87,12 +86,12 @@ function openIndex(){if(APP.indexOpen)return;APP.indexOpen=true;const L=APP.laye
  {const ext=()=>{if(!dr.isConnected)return false;if(!APP.ox&&!APP.oy&&!dr._x)return;dr._x=1;const h=APP.Hx;dr.style.left=-APP.ox+'px';dr.style.top=-APP.oy+'px';dr.style.height=h+'px';
   s.setAttribute('height',h);[...s.querySelectorAll('path')].forEach(p=>p.remove());seed(501);const d2=wobRect(-6,-4,406,h+8,[1,3,1,1],18);S('path',{d:d2,fill:C.raised},s);washPath(s,d2,C.wash,.12);inkPath(s,d2,{'stroke-width':1.6});};ext();APP.fits.add(ext)}
  H('div',{position:'absolute',left:'118px',top:'30px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'40px',color:C.gold},dr,'index');
- const close=ctl(dr,30,34,60,44,'close',502);lampWash(close.s,0,0,60,44,.7,503);seed(504);inkPath(close.s,wobRect(1,1,58,42,[1,1,1,1],12),{'stroke-width':1.4});const ct=S('text',{x:30,y:28,'text-anchor':'middle',fill:C.ink,'font-size':15,'font-family':'Kalam'},close.s);ct.textContent='close';
+ const close={b:H('button',{position:'absolute',left:'40px',top:'44px'},dr,'close')};close.b.className='lnk';close.b.style.fontSize='17px';close.b.setAttribute('aria-label','close');
  let y=118;const item=(t,f,sz=17)=>{const b=H('button',{position:'absolute',left:'40px',top:y+'px'},dr,t);b.className='lnk';b.style.fontSize=sz+'px';b.style.fontFamily="'EB Garamond',serif";b.addEventListener('click',f);y+=sz+22;return b};
  const first=item('poetry shelf',()=>{shut();goRoom(0)},21);item('story shelf',()=>{shut();goRoom(1)},21);item('writing room',()=>{shut();goRoom(2)},21);item('guestbook',()=>{shut();goRoom(3)},21);let going=false;
  y+=10;H('div',{position:'absolute',left:'40px',top:y+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'12.5px',letterSpacing:'.16em',color:C.inkFaint},dr,'top works');y+=26; // top 5 by reads
  DATA.topWorks.list.slice().sort((a,b)=>b.reads-a.reads).slice(0,5).forEach(w=>item(w.t.toLowerCase(),async()=>{if(going)return;going=true;await shut();await openWork(w)},17));
- y+=14;item('privacy',async()=>{if(going)return;going=true;await shut();location.hash='#/privacy'},15);item('say hello',()=>window.open('https://forms.gle/MDfGKvHtJs8fLC7XA','_blank','noopener'),15);
+ y+=14;item('privacy',async()=>{if(going)return;going=true;await shut();location.hash='#/privacy'},15);item('say hello',()=>window.open('https://forms.gle/b6qtMNXZrVwM4N6T7','_blank','noopener'),15);
  H('div',{position:'absolute',left:'40px',top:y-4+'px',fontFamily:'Kalam,cursive',fontSize:'15px',color:C.inkFaint},dr,'opens the contact form in a new tab');
  if(!RM){A(dr,[{transform:'translateX(-420px)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.72,.24,1)'});A(dim,[{opacity:0},{opacity:1}],{duration:500})}
  setTimeout(()=>first.focus({preventScroll:true}),RM?0:300);
