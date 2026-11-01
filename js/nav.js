@@ -27,7 +27,7 @@ function closeAll(){APP.instant=true;APP.busy=false;
  try{if(APP.bookApi&&APP.bookApi.kill)APP.bookApi.kill();[...APP.closers].forEach(f=>{APP.closers.delete(f);try{f()}catch(e){console.error(e)}})}finally{APP.instant=false}
  APP.busy=false;APP.indexOpen=false;APP.pieceApi=null;
  if(APP.layers){[...APP.layers.over.children].forEach(c=>c.remove());APP.layers.over.style.pointerEvents='none';['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k))}
- document.body.classList.remove('bookopen');if(APP.view!='room'){APP.view='room';if(APP.layers)chromeVisible(true,1)}bgInert(false);liveSay('')}
+ document.body.classList.remove('bookopen','pieceopen');if(APP.view!='room'){APP.view='room';if(APP.layers)chromeVisible(true,1)}bgInert(false);liveSay('')}
 // analytics: one pageview per route, on the real path (the hash is invisible to analytics)
 function routePath(){const p=routeParts();if(window.OTLA404)return location.pathname;if(!p.length||p[0]=='poetry')return p[1]?'/poetry/'+p.slice(1).join('/'):'/';return '/'+p.join('/')}
 let lastPV='';function pageview(){const path=routePath();if(path==lastPV)return;lastPV=path;try{const p=routeParts();const route=window.OTLA404?'/404':!p.length?'/':'/'+p[0]+(p[1]?'/[slug]':'')+(p[2]?'/[spread]':'');window.va&&window.va('pageview',{route,path})}catch(e){}}

@@ -34,14 +34,14 @@ function storyRoom(root){const out=shelfRoom(root,'stories');
  // still being written: a pinned card on the middle shelf (07-07 v2)
  const CR={x:420,y:FR.y+FR.h/3+24,w:440,h:136};out.spines=out.spines.filter(sp=>{const hit=sp.x<CR.x+CR.w+14&&sp.x+sp.w>CR.x-14&&sp.y<CR.y+CR.h&&sp.y+sp.h>CR.y;if(hit)sp.el.remove();return !hit});
  const card=H('div',{position:'absolute',left:CR.x+'px',top:CR.y+'px',width:'440px',height:'136px',zIndex:3},root);const s=S('svg',{width:440,height:136,style:'position:absolute;overflow:visible'},card);seed(55);const d=wobRect(0,0,440,136,[1.2,1.2,1.2,1.2],18);S('path',{d,fill:C.raised},s);washPath(s,d,C.wash,.28);inkPath(s,d);washPath(s,'M214 2 Q220 -4 226 2 Q228 9 220 11 Q212 9 214 2Z',C.terra,.85);
- H('div',{position:'absolute',left:'22px',top:'16px',right:'20px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'26px',color:C.ink},card,'The stories are still being written.');
+ H('div',{position:'absolute',left:'22px',top:'16px',right:'20px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'26px',color:C.ink},card,'the stories are still being written.');
  H('div',{position:'absolute',left:'22px',top:'60px',right:'22px',fontFamily:'Kalam,cursive',fontSize:'14.5px',lineHeight:'22px',color:C.inkSoft},card,'Story books will land on these shelves as they are finished. The poetry shelf is full in the meantime.');
  return out}
 function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;seed(303);
  const ps=S('svg',{width:W,height:HH,style:'position:absolute;left:0;top:0;overflow:visible;pointer-events:none'},root);out.ps=ps;
  const d=wobRect(BX,BY,BW,BH,[1.4,1.4,1.4,1.4],40);S('path',{d,fill:C.shelfBack},ps);washPath(ps,d,C.mitti,.42);inkPath(ps,d,{'stroke-width':2});inkPath(ps,wobRect(BX+10,BY+10,BW-20,BH-20,[1,1,1,1],40),{'stroke-width':1,opacity:.5});
  const pieces=Q.get('empty')=='writing'?[]:DATA.pieces;
- if(!pieces.length){emptyWall(root,'The wall is bare for now.','Pieces are pinned here as they are written. The shelves next door are full.');return out}
+ if(!pieces.length){emptyWall(root,'the wall is bare for now.','pieces are pinned here as they are written. the shelves next door are full.');return out}
  // a real pinboard: every piece, in loose staggered rows that overlap, each at its own angle; titles stay clear of the overlaps
  const rows=[];{let i=0;const per=[7,7,7,7,7];per.forEach(n=>{rows.push(pieces.slice(i,i+n));i+=n});if(i<pieces.length)rows[rows.length-1]=rows[rows.length-1].concat(pieces.slice(i))}
  let zi=1;rows.forEach((row,r)=>{const n=row.length,w=112,h=118,x0=BX+16+(r%2?22:0),x1=BX+BW-16-w-(r%2?0:22),step=n>1?(x1-x0)/(n-1):0;
@@ -62,7 +62,7 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
   c.addEventListener('pointerleave',()=>{if(APP.busy)return;A(c,[{transform:lifted},{transform:`rotate(${rot}deg)`}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'}).then(()=>{if(!c.matches(':hover'))c.style.zIndex=z})});
   c.addEventListener('focus',()=>c.style.zIndex=200);c.addEventListener('blur',()=>c.style.zIndex=z);
   c.addEventListener('click',()=>openPiece(p,c));out.cards.push(c)})});
- const all=H('button',{position:'absolute',left:'1064px',top:'122px',pointerEvents:'auto'},root,'see all '+pieces.length);all.className='lnk hand';all.style.fontSize='19px';all.style.fontFamily='Kalam,cursive';all.addEventListener('click',()=>openAllPieces());
+ const all=H('button',{position:'absolute',left:'1064px',top:'122px',pointerEvents:'auto'},root,'see all '+pieces.length);all.className='lnk hand seeall';all.style.fontSize='19px';all.style.fontFamily='Kalam,cursive';all.addEventListener('click',()=>openAllPieces());
  return out}
 function emptyWall(root,head,line){const card=H('div',{position:'absolute',left:'440px',top:'300px',width:'400px',height:'130px'},root);const s=S('svg',{width:400,height:130,style:'position:absolute;overflow:visible'},card);seed(56);const d=wobRect(0,0,400,130,[1.2,1.2,1.2,1.2],18);S('path',{d,fill:C.raised},s);washPath(s,d,C.wash,.28);inkPath(s,d);
  H('div',{position:'absolute',left:'24px',top:'18px',right:'20px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'27px',color:C.ink},card,head);H('div',{position:'absolute',left:'24px',top:'62px',right:'24px',fontFamily:'Kalam,cursive',fontSize:'14px',lineHeight:'21px',color:C.inkSoft},card,line)}
@@ -83,7 +83,7 @@ const walk=dir=>goRoom(APP.room+dir,dir);
 // Index drawer (07-25): rooms, works, privacy, say hello. Esc or Close returns focus to the Index button
 function openIndex(){if(APP.indexOpen)return;APP.indexOpen=true;const L=APP.layers.over;L.style.pointerEvents='auto';
  const dim=bleed(H('div',{position:'absolute',inset:0,background:'rgba(233,224,206,.55)'},L));
- const dr=H('div',{position:'absolute',left:'0px',top:0,width:'400px',height:HH+'px'},L);dr.setAttribute('role','dialog');dr.setAttribute('aria-label','Index');const relT=trapFocus(dr);
+ const dr=H('div',{position:'absolute',left:'0px',top:0,width:'400px',height:HH+'px'},L);dr.setAttribute('role','dialog');dr.setAttribute('aria-label','index');const relT=trapFocus(dr);
  const s=S('svg',{width:400,height:HH,style:'position:absolute;overflow:visible'},dr);seed(501);const d=wobRect(-6,-4,406,HH+8,[1,3,1,1],18);S('path',{d,fill:C.raised},s);washPath(s,d,C.wash,.12);inkPath(s,d,{'stroke-width':1.6});
  // wide screens: the drawer docks to the viewport's left edge and runs full height (contents sit at its top, as on 16:10)
  {const ext=()=>{if(!dr.isConnected)return false;if(!APP.ox&&!APP.oy&&!dr._x)return;dr._x=1;const h=APP.Hx;dr.style.left=-APP.ox+'px';dr.style.top=-APP.oy+'px';dr.style.height=h+'px';

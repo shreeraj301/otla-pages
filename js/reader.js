@@ -14,6 +14,8 @@ function trinketPlan(id,SH,top,bot){const key=id+'|'+SH;if(TRK_PLAN.by[key])retu
 async function openPiece(p,card,fromList){if(APP.busy)return;const opener=document.activeElement;APP.busy=true;APP.view='piece';chromeVisible(false,400);
  if(!navigator.onLine){APP.busy=false;if(fromList){APP.view='list'}else{APP.view='room';chromeVisible(true)}return offlinePiece(p)}
  const L=APP.layers.over;L.style.pointerEvents='auto';const root=H('div',{position:'absolute',inset:0},L);
+ // QA fix: an opened piece gets its own address (/writing/<slug>), so it can be shared and Back closes it
+ document.body.classList.add('pieceopen');const pslug=p.id||DATA.slug(p.t);if(!NAV.fromRoute){navPush('#/writing/'+pslug);pageview()}
  // unpin: the card floats to the middle and fades as the scroll unrolls
  if(!RM&&card){const r=card.getBoundingClientRect(),sr=stageRect();const g=card.cloneNode(true);g.style.position='absolute';g.style.left=(r.left-sr.left)/APP.scale+'px';g.style.top=(r.top-sr.top)/APP.scale+'px';g.style.zIndex=30;root.appendChild(g);card.style.visibility='hidden';
   await A(g,[{transform:card.style.transform},{transform:'translate('+(576-(r.left-sr.left)/APP.scale)+'px,'+(250-(r.top-sr.top)/APP.scale)+'px) rotate(0deg) scale(1.3)',opacity:1,offset:.7},{transform:'translate('+(576-(r.left-sr.left)/APP.scale)+'px,'+(250-(r.top-sr.top)/APP.scale)+'px) scale(1.4)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.72,.24,1)'});g.remove()}
@@ -51,7 +53,7 @@ const Ts=spec.map(([n,x,y,sz,trig,fl,full],i)=>{const wrap=H('div',{position:'ab
  const rollT=H('div',{position:'absolute',left:X-12+'px',top:TOP+'px',zIndex:5,pointerEvents:'none'},root),rollB=H('div',{position:'absolute',left:X-12+'px',top:BOT+'px',zIndex:5,pointerEvents:'none'},root);
  const drawRoll=(e,dia,sd)=>{seed(sd);e.innerHTML='';e.appendChild(rollSVG(Wd+24,dia));e.style.transform=`translateY(${-dia/2}px)`};
  const TX=X+Wd+24,TY=TOP+24,TL=BOT-TOP-48;const th=H('div',{left:TX-22+'px',top:TY-14+'px',width:'44px',height:TL+28+'px'},root);th.className='thread';
- th.setAttribute('role','scrollbar');th.setAttribute('aria-orientation','vertical');th.setAttribute('aria-valuemin',0);th.setAttribute('aria-valuemax',100);th.setAttribute('aria-valuenow',0);th.setAttribute('aria-label','Reading progress');th.tabIndex=0;
+ th.setAttribute('role','scrollbar');th.setAttribute('aria-orientation','vertical');th.setAttribute('aria-valuemin',0);th.setAttribute('aria-valuemax',100);th.setAttribute('aria-valuenow',0);th.setAttribute('aria-label','reading progress');th.tabIndex=0;
  const ts=S('svg',{width:44,height:TL+28,style:'overflow:visible;display:block'},th);seed(12);inkPath(ts,wobRect(2,2,40,TL+24,[1.2,1.2,1.2,1.2],16),{stroke:C.lamp,'stroke-width':2,class:'ring'});
  const P=[];for(let yy=14;yy<=TL+14;yy+=24)P.push([22+Math.sin(yy/60)*4+jit(1.2),yy]);P[P.length-1][1]=TL+14;const d=smooth(P,false);
  inkPath(ts,d,{stroke:C.pencil,'stroke-width':1.3,'stroke-dasharray':'3 5'});const line=inkPath(ts,d,{stroke:C.lamp,pathLength:1,'stroke-dasharray':1,'stroke-dashoffset':1,class:'line'});
@@ -78,9 +80,9 @@ const Ts=spec.map(([n,x,y,sz,trig,fl,full],i)=>{const wrap=H('div',{position:'ab
  const outside=e=>{if(!root.isConnected){document.removeEventListener('pointerdown',outside,true);return}if(APP.busy||e.button>0)return;const t=e.target;if(sc.contains(t)||th.contains(t)||tab.contains(t)||(APP.layers.top&&APP.layers.top.contains(t)&&!root.contains(t)))return;back()};document.addEventListener('pointerdown',outside,true);
  if(!RM)await Promise.all([A(sc,[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:900,easing:'cubic-bezier(.2,.72,.24,1)'}),A(rollB,[{transform:'translateY(-'+(VH)+'px)'},{transform:'translateY(-29px)'}],{duration:900,easing:'cubic-bezier(.2,.72,.24,1)'})]);
  sc.focus({preventScroll:true});const relT=trapFocus(root);APP.busy=false;
- async function back(){if(APP.busy)return;APP.busy=true;relT(false);document.removeEventListener('keydown',keys);document.removeEventListener('pointerdown',outside,true);if(!RM){await A(root,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14px)'}],{duration:500,easing:'cubic-bezier(.45,.05,.3,1)'})}
-  root.remove();if(fromList){APP.view='list';APP.busy=false;APP.justBack=true;setTimeout(()=>APP.justBack=false,0);fromList();if(opener&&opener.isConnected)opener.focus({preventScroll:true});return}L.style.pointerEvents='none';if(card){card.style.visibility='visible';if(!RM)A(card,[{opacity:0},{opacity:1}],{duration:500})}APP.view='room';APP.busy=false;chromeVisible(true,500);card&&card.focus({preventScroll:true})}
- APP.pieceApi={sc,th,glide,back,tab}}
+ async function back(fromPop){if(APP.busy)return;APP.busy=true;if(fromPop!==true)navClose('#/writing');relT(false);document.removeEventListener('keydown',keys);document.removeEventListener('pointerdown',outside,true);if(!RM){await A(root,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14px)'}],{duration:500,easing:'cubic-bezier(.45,.05,.3,1)'})}
+  root.remove();document.body.classList.remove('pieceopen');if(APP.pieceApi&&APP.pieceApi.sc===sc)APP.pieceApi=null;if(fromList){APP.view='list';APP.busy=false;APP.justBack=true;setTimeout(()=>APP.justBack=false,0);fromList();if(opener&&opener.isConnected)opener.focus({preventScroll:true});return}L.style.pointerEvents='none';if(card){card.style.visibility='visible';if(!RM)A(card,[{opacity:0},{opacity:1}],{duration:500})}APP.view='room';APP.busy=false;chromeVisible(true,500);card&&card.focus({preventScroll:true})}
+ APP.pieceApi={sc,th,glide,back,tab,slug:pslug}}
 // back: the same ink-underlined link as 'see all 33' (hand font, lamp wash on hover), always top left of the frame
 function backTabCtl(parent,x,y,onBack){const b=H('button',{position:'absolute',left:'40px',top:'30px',zIndex:8,pointerEvents:'auto'},parent,'<span class="arr">&larr;</span> back');b.className='lnk hand backlnk';b.setAttribute('aria-label','back');
  b.addEventListener('click',onBack);b.addEventListener('keydown',e=>{if(e.key=='Escape')onBack()});return b}

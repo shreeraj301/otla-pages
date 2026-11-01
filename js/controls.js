@@ -1,13 +1,13 @@
 // Room chrome: Index (option D), titles, edge arrows, flower marks, diya sound toggle (G5), music player, footer
-const ROOMS=[{id:'poetry',title:'the poetry shelf',help:'Poems in their own spines, waiting to be pulled down and read slowly.',name:'poetry shelf'},
- {id:'stories',title:'the story shelf',help:'Longer tales, bound and shelved for a quiet evening.',name:'story shelf'},
- {id:'writing',title:'the writing room',help:'Poems and essays, pinned where the light is good.',name:'writing room'},
- {id:'guestbook',title:'the guestbook wall',help:'Leave a note for whoever comes in after you.',name:'guestbook'}];
+const ROOMS=[{id:'poetry',title:'the poetry shelf',help:'poems in their own spines, waiting to be pulled down and read slowly.',name:'poetry shelf'},
+ {id:'stories',title:'the story shelf',help:'longer tales, bound and shelved for a quiet evening.',name:'story shelf'},
+ {id:'writing',title:'the writing room',help:'poems and essays, pinned where the light is good.',name:'writing room'},
+ {id:'guestbook',title:'the guestbook wall',help:'leave a note for whoever comes in after you.',name:'guestbook'}];
 function ctl(parent,x,y,w,h,label,sd){const b=H('button',{left:x+'px',top:y+'px',width:w+'px',height:h+'px',pointerEvents:'auto'},parent);b.className='ctl';b.setAttribute('aria-label',label);ring(b,w,h,sd);
  const s=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,class:'face',style:'overflow:visible;display:block'},b);return {b,s}}
 function buildChrome(){const L=APP.layers.chrome;const ch=APP.chrome={};
  // Index, option D: scribbled three-line mark and the hand word, roughed lamp wash on hover
- const ix=ctl(L,30,26,108,46,'Index',31);lampWash(ix.s,2,4,104,38,.7,31);seed(32);
+ const ix=ctl(L,30,26,108,46,'index',31);lampWash(ix.s,2,4,104,38,.7,31);seed(32);
  [14,22,30].forEach((y,i)=>inkPath(ix.s,scrib(12,y,24-(i==1?3:0),.7,9),{'stroke-width':2}));
  const t=S('text',{x:46,y:30,fill:C.mittiDeep,'font-size':21,'font-family':'Kalam'},ix.s);t.textContent='index';
  ix.b.addEventListener('click',()=>openIndex());ch.index=ix.b;
@@ -15,7 +15,7 @@ function buildChrome(){const L=APP.layers.chrome;const ch=APP.chrome={};
  ch.title=H('div',{position:'absolute',left:'150px',top:'18px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'44px',lineHeight:'52px',color:C.ink,whiteSpace:'nowrap'},L);
  ch.help=H('div',{position:'absolute',left:'153px',top:'72px',fontFamily:'Kalam,cursive',fontSize:'15px',color:C.inkSoft,whiteSpace:'nowrap'},L);
  // edge arrows
- const arrow=(dir)=>{const x=dir<0?14:W-14-48;const a=ctl(L,x,372,48,60,dir<0?'Previous room':'Next room',40+dir);lampWash(a.s,4,8,40,44,.65,44+dir);seed(50+dir);
+ const arrow=(dir)=>{const x=dir<0?14:W-14-48;const a=ctl(L,x,372,48,60,dir<0?'previous room':'next room',40+dir);lampWash(a.s,4,8,40,44,.65,44+dir);seed(50+dir);
   const d=dir<0?`M30 16 Q22 24 17 30 Q23 37 30 45`:`M18 16 Q26 24 31 30 Q25 37 18 45`;inkPath(a.s,d,{'stroke-width':2.4});
   a.b.addEventListener('click',()=>walk(dir));return a.b};ch.prev=arrow(-1);ch.next=arrow(1);
  const MARK_TILT=[-18,27,-31,12];const PASTEL=['#f1bfb4','#bcd9b8','#f3d98e','#cdbfe6']; // fixed tilt per flower, rotated about its own centre
@@ -119,7 +119,7 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  P.bar=S('path',{d:`M${X0} ${LY} L${X0} ${LY}`,fill:'none',stroke:GOLD,'stroke-width':2.2,'stroke-linecap':'round'},s);P.knob=circ(S('g',{},s),0,0,3,108,1.4).parentNode;P.knob.setAttribute('transform',`translate(${X0} ${LY})`);
  P.t0=H('div',{position:'absolute',left:'10px',top:'40px',width:'32px',fontFamily:'Kalam,cursive',fontSize:'11px',lineHeight:'14px',color:C.inkSoft},box,'0:00');
  P.t1=H('div',{position:'absolute',left:'230px',top:'40px',width:'32px',textAlign:'right',fontFamily:'Kalam,cursive',fontSize:'11px',lineHeight:'14px',color:C.inkSoft},box,'0:00');
- const hit=H('div',{position:'absolute',left:X0-6+'px',top:LY-9+'px',width:X1-X0+12+'px',height:'18px',cursor:'pointer',touchAction:'none'},box);hit.setAttribute('role','slider');hit.setAttribute('aria-label','seek');hit.tabIndex=0;P.seek=hit;seekAria(0,0);
+ /* QA fix: the seek box sits 3px higher so it ends where the player buttons begin */const hit=H('div',{position:'absolute',left:X0-6+'px',top:LY-12+'px',width:X1-X0+12+'px',height:'18px',cursor:'pointer',touchAction:'none'},box);hit.setAttribute('role','slider');hit.setAttribute('aria-label','seek');hit.tabIndex=0;P.seek=hit;seekAria(0,0);
  const frac=e=>{const r=hit.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left-6*r.width/(X1-X0+12))/(r.width*(X1-X0)/(X1-X0+12))))};let drag=null;
  hit.addEventListener('pointerdown',e=>{const d=musicDeck();if(!d||!isFinite(d.a.duration))return;e.preventDefault();hit.setPointerCapture(e.pointerId);drag=frac(e);drawProg(drag)});
  hit.addEventListener('pointermove',e=>{if(drag==null)return;drag=frac(e);drawProg(drag)});
@@ -130,9 +130,9 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  const y=54,z=30;const icon=(x,lab,sd,draw)=>{const c=ctl(box,x,y,z,z,lab,sd);lampWash(c.s,0,0,z,z,.6,sd+1);draw(c.s);return c.b};
  const prevD=g=>{inkPath(g,`M${z*.26} ${z*.24} L${z*.27} ${z*.76}`,{'stroke-width':1.6});inkPath(g,`M${z*.76} ${z*.24} L${z*.36} ${z*.5} L${z*.76} ${z*.76} Z`,{'stroke-width':1.6})};
  const nextD=g=>{inkPath(g,`M${z*.74} ${z*.24} L${z*.73} ${z*.76}`,{'stroke-width':1.6});inkPath(g,`M${z*.24} ${z*.24} L${z*.64} ${z*.5} L${z*.24} ${z*.76} Z`,{'stroke-width':1.6})};
- P.prevB=icon(80,'Previous song',111,prevD);P.nextB=icon(162,'Next song',113,nextD);
- const pb=ctl(box,121,y,z,z,'Play music',115);lampWash(pb.s,-2,-2,z+4,z+4,.6,116);circ(pb.s,z/2,z/2,15,109);P.icon=inkPath(pb.s,'',{'stroke-width':1.7});P.btn=pb.b;
- P.setIcon=pl=>{P.icon.setAttribute('d',pl?`M${z*.38} ${z*.27} L${z*.37} ${z*.73} M${z*.62} ${z*.27} L${z*.63} ${z*.73}`:`M${z*.36} ${z*.26} L${z*.76} ${z*.5} L${z*.36} ${z*.74} Z`);pb.b.setAttribute('aria-label',pl?'Pause music':'Play music')};P.setIcon(false);
+ P.prevB=icon(80,'previous song',111,prevD);P.nextB=icon(162,'next song',113,nextD);
+ const pb=ctl(box,121,y,z,z,'play music',115);lampWash(pb.s,-2,-2,z+4,z+4,.6,116);circ(pb.s,z/2,z/2,15,109);P.icon=inkPath(pb.s,'',{'stroke-width':1.7});P.btn=pb.b;
+ P.setIcon=pl=>{P.icon.setAttribute('d',pl?`M${z*.38} ${z*.27} L${z*.37} ${z*.73} M${z*.62} ${z*.27} L${z*.63} ${z*.73}`:`M${z*.36} ${z*.26} L${z*.76} ${z*.5} L${z*.36} ${z*.74} Z`);pb.b.setAttribute('aria-label',pl?'pause music':'play music')};P.setIcon(false);
  const off=H('button',{position:'absolute',left:'204px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,pointerEvents:'auto'},box,'<span style="border-bottom:1px solid '+GOLD+'">music off</span>');off.className='lnk hit tap';tap44(off,{down:true});off.style.color=GOLD;P.off=off;
  [pb.b,P.prevB,P.nextB].forEach(b=>b.classList.add('pctl'));pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
  // track lengths are read up front (metadata only), so the time shows even before anything plays
@@ -143,7 +143,7 @@ const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(
 function seekAria(cur,dur){const h=APP.player&&APP.player.seek;if(!h)return;dur=isFinite(dur)?Math.round(dur):0;cur=Math.round(Math.min(cur||0,dur));h.setAttribute('aria-valuemin','0');h.setAttribute('aria-valuemax',String(dur));h.setAttribute('aria-valuenow',String(cur));h.setAttribute('aria-valuetext',fmt(cur)+' of '+fmt(dur))}
 function drawProg(f){const P=APP.player,d=musicDeck();const x=44+184*f;P.bar.setAttribute('d',`M44 48 L${x.toFixed(1)} 48`);P.knob.setAttribute('transform',`translate(${x.toFixed(1)} 48)`);if(d&&isFinite(d.a.duration)){P.t0.textContent=fmt(f*d.a.duration);P.t1.textContent=fmt(d.a.duration);seekAria(f*d.a.duration,d.a.duration)}}
 function musicDeck(){const P=APP.player;return P&&P.decks.filter(d=>!d.out).slice(-1)[0]}
-function musicCtx(){const P=APP.player;if(!P.ctx){const AC=window.AudioContext||window.webkitAudioContext;P.ctx=new AC();P.master=P.ctx.createGain();P.master.gain.value=MVOL;P.master.connect(P.ctx.destination)}if(P.ctx.state=='suspended')P.ctx.resume();return P.ctx}
+function musicCtx(){const P=APP.player;if(!P.ctx){const AC=window.AudioContext||window.webkitAudioContext;P.ctx=new AC();P.master=P.ctx.createGain();P.master.gain.value=MVOL;P.master.connect(P.ctx.destination)}if(P.ctx.state=='suspended')P.ctx.resume().catch(()=>{});return P.ctx}
 // gain envelope bookkeeping so a new fade always starts from the exact current level (no dip, no jump on rapid presses)
 function gNow(d){const c=APP.player.ctx.currentTime,e=d.env;if(!e)return d.g.gain.value;const p=Math.max(0,Math.min(1,(c-e.t)/e.d));return e.f(p)}
 function fade(d,to,dur){const ctx=APP.player.ctx,from=gNow(d),t=ctx.currentTime+.01;let g=d.g.gain;
@@ -168,7 +168,8 @@ async function musicTry(i,failed=0,xf=false,loop=false){const P=APP.player;if(!A
 // next and previous work in every state: the line and the time switch at once, then the track starts (or crossfades if one is playing)
 function musicSkip(dir){const P=APP.player;const i=((P.i+dir)%TRACKS.length+TRACKS.length)%TRACKS.length;P.i=i;P.name.textContent=TRACKS[i].where;
  const du=TRACKS[i].dur;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';P.t1.textContent=isFinite(du)?fmt(du):'0:00';
- musicTry(i,0,true)}
+ // QA fix: rapid presses only move the line; the track starts 220ms after the last press, so no pile of half-loaded decks
+ clearTimeout(P.skt);P.skt=setTimeout(()=>musicTry(P.i,0,true),220)}
 function musicSeek(f){f=Math.max(0,Math.min(.995,+f||0));const d=musicDeck();if(!d||!isFinite(d.a.duration))return;const P=APP.player;if(P.state!='playing'){d.a.currentTime=f*d.a.duration;drawProg(f);return}
  // short gentle dip around the jump
  fade(d,0,.18);clearTimeout(P.st);P.st=setTimeout(()=>{d.a.currentTime=f*d.a.duration;d.looping=false;fade(d,1,.35)},200)}
@@ -180,9 +181,4 @@ function musicReels(){const P=APP.player;P.reels.forEach(r=>r.classList.toggle('
 
 // batch 7: a small text control gets a real 44x44 css px box (at the current stage scale) from padding,
 // with an equal negative margin so the words do not move; the underline and hover tint sit on the inner span
-function tap44(el,o={}){const f=()=>{if(!el.isConnected)return;const s=APP.scale||1,need=44/s;el.style.padding='0';el.style.margin='0';const w=el.offsetWidth,h=el.offsetHeight;const px=Math.max(0,(need-w)/2),py=Math.max(0,(need-h)/2);let up=0;el.style.padding=py.toFixed(2)+'px '+px.toFixed(2)+'px';el.style.margin=(-py).toFixed(2)+'px '+(-px).toFixed(2)+'px';
- // o.down: grow only downward and sideways, so the box never covers what sits just above (the seek line over music off)
- if(o.down){el.style.paddingTop='0';el.style.paddingBottom=(2*py).toFixed(2)+'px';el.style.marginTop='0';el.style.marginBottom=(-2*py).toFixed(2)+'px';return}
- // near the bottom of the stage (the footer) the box grows upward instead, so it never hangs off the page
- const st=document.getElementById('stage'),lim=st?Math.min(innerHeight,st.getBoundingClientRect().bottom):innerHeight,over=(el.getBoundingClientRect().bottom-lim)/s;if(over>0){up=Math.min(py,over+1);el.style.paddingTop=(py+up).toFixed(2)+'px';el.style.paddingBottom=(py-up).toFixed(2)+'px';el.style.marginTop=(-py-up).toFixed(2)+'px';el.style.marginBottom=(-py+up).toFixed(2)+'px'}};
- el.style.display=el.tagName=='A'?'inline-block':el.style.display;el.style.boxSizing='content-box';requestAnimationFrame(f);document.fonts&&document.fonts.ready.then(f);APP.fits.add(f)}
+function tap44(el,o={}){el.style.padding='0';el.style.margin='0';el.classList.add('hit44');if(o.down)el.classList.add('down');if(el.tagName=='A')el.style.display='inline-block';APP.fits.add(()=>window.hitcap&&hitcap())}

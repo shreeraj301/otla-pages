@@ -88,7 +88,7 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 .idxlink:focus-visible{box-shadow:0 0 0 1.5px #2e2a26}
 
 /* batch 7: every control gets at least a 44x44 css px hit area through an invisible centred box; --s is the stage scale, set in fit() */
-.lnk::after,.ctl::after,.sound-toggle::after,.hit::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(44px / var(--s,1)));height:max(100%,calc(44px / var(--s,1)));transform:translate(-50%,-50%);background:transparent}
+.lnk::after,.ctl::after,.sound-toggle::after,.hit::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(44px / var(--s,1)));height:max(100%,calc(44px / var(--s,1)));transform:translate(-50%,-50%);background:transparent;clip-path:inset(var(--hct,0px) var(--hcr,0px) var(--hcb,0px) var(--hcl,0px))}
 .lnk{position:relative}
 /* touch screens: book titles stay visible beside the spine */
 @media (hover:none){.spine-lab{opacity:1!important}}
@@ -99,3 +99,13 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 /* player buttons sit 41px apart: cap each tap box to that pitch and start it below the seek line, so neighbours never steal each other's taps */
 .ctl.pctl::after{top:3px;width:min(max(100%,calc(44px / var(--s,1))),41px);height:min(max(calc(100% - 3px),calc(44px / var(--s,1))),46px);transform:translateX(-50%)}
 .lnk.tap::after{display:none}
+
+/* QA fix batch: tap44 controls use the same centred 44px box as everything else, so hitcap.js can trim every box to half the gap to its neighbours */
+.hit44{position:relative}
+.hit44.hit44.hit44::after{display:block;content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(44px / var(--s,1)));height:max(100%,calc(44px / var(--s,1)));transform:translate(-50%,-50%);background:transparent;clip-path:inset(var(--hct,0px) var(--hcr,0px) var(--hcb,0px) var(--hcl,0px))}
+.hit44.down.down.down::after{top:0;transform:translateX(-50%)}
+/* writing board: a card under the pointer or keyboard comes to the front; positions never change */
+.card:hover,.card:focus-visible,.card.hov{z-index:40!important}
+/* QA fix: 'see all' fades with the rest of the room while a piece is open */
+.seeall{transition:opacity 400ms ease}body.pieceopen .seeall{opacity:0;pointer-events:none!important}
+button svg,button svg *{pointer-events:none}

@@ -5,6 +5,8 @@ async function route(){if(NAV.skip){NAV.skip--;seoSync();pageview();return}
  // the url only moved within what is already open (a page turn): nothing to do
  if(APP.bookApi&&APP.bookApi.slug&&id=='poetry'&&slug==APP.bookApi.slug){if(APP.bookApi.goto&&spread)APP.bookApi.goto(Math.max(0,+spread-1));pageview();return}
  if(APP.pieceApi&&APP.pieceApi.slug&&id=='writing'&&slug==APP.pieceApi.slug){pageview();return}
+ // Back from an open piece to /writing: the piece closes with its own animation instead of being torn down
+ if(APP.pieceApi&&APP.pieceApi.slug&&id=='writing'&&!slug&&(APP.view=='piece'||APP.view=='list')&&document.contains(APP.pieceApi.sc)){const api=APP.pieceApi;const go=(n=0)=>{if(APP.pieceApi!==api)return;if(APP.busy&&n<40)return setTimeout(()=>go(n+1),100);api.back(true)};go();pageview();return}
  closeAll();
  if(id=='privacy'){privacyPage();pageview();return}
  const i=ROOMS.findIndex(r=>r.id==id);if(i<0){notFound();pageview();return}
@@ -39,7 +41,7 @@ async function start(){
  document.addEventListener('keydown',e=>{if(APP.view!='room'||APP.indexOpen||e.target.closest('input,textarea,select'))return;if(e.key=='ArrowRight')walk(1);if(e.key=='ArrowLeft')walk(-1)});
  {let sx=null,sy=0,st=0;document.addEventListener('touchstart',e=>{if(e.touches.length!=1||APP.view!='room'||APP.indexOpen){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=performance.now()},{capture:true,passive:true});
  document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.6&&performance.now()-st<900)walk(dx<0?1:-1)},{capture:true,passive:true})}
- addEventListener('offline',()=>toast('You are offline. Visited rooms still open.'));window.__ready=true}
+ addEventListener('offline',()=>toast('you are offline. visited rooms still open.'));window.__ready=true}
 start();
 
 // print (10-04 rule 1): the open piece prints as its text edition with title and URL; rooms, player and notes stay off paper
