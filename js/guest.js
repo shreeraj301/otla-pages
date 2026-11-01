@@ -1,6 +1,6 @@
 // Guestbook wall: approved notes among filler notes, pinned welcome, leave a note (validation, 3 per 10 minutes, offline kept, draft kept, waiting for approval)
 // guestbook notes to a google sheet: paste the apps script web app url here (see tools/guestbook-sheet.gs). empty keeps notes on this device only.
-const SHEET_URL='';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbztbmF-B-day1uuXX-Qwoj4trrDp_CVOjXDedpRXD32LgzvFRXY-Sqesx0WGyINMaU/exec';
 // note names and words are visitor text: always set as text, never as html
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function txt(e,t){e.textContent=t==null?'':String(t);return e}
