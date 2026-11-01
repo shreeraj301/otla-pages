@@ -69,8 +69,8 @@ function renderRoom(i){const root=H('div',{position:'absolute',left:0,top:0,widt
  if(!navigator.onLine&&!APP.visited.has(i)){offlineRoom(root,i);return {root}}
  APP.visited.add(i);try{return Object.assign(ROOMFN[i](root)||{},{root})}catch(e){console.error(e);root.innerHTML='';flicker(root);return {root}}}
 let walking=null,queued=null;
-async function goRoom(i,dir){if(APP.view!='room')return;if(walking){queued=[i,dir];return}i=(i+4)%4;if(i==APP.room&&APP.cur)return;liveSay('Now in the '+ROOMS[i].name.toLowerCase());
- dir=dir||(((i-APP.room+4)%4)<=2?1:-1);const old=APP.cur;APP.room=i;history.replaceState(null,'','#/'+ROOMS[i].id);
+async function goRoom(i,dir,quiet){if(APP.view!='room')return;if(walking){queued=[i,dir,quiet];return}i=(i+4)%4;if(i==APP.room&&APP.cur)return;liveSay('Now in the '+ROOMS[i].name.toLowerCase());
+ dir=dir||(((i-APP.room+4)%4)<=2?1:-1);const old=APP.cur;APP.room=i;if(quiet)navRep('#/'+ROOMS[i].id);else navPush('#/'+ROOMS[i].id);if(!quiet)pageview();
  const nw=renderRoom(i);APP.cur=nw;setChrome(i,!!old);
  if(old&&!RM){walking=1;const o={duration:900,easing:'cubic-bezier(.45,.05,.3,1)'};A(APP.tint,[{opacity:getComputedStyle(APP.tint).opacity},{opacity:0}],{duration:400});
   await Promise.all([A(old.root,[{transform:'none',opacity:1},{transform:`translateX(${-dir*W*.6}px)`,opacity:0}],o),A(nw.root,[{transform:`translateX(${dir*W*.6}px)`,opacity:0},{transform:'none',opacity:1}],o)]);
@@ -91,7 +91,7 @@ function openIndex(){if(APP.indexOpen)return;APP.indexOpen=true;const L=APP.laye
  const first=item('poetry shelf',()=>{shut();goRoom(0)},21);item('story shelf',()=>{shut();goRoom(1)},21);item('writing room',()=>{shut();goRoom(2)},21);item('guestbook',()=>{shut();goRoom(3)},21);let going=false;
  y+=10;H('div',{position:'absolute',left:'40px',top:y+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'12.5px',letterSpacing:'.16em',color:C.inkFaint},dr,'top works');y+=26; // top 5 by reads
  DATA.topWorks.list.slice().sort((a,b)=>b.reads-a.reads).slice(0,5).forEach(w=>item(w.t.toLowerCase(),async()=>{if(going)return;going=true;await shut();await openWork(w)},17));
- y+=14;item('privacy',async()=>{if(going)return;going=true;await shut();location.hash='#/privacy'},15);item('say hello',()=>window.open('https://forms.gle/b6qtMNXZrVwM4N6T7','_blank','noopener'),15);
+ y+=14;item('privacy',async()=>{if(going)return;going=true;await shut();navPush('#/privacy');route()},15);item('say hello',()=>window.open('https://forms.gle/b6qtMNXZrVwM4N6T7','_blank','noopener'),15);
  H('div',{position:'absolute',left:'40px',top:y-4+'px',fontFamily:'Kalam,cursive',fontSize:'15px',color:C.inkFaint},dr,'opens the contact form in a new tab');
  if(!RM){A(dr,[{transform:'translateX(-420px)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.72,.24,1)'});A(dim,[{opacity:0},{opacity:1}],{duration:500})}
  setTimeout(()=>first.focus({preventScroll:true}),RM?0:300);

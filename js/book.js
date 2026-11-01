@@ -15,11 +15,13 @@ function pageSVG(pw,ph,side,o){if(o&&o.img!==undefined)return realPage(pw,ph,sid
  return s}
 async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book';document.body.classList.add('bookopen');const st=stage;
  if(Q.get('taken')=='1'){APP.busy=false;APP.view='room';return takenOff(b)}
+ const bslug=DATA.slug(b.title),burl=a=>'#/poetry/'+bslug+(a?'/'+(a+1):'');if(!NAV.fromRoute){navPush(burl((APP.bookAt||{})[b.title]||0));pageview()}bgInert(true);APP.bookPan=0;
+ const diyaEl=document.querySelector('.sound-toggle');if(diyaEl)diyaEl.style.top=(-(APP.oy||0)+6)+'px';const diyaBack=()=>{if(diyaEl)diyaEl.style.top=''};
  const SIb={duration:600,easing:'cubic-bezier(0.2,0.72,0.24,1)'};const others=room.spines.filter(x=>x!==b);const pw=300,ph=480,cx=640;
  chromeVisible(false,500);A(b.lab,[{opacity:getComputedStyle(b.lab).opacity},{opacity:0}],{duration:250});A(APP.tint,[{opacity:getComputedStyle(APP.tint).opacity},{opacity:0}],{duration:700});
  let P=b._pre;b._pre=null;if(APP._pre&&APP._pre!==b)killPre();APP._pre=null;{const f=bookFit();if(P&&(P.k!=f.k||P.top!=f.top||!P.bk.hs.sp.isConnected)){P.kill();P=null}}
  if(!P)P=buildBook(b);const bk=P.bk;let k=P.k,top=P.top;bk.hs.sp.style.zIndex=20;let dead=false;const undo=[];
- const refit=()=>{if(!bk.hs.sp.isConnected)return false;({k,top}=bookFit());if(!P.fly.busy)bk.hs.sp.style.transform=P.fly.fin()};APP.fits.add(refit);
+ let placeAux=()=>{};const refit=()=>{if(!bk.hs.sp.isConnected)return false;const f=bookFit();({k,top}=f);if(!f.portrait)APP.bookPan=0;else if(!APP.bookPan&&APP.view=='book'&&!P.fly.busy)APP.bookPan=1;if(!P.fly.busy)bk.hs.sp.style.transform=P.fly.fin();placeAux()};APP.fits.add(refit);
  APP.layers.over.style.pointerEvents='auto';
  // reader pages are ready before any motion, so nothing is built or swapped while the book moves
  const hs=bk.hs,sp=hs.sp,B=hs.B;const pages=bookPages(b.title);APP.bookAt=APP.bookAt||{};let at=Math.min(APP.bookAt[b.title]||0,pages.length-1);
@@ -27,7 +29,7 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  const gap=H('div',{position:'absolute',left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',background:'rgba(46,42,38,.18)',boxShadow:'inset 4px 0 6px rgba(46,42,38,.38),inset -3px 0 5px rgba(46,42,38,.22),inset 0 6px 8px rgba(46,42,38,.25)',borderRadius:'2px',pointerEvents:'none',opacity:0},b.el.parentNode);b.el.parentNode.insertBefore(gap,b.el);
  const fly=P.fly;b._pre=null;
  const kill=()=>{if(dead)return;dead=true;document.body.classList.remove('bookopen');try{closing=true}catch(e){}undo.forEach(f=>{try{f()}catch(e){}});fly.kill();gap.remove();b.el.getAnimations().forEach(a=>a.cancel());b.el.style.visibility='visible';b.on=0;others.forEach(o=>{o.el.getAnimations().forEach(a=>a.cancel());o.el.style.opacity=''});room.ps.getAnimations().forEach(a=>a.cancel());room.ps.style.opacity='';
-  APP.fits.delete(refit);['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k));APP.layers.over.style.pointerEvents='none';APP.view='room';APP.busy=false;APP.bookApi=null;chromeVisible(true,300)};APP.bookApi={kill};
+  APP.fits.delete(refit);['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k));APP.layers.over.style.pointerEvents='none';APP.view='room';APP.busy=false;APP.bookApi=null;APP.bookPan=0;diyaBack();if(typeof backB!='undefined'&&backB)backB.remove();bgInert(false);liveSay('');chromeVisible(true,300)};APP.bookApi={kill,slug:bslug};
  const moving=v=>{if(v)[...others.map(o=>o.el),room.ps].forEach(e=>e.style.willChange='opacity')}// kept promoted afterwards: dropping the hint re-rasters the whole shelf in one long frame;
  if(!RM){b.el.getAnimations().forEach(a=>a.cancel());moving(true);A(gap,[{opacity:0},{opacity:1}],{duration:500,delay:150});const tl=fly.run(1,others,room.ps);
   // the cover starts opening while the flight settles, so slide, turn and open read as one motion
@@ -35,16 +37,11 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  else{b.el.style.visibility='hidden';gap.style.opacity=1;others.forEach(o=>o.el.style.opacity=.2);room.ps.style.opacity=.2;fly.place();bk.leaf.style.visibility='hidden';bk.showLeft(true);await A(fly.fl,[{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})}
  if(dead)return;
  if(at)hs.setRead(at/(pages.length-1));sp.style.pointerEvents='';
- // F3 merged cross
- const bx=pw+B+10,by=Math.max(-B+14,(96-top)/k);/* the cross stays below the diya band */const btn=H('button',{position:'absolute',left:bx+'px',top:by+'px',width:'52px',height:'52px',pointerEvents:'auto',padding:0,border:'none',background:'transparent',cursor:'pointer',zIndex:30,outline:'none'},sp);btn.setAttribute('aria-label','Close book');
- const cr=(()=>{const el=H('div',{position:'absolute',left:'4px',top:'4px',width:'44px',height:'44px'},btn);const s=S('svg',{width:44,height:44,viewBox:'0 0 44 44',style:'overflow:visible;display:block',class:'bk-x'},el);const ring=S('path',{d:'M8 6.5 C16 4.8 28 5.4 37 6.8 C38.6 15 38.4 28 37.2 37.4 C28 38.8 16 38.6 6.8 37.2 C5.6 28 5.8 15 8 6.5 Z',fill:C.wash,'fill-opacity':0},s);const full=['M12.2 11.4 C15.6 14.6 19.4 18.9 22.6 22.4 C25.8 26 29 29.6 32.4 33.2','M31.8 11 C28.4 14.8 25.2 18.2 22 21.8 C18.6 25.6 15.2 29 11.6 32.8'].map(d=>S('path',{d,fill:'none',stroke:C.ink,'stroke-width':2.7,'stroke-linecap':'round','stroke-linejoin':'round'},s));return {el,ring,full,inkIn:async()=>{},inkOut:async()=>{}}})();cr.el.style.transformOrigin='50% 50%';
- const frr=S('svg',{width:52,height:52,style:'position:absolute;left:0;top:0;overflow:visible;opacity:0;transition:opacity 150ms'},btn);seed(91);const rd=wobRect(-3,-3,58,58,[1,1,1,1],10);inkPath(frr,rd,{stroke:C.raised,'stroke-width':5,filter:''});inkPath(frr,rd,{stroke:C.ink,'stroke-width':2});
- btn.addEventListener('focus',()=>{if(btn.matches(':focus-visible'))frr.style.opacity=1});btn.addEventListener('blur',()=>frr.style.opacity=0);
- const wo={duration:420,easing:'cubic-bezier(0.2,0.72,0.24,1)'};
- const hoverIn=async()=>{if(RM)return;A(cr.ring,[{fillOpacity:0},{fillOpacity:.5}],wo);A(cr.el,[{transform:'rotate(0)'},{transform:'rotate(-6deg)'}],wo);await cr.inkIn(170)};
- const hoverOut=async()=>{if(RM)return;A(cr.ring,[{fillOpacity:.5},{fillOpacity:0}],{duration:600});A(cr.el,[{transform:'rotate(-6deg)'},{transform:'rotate(0)'}],{duration:400});await cr.inkOut(300)};
- if(RM){cr.ring.setAttribute('fill-opacity',.5)}
- btn.addEventListener('pointerenter',hoverIn);btn.addEventListener('pointerleave',hoverOut);A(btn,[{opacity:0},{opacity:1}],{duration:400});
+ // batch 7: 'back to shelf' at top left, the same ink-underlined link as every other back link (the old cross at top right is gone).
+ // it sits in the band above the book, at the viewport's top on tall screens; Escape and a click outside the book still close it too
+ var backB=H('button',{position:'absolute',left:'40px',top:'28px',zIndex:40,pointerEvents:'auto',transformOrigin:'0 0'},APP.layers.book,'<span class="arr" aria-hidden="true">&larr;</span> back to shelf');backB.className='lnk hand backlnk';const btn=backB;
+ const placeBack=()=>{if(!backB.isConnected)return false;const z=Math.max(1,15/(19*(APP.scale||1)));backB.style.top=(-(APP.oy||0)+Math.max(22,14/(APP.scale||1)))+'px';backB.style.left=(-(APP.ox||0)+40)+'px';backB.style.transform=z>1?`scale(${z.toFixed(3)})`:''};placeBack();APP.fits.add(placeBack);
+ A(btn,[{opacity:0},{opacity:1}],{duration:400});
  // hint line under the book
  const hint=H('div',{position:'absolute',left:pw+B+12+'px',top:ph-4+'px',transformOrigin:'0 0',transform:`scale(${(1/k).toFixed(4)})`,width:'0',textAlign:'left',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'19px',color:C.mittiDeep,whiteSpace:'normal'},sp);const hintIn=H('div',{position:'absolute',left:'0',bottom:'0',width:'118px'},hint,'click a page or use the arrow keys');
  const say=t=>{hintIn.textContent=t;A(hintIn,[{opacity:.2},{opacity:1}],{duration:400})};
@@ -60,11 +57,17 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
    Ri.style.clipPath=poly(clipHalf(rect,m,[nx,ny],-1));const F=clipHalf(clipHalf(rect,m,[nx,ny],1),[0,0],[1,0],1).map(p=>[-p[0],p[1]]);wr.style.clipPath=poly(F);
    const k=2*(m[0]*nx+m[1]*ny);wr.style.transform=`matrix(${-(1-2*nx*nx)},${2*nx*ny},${-2*nx*ny},${1-2*ny*ny},${k*nx},${k*ny})`;
    const lift=Math.sin(Math.PI*t);sh.style.filter=`drop-shadow(${-4-6*lift}px ${3+3*lift}px ${6+8*lift}px rgba(46,42,38,${.18+.16*lift}))`;hl.style.opacity=.6+.4*lift};
-  const end=commit=>{if(commit){if(dir>0){Li.innerHTML='';Li.appendChild(nl);Ri.innerHTML='';Ri.appendChild(nr)}at=to;APP.bookAt[b.title]=at;hs.setRead(at/(pages.length-1))}
+  const end=commit=>{if(commit){if(dir>0){Li.innerHTML='';Li.appendChild(nl);Ri.innerHTML='';Ri.appendChild(nr)}at=to;APP.bookAt[b.title]=at;hs.setRead(at/(pages.length-1));navRep(burl(at))}
    else if(dir<0){Li.innerHTML='';Li.appendChild(art(at,'l'));Ri.innerHTML='';Ri.appendChild(art(at,'r'))}
    Ri.style.clipPath='';NR.remove();sh.remove();sayAt(at)};
   return {set,end}};
  const edge=dir=>{if(dir>0&&at>=pages.length-1){say('that was the last page');return 1}if(dir<0&&at<=0){say('this is the first page');return 1}return 0};
+ // portrait tablets: one page at a time, large. the spread slides so the page being read sits in the middle
+ const single=()=>!!bookFit().portrait,hasL=a=>!pages.real||pages[a].l.img>=0,hasR=a=>!pages.real||pages[a].r.img>=0;
+ const setPan=async p=>{if(!single())p=0;APP.bookPan=p;const fr=sp.style.transform,to=fly.fin();sp.style.transform=to;placeAux();sayAt(at);if(!RM&&fr&&fr!=to)await sp.animate([{transform:fr},{transform:to}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'}).finished};
+ const step=async dir=>{if(!single())return turn(dir);if(turning||closing)return;const p=APP.bookPan||1;
+  if(dir>0){if(p<0&&hasR(at))return setPan(1);if(edge(1))return;await turn(1);return setPan(hasL(at)?-1:1)}
+  if(p>0&&at>0&&hasL(at))return setPan(-1);if(edge(-1))return;await turn(-1);return setPan(hasR(at)?1:-1)};
  const turn=async (dir,goto)=>{if(turning||(goto==null&&edge(dir)))return;turning=true;sayAt(goto==null?at+dir:goto);const T=prep(dir,goto);
   if(dir>0){T.set(0);flipSfx();if(!RM)await tween(200,ease.out,p=>T.set(.05*p));if(!RM)await tween(1000,ease.io,p=>T.set(.05+.95*p))}
   else{T.set(1);flipSfx();if(!RM)await tween(1100,ease.io,p=>T.set(1-p))}
@@ -76,21 +79,22 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  const cueR=cue(1),cueL=cue(-1);if(at)sayAt(at);
  // contents: index links turn straight to their poem; a small 'contents' link beside the page controls turns back to the index
  const idx0=pages.real&&(LINKS[pages.real.key]||[]).length?spreadOf(Math.min(...LINKS[pages.real.key].map(l=>l[0]))):null;
- const goto=to=>{if(closing||turning||to==null||to==at)return;turn(to>at?1:-1,to)};sp.addEventListener('otla-goto',e=>goto(e.detail));
+ const goto=async to=>{if(closing||turning||to==null||to==at)return;await turn(to>at?1:-1,to);if(single())setPan(hasL(at)?-1:1)};sp.addEventListener('otla-goto',e=>goto(e.detail));
  let cnt=null;if(idx0!=null){cnt=H('button',{position:'absolute',left:pw+B+12+'px',top:ph-64+'px',transformOrigin:'0 0',transform:`scale(${(1/k).toFixed(4)})`,pointerEvents:'auto',fontSize:'15px',zIndex:9},sp,'contents');cnt.className='lnk contentslnk';cnt.setAttribute('aria-label','back to contents');cnt.addEventListener('click',e=>{e.stopPropagation();goto(idx0)})}
  // pointer: outside the real book rect closes, a tap on a page turns it, a drag curls the page under the pointer
  sp.style.touchAction='none';hs.R.style.cursor='grab';hs.L.style.cursor='grab';
- const where=e=>{let [x,y]=toStage(e);x=cx+(x-cx)/k;y=top+(y-top)/k;const inB=x>=cx-pw-B&&x<=cx+pw+B&&y>=top-B&&y<=top+ph+B;const pg=y>=top&&y<=top+ph?(x>=cx&&x<=cx+pw?1:x>=cx-pw&&x<cx?-1:0):0;return {x,y,inB,pg}};
+ const where=e=>{let [x,y]=toStage(e);x=cx+(x-(cx-(APP.bookPan||0)*pw/2*k))/k;y=top+(y-top)/k;const inB=x>=cx-pw-B&&x<=cx+pw+B&&y>=top-B&&y<=top+ph+B;const pg=y>=top&&y<=top+ph?(x>=cx&&x<=cx+pw?1:x>=cx-pw&&x<cx?-1:0):0;return {x,y,inB,pg}};
  const hov=e=>{if(closing||drag)return;const w=where(e);cueR.style.opacity=w.pg==1&&at<pages.length-1&&!turning?1:0;cueL.style.opacity=w.pg==-1&&at>0&&!turning?1:0};
  let drag=null;
  const down=e=>{if(closing||APP.view!='book')return;if(btn.contains(e.target))return;if(e.target.closest&&e.target.closest('.idxlink,.contentslnk'))return;{const t=e.target,Ly=APP.layers;if((Ly.top&&Ly.top.contains(t))||(Ly.chrome&&Ly.chrome.contains(t)))return}const w=where(e);
   if(!w.inB){e.preventDefault();e.stopPropagation();close();return}
-  if(!w.pg||turning)return;e.preventDefault();drag={side:w.pg,x0:w.x,t0:performance.now(),hist:[[w.x,performance.now()]],T:null,t:0,id:e.pointerId}};
- const move=e=>{hov(e);if(!drag||e.pointerId!=drag.id)return;const w=where(e);drag.hist.push([w.x,performance.now()]);if(drag.hist.length>6)drag.hist.shift();
+  if(!w.pg||turning)return;e.preventDefault();drag={side:w.pg,cx0:e.clientX,x0:w.x,t0:performance.now(),hist:[[w.x,performance.now()]],T:null,t:0,id:e.pointerId}};
+ const move=e=>{hov(e);if(!drag||e.pointerId!=drag.id)return;if(single())return;const w=where(e);drag.hist.push([w.x,performance.now()]);if(drag.hist.length>6)drag.hist.shift();
   const dir=drag.side>0?1:-1,dx=w.x-drag.x0;
   if(!drag.T){if(Math.abs(dx)<8||Math.sign(dx)!=-dir)return;if(edge(dir)){drag=null;return}if(RM){const d=drag;drag=null;turn(dir);return}turning=true;cueR.style.opacity=0;cueL.style.opacity=0;drag.T=prep(dir);sayAt(at+dir)}
   const t=dir>0?(cx+pw-w.x)/(2*pw):1-(w.x-(cx-pw))/(2*pw);drag.t=Math.max(0,Math.min(1,t));drag.T.set(drag.t)};
  const up=async e=>{if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;const dir=d.side>0?1:-1;
+  if(single()){const dx=e.clientX-d.cx0;if(Math.abs(dx)>40){step(dx<0?1:-1);return}const w=where(e),mid=(APP.bookPan||1)>0?cx+pw/2:cx-pw/2;step(w.x>=mid?1:-1);return}
   if(!d.T){const w=where(e);if(Math.abs(w.x-d.x0)<8)turn(dir);return}
   const h=d.hist,v=h.length>1?(h[h.length-1][0]-h[0][0])/Math.max(1,h[h.length-1][1]-h[0][1]):0;// px per ms
   const prog=dir>0?d.t:1-d.t,flick=-v*dir>.4;
@@ -99,14 +103,20 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
   turning=false};
  document.addEventListener('pointerdown',down,true);document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
  const unhook=()=>{document.removeEventListener('pointerdown',down,true);document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true)};
- const key=e=>{if(APP.view!='book')return;if(e.key=='ArrowRight'){e.preventDefault();turn(1)}else if(e.key=='ArrowLeft'){e.preventDefault();turn(-1)}else if(e.key=='Escape')close()};document.addEventListener('keydown',key);undo.push(()=>{document.removeEventListener('keydown',key);unhook();relT(false)});
- async function close(){if(closing)return;closing=true;relT(false);['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k));document.removeEventListener('keydown',key);unhook();cueR.remove();cueL.remove();if(cnt)cnt.remove();A(btn,[{opacity:1},{opacity:0}],{duration:180});A(hint,[{opacity:1},{opacity:0}],{duration:200});
+ const key=e=>{if(APP.view!='book')return;if(e.key=='ArrowRight'){e.preventDefault();step(1)}else if(e.key=='ArrowLeft'){e.preventDefault();step(-1)}else if(e.key=='Escape')close()};document.addEventListener('keydown',key);undo.push(()=>{document.removeEventListener('keydown',key);unhook();relT(false)});
+ async function close(){if(closing)return;closing=true;navClose('#/poetry');relT(false);APP.fits.delete(placeBack);if(APP.bookPan){APP.bookPan=0;const fr=sp.style.transform,to=fly.fin();sp.style.transform=to;if(!RM)await sp.animate([{transform:fr},{transform:to}],{duration:320,easing:'cubic-bezier(.45,.05,.3,1)'}).finished}['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k));document.removeEventListener('keydown',key);unhook();cueR.remove();cueL.remove();if(cnt)cnt.remove();A(btn,[{opacity:1},{opacity:0}],{duration:180});A(hint,[{opacity:1},{opacity:0}],{duration:200});
   if(RM){await A(fly.fl,[{opacity:1},{opacity:0}],{duration:260});fly.kill();gap.remove();b.el.style.visibility='visible';others.forEach(o=>o.el.style.opacity='');room.ps.style.opacity='';}
   else{bk.setBack(art(at,'l'));moving(true);sfx('book-close');const cl=bk.close();await sleep(SOFT.duration*.78);if(dead)return;others.forEach(o=>{o.el.getAnimations().forEach(a=>a.cancel())});room.ps.getAnimations().forEach(a=>a.cancel());
    chromeVisible(true,1000);A(gap,[{opacity:1},{opacity:0}],{duration:380,delay:870}).then(()=>gap.remove());await Promise.all([cl,fly.run(-1,others,room.ps).done]);if(dead)return;b.el.getAnimations().forEach(a=>a.cancel());b.el.style.visibility='visible';fly.kill();moving(false);A(b.glow,[{opacity:getComputedStyle(b.glow).opacity},{opacity:0}],{duration:500});if(b.lab)A(b.lab,[{opacity:getComputedStyle(b.lab).opacity},{opacity:0}],{duration:300});A(APP.tint,[{opacity:getComputedStyle(APP.tint).opacity},{opacity:0}],{duration:700});b.on=0}
   others.forEach(o=>{o.el.getAnimations().forEach(a=>a.cancel());o.el.style.opacity=''});room.ps.getAnimations().forEach(a=>a.cancel());
-  dead=true;APP.bookApi=null;APP.fits.delete(refit);APP.layers.over.style.pointerEvents='none';APP.view='room';document.body.classList.remove('bookopen');APP.busy=false;chromeVisible(true,500);b.el.focus({preventScroll:true})}
- btn.addEventListener('click',close);setTimeout(()=>btn.focus({preventScroll:true}),10);{const o=APP.layers.over;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',b.title)}const relT=trapFocus(()=>[btn]);APP.busy=false;APP.bookApi={turn,close,kill}}
+  dead=true;APP.bookApi=null;APP.fits.delete(refit);APP.layers.over.style.pointerEvents='none';APP.view='room';document.body.classList.remove('bookopen');APP.busy=false;backB.remove();diyaBack();bgInert(false);liveSay('');chromeVisible(true,500);b.el.focus({preventScroll:true})}
+ btn.addEventListener('click',close);
+ placeAux=()=>{const sg=single(),z=sg?Math.max(1,14/(15*(APP.scale||1))):1,pl=sg&&(APP.bookPan||1)<0?-pw:0;
+  if(sg){hint.style.left=pl+8+'px';hint.style.top=ph+B+8+'px';hintIn.style.bottom='auto';hintIn.style.top='0';hintIn.style.width='260px';if(cnt){cnt.style.left=pl+pw-8-cnt.offsetWidth*z/k+'px';cnt.style.top=ph+B+8+'px'}}
+  else{hint.style.left=pw+B+12+'px';hint.style.top=ph-4+'px';hintIn.style.bottom='0';hintIn.style.top='';hintIn.style.width='118px';if(cnt){cnt.style.left=pw+B+12+'px';cnt.style.top=ph-64+'px'}}
+  hint.style.transform=`scale(${(z/k).toFixed(4)})`;if(cnt)cnt.style.transform=`scale(${(z/k).toFixed(4)})`};
+ if(single()){APP.bookPan=at&&hasL(at)?-1:1;sp.style.transform=fly.fin()}placeAux();
+ setTimeout(()=>btn.focus({preventScroll:true}),10);{const o=APP.layers.over;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',b.title)}const relT=trapFocus(()=>[btn]);APP.busy=false;APP.bookApi={turn,close,kill,slug:bslug,goto:a=>goto(Math.min(pages.length-1,a))}}
 
 // open book reused: built on hover; after the spine lift settles the closed 3D book sits exactly over the shelf spine
 // (only its spine face shows, identical to the shelf spine), so it is already painted when the click comes
@@ -125,7 +135,7 @@ function buildBook(b){const pw=300,ph=480,cx=640,B=16,Cw=pw+B,Ch=ph+2*B;const {k
  seed(b.idx*13+5);const sa=R?realSpine(b.w,b.h,R):spineArt(b.w,b.h,b.color);sa.style.transformOrigin='0 0';sa.style.transform=`scale(${1/s0})`;spf.appendChild(sa);
  const ssh=H('div',{position:'absolute',inset:0,background:'rgba(46,42,38,.4)',opacity:0},spf);
  const pose=(x,y,z,rz,sc,ry)=>`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateZ(${rz.toFixed(3)}deg) scale(${sc.toFixed(4)}) rotateY(${ry.toFixed(3)}deg) translateY(${-ph/2}px)`;
- const fin=()=>{const f=bookFit();return pose(cx,f.top+f.k*ph/2,0,0,f.k,0)};
+ const fin=()=>{const f=bookFit();return pose(cx-(f.portrait?(APP.bookPan||0)*pw/2*f.k:0),f.top+f.k*ph/2,0,0,f.k,0)};
  const fromShelf=live=>{if(!live)return {x:b.x+b.w,y:b.y+b.h/2,s0};const lr=APP.layers.room.getBoundingClientRect(),r=b.el.getBoundingClientRect(),q=APP.scale;return {x:(r.right-lr.left)/q,y:((r.top+r.bottom)/2-lr.top)/q,s0:r.height/q/Ch}};
  const N=40;const build=(S0,dir)=>{const f=bookFit(),x0=S0.x,y0=S0.y,s0=S0.s0,x1=cx,y1=f.top+f.k*ph/2,k=f.k;const Cf=[],F=[],SP=[],SH=[];
   for(let i=0;i<=N;i++){const t=i/N;const a=sstep(0,.3,t),m=sstep(.12,.92,t),r=sstep(.2,.88,t),se=sstep(.8,1,t);
@@ -159,8 +169,10 @@ function killPre(){const b=APP._pre;APP._pre=null;if(b&&b._pre){b._pre.kill();b.
 function prewarm(b){}
 function prewarmLeave(b){clearTimeout(prewarm.t);clearTimeout(prewarm.s);if(b._pre&&!APP.busy)b._pre.fly.hide();prewarm.t=setTimeout(()=>{if(APP._pre===b&&!APP.busy&&APP.view=='room')killPre()},3000)}
 // open books grow to fill the screen: scale the spread to the visible stage (16:10 up to ultrawide), centred
-function bookFit(){const Wv=APP.Wx||W,Hv=Math.max(APP.Hx||HH,HH);const vt=(HH-Hv)/2,vb=vt+Hv;
- // as tall as the window allows; the hint sits beside the book (right margin), so nothing is reserved underneath
- const yTop=vt+4,yBot=vb-4;let k=Math.min((yBot-yTop)/516,(Wv/2-150)/318,2.4);k=Math.max(1,k);
+function bookFit(){const Wv=APP.Wx||W,Hv=Math.max(APP.Hx||HH,HH);const vt=(HH-Hv)/2,vb=vt+Hv,sc=APP.scale||1;
+ // portrait tablets (taller than wide, not a phone): one page at a time, sized so the printed type reads at about 17px
+ if(innerHeight>innerWidth*1.15&&innerWidth>=600){const px=Math.min(innerWidth*.9,640,(innerHeight-170)*300/480),k=px/(300*sc);const top=Math.round(HH/2-240*k-10/sc);return {k,top,portrait:true}}
+ // batch 7: a band at the top is kept clear for 'back to shelf', so the link never sits on the pages
+ const band=Math.max(74,58/sc),yTop=vt+band,yBot=vb-6;let k=Math.min((yBot-yTop)/496,(Wv/2-150)/318,2.4);k=Math.max(1,k);
  const top=Math.round((yTop+yBot)/2-240*k);return {k,top}}
 const sstep=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
