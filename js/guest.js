@@ -5,8 +5,8 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
  const notes=gbNotes();const mine=JSON.parse(localStorage.getItem('otla.mine')||'[]');
  // a guestbook filling up: loose clusters of notes that overlap, varied sizes and angles, pins and tape in different spots; real notes sit on top
  const FILL=[[214,128,120,142,7],[334,124,116,138,-6],[420,196,124,148,-8],[620,126,126,146,-3],[706,214,118,140,9],[936,128,92,130,-5],[902,292,124,150,-4],[214,300,128,152,5],[496,300,120,146,-9],[786,318,124,150,4],[512,480,128,152,7],[398,494,118,140,-4],[668,492,126,150,-7],[770,470,120,148,10],[914,494,112,140,3],[226,500,116,138,-7]];
- // visitor notes sit in a neat 6 x 3 grid (about 122 x 150, tilted up to 3 degrees) so none overlap; the loose filler notes stay underneath
- const REAL=[];{const T=[-2.5,1.5,-1,2.8,-2,1,2.2,-2.8,.8,-1.5,2.5,-.6,1.8,-2.2,.5,2.8,-1.2,2];for(let r=0;r<3;r++)for(let c=0;c<6;c++){const i=r*6+c;REAL.push([224+c*134+((i*7)%5)-2,140+r*170+((i*11)%5)-2,122,150,T[i]])}}
+ // visitor notes, hand-pinned: each sits loose in its own patch of board, staggered, sizes and tilts varied like the original wall, with small gaps so none overlap
+ const REAL=[[224,139,112,131,-5.8],[361,145,109,129,-6.3],[503,166,109,135,1.9],[630,144,115,129,6.6],[770,179,115,128,-3.2],[898,157,114,135,1.5],[222,294,116,137,3.9],[359,327,109,142,1.4],[490,311,116,120,2.1],[632,298,108,130,3.3],[763,356,119,130,2.7],[904,325,109,140,6.3],[234,496,109,132,3.5],[360,489,117,125,-4.3],[506,455,105,142,1.4],[629,509,113,125,5.4],[769,512,107,125,-3.6],[899,484,120,137,-4.4]];
  // the welcome note is pinned for good to the left of the board; its old spot takes a plain filler note
  const pin=notes.find(n=>n.pinned)||DATA.notes.find(n=>n.pinned);const rest=notes.filter(n=>!n.pinned);
  const items=FILL.map((f,i)=>({f,n:null,i}));
