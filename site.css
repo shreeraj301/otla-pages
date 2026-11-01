@@ -95,3 +95,7 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 
 /* batch 7: 44px text targets keep their look: the underline, hover tint and focus ring stay on the words */
 .lnk.tap{border-bottom:none;background:none!important;box-shadow:none!important}.lnk.tap>span{display:inline-block;padding:2px 0;transition:background-color 420ms cubic-bezier(.2,.72,.24,1)}.lnk.tap:hover>span{background:#e9c77a66}body.kbd .lnk.tap:focus-visible>span{box-shadow:0 0 0 3px #fbf7ef,0 0 0 5px #2e2a26}
+
+/* player buttons sit 41px apart: cap each tap box to that pitch and start it below the seek line, so neighbours never steal each other's taps */
+.ctl.pctl::after{top:3px;width:min(max(100%,calc(44px / var(--s,1))),41px);height:min(max(calc(100% - 3px),calc(44px / var(--s,1))),46px);transform:translateX(-50%)}
+.lnk.tap::after{display:none}

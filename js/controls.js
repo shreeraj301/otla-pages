@@ -133,8 +133,8 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  P.prevB=icon(80,'Previous song',111,prevD);P.nextB=icon(162,'Next song',113,nextD);
  const pb=ctl(box,121,y,z,z,'Play music',115);lampWash(pb.s,-2,-2,z+4,z+4,.6,116);circ(pb.s,z/2,z/2,15,109);P.icon=inkPath(pb.s,'',{'stroke-width':1.7});P.btn=pb.b;
  P.setIcon=pl=>{P.icon.setAttribute('d',pl?`M${z*.38} ${z*.27} L${z*.37} ${z*.73} M${z*.62} ${z*.27} L${z*.63} ${z*.73}`:`M${z*.36} ${z*.26} L${z*.76} ${z*.5} L${z*.36} ${z*.74} Z`);pb.b.setAttribute('aria-label',pl?'Pause music':'Play music')};P.setIcon(false);
- const off=H('button',{position:'absolute',left:'204px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,pointerEvents:'auto'},box,'<span style="border-bottom:1px solid '+GOLD+'">music off</span>');off.className='lnk hit tap';tap44(off);off.style.color=GOLD;P.off=off;
- pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
+ const off=H('button',{position:'absolute',left:'204px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,pointerEvents:'auto'},box,'<span style="border-bottom:1px solid '+GOLD+'">music off</span>');off.className='lnk hit tap';tap44(off,{down:true});off.style.color=GOLD;P.off=off;
+ [pb.b,P.prevB,P.nextB].forEach(b=>b.classList.add('pctl'));pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
  // track lengths are read up front (metadata only), so the time shows even before anything plays
  TRACKS.forEach((t,k)=>{const a=new Audio();a.preload='metadata';a.addEventListener('loadedmetadata',()=>{t.dur=a.duration;if(P.i==k&&P.state!='playing'&&P.state!='paused')P.t1.textContent=fmt(t.dur)});a.src=t.src});off.addEventListener('click',()=>musicStop());
  const tick=()=>{requestAnimationFrame(tick);const d=musicDeck();if(!d||P.dragging())return;const du=d.a.duration;if(isFinite(du)&&du>0){drawProg(d.a.currentTime/du);
@@ -146,17 +146,22 @@ function musicDeck(){const P=APP.player;return P&&P.decks.filter(d=>!d.out).slic
 function musicCtx(){const P=APP.player;if(!P.ctx){const AC=window.AudioContext||window.webkitAudioContext;P.ctx=new AC();P.master=P.ctx.createGain();P.master.gain.value=MVOL;P.master.connect(P.ctx.destination)}if(P.ctx.state=='suspended')P.ctx.resume();return P.ctx}
 // gain envelope bookkeeping so a new fade always starts from the exact current level (no dip, no jump on rapid presses)
 function gNow(d){const c=APP.player.ctx.currentTime,e=d.env;if(!e)return d.g.gain.value;const p=Math.max(0,Math.min(1,(c-e.t)/e.d));return e.f(p)}
-function fade(d,to,dur){const ctx=APP.player.ctx,g=d.g.gain,from=gNow(d),t=ctx.currentTime+.01;dur=Math.max(.05,dur);
+function fade(d,to,dur){const ctx=APP.player.ctx,from=gNow(d),t=ctx.currentTime+.01;let g=d.g.gain;
+ // firefox will not cancel a gain curve that is still running, so a fresh gain node takes over instead of throwing
+ try{g.cancelScheduledValues(0);g.setValueAtTime(from,t)}catch(e){const n=ctx.createGain();n.gain.value=from;try{d.src.disconnect()}catch(_){}d.src.connect(n);n.connect(APP.player.master);try{d.g.disconnect()}catch(_){}d.g=n;g=n.gain;g.setValueAtTime(from,t)}
+dur=Math.max(.05,dur);
  const f=to>from?p=>from+(to-from)*Math.sin(p*Math.PI/2):p=>to+(from-to)*Math.cos(p*Math.PI/2);const N=64,curve=new Float32Array(N);for(let i=0;i<N;i++)curve[i]=f(i/(N-1));
- g.cancelScheduledValues(0);g.setValueAtTime(from,t);try{g.setValueCurveAtTime(curve,t,dur)}catch(e){g.linearRampToValueAtTime(to,t+dur)}d.env={t,d:dur,f};return dur}
-function newDeck(i){const P=APP.player,ctx=musicCtx();const a=new Audio();a.crossOrigin='anonymous';a.preload='auto';a.src=TRACKS[i].src;const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(P.master);const d={a,g,i,env:null};P.decks.push(d);return d}
+ try{g.setValueCurveAtTime(curve,t,dur)}catch(e){g.linearRampToValueAtTime(to,t+dur)}d.env={t,d:dur,f};return dur}
+function newDeck(i){const P=APP.player,ctx=musicCtx();const a=new Audio();a.crossOrigin='anonymous';a.preload='auto';a.src=TRACKS[i].src;const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(P.master);const d={a,g,src,i,env:null};P.decks.push(d);return d}
 function retire(d,dur){d.out=true;fade(d,0,dur);clearTimeout(d.kt);d.kt=setTimeout(()=>{d.a.pause();d.a.removeAttribute('src');try{d.g.disconnect()}catch(e){}const P=APP.player;P.decks=P.decks.filter(x=>x!==d)},dur*1000+200)}
 async function musicTry(i,failed=0,xf=false,loop=false){const P=APP.player;if(!APP.sound&&APP.diya)APP.diya.click();i=((i%TRACKS.length)+TRACKS.length)%TRACKS.length;
  const cur=musicDeck();
  // resume a paused deck of the same track instead of restarting it
  if(!xf&&cur&&cur.i==i&&P.state=='paused'){P.state='playing';try{await cur.a.play()}catch(e){}fade(cur,1,.6);musicUI();return}
  P.i=i;const tr=TRACKS[i];if(P.state!='playing'&&!xf)P.name.textContent='finding '+tr.name+'...';
- const d=newDeck(i);let ok=true;try{await d.a.play()}catch(e){ok=false}
+ const g0=P.gen||0;const d=newDeck(i);let ok=true;try{await d.a.play()}catch(e){ok=false}
+ // pause or music off pressed while this track was still loading: respect it instead of starting anyway
+ if(ok&&(P.gen||0)!=g0&&!d.out){P.decks.filter(x=>x!==d&&!x.out).forEach(x=>retire(x,.3));if(P.state=='paused'){fade(d,0,.05);d.a.pause();musicUI()}else retire(d,.05);return}
  if(!ok||!musicDeck()||d.out){if(d.out)return;retire(d,.05);if(failed+1<TRACKS.length&&!xf)return musicTry(i+1,failed+1);P.state='failed';P.name.textContent='the music is resting';P.setIcon(false);musicReels();return showMusicFail()}
  const wasPlaying=P.state=='playing';P.decks.filter(x=>x!==d&&!x.out).forEach(x=>retire(x,wasPlaying?XF:.3));
  fade(d,1,wasPlaying||loop?XF:1.2);P.state='playing';musicUI()}
@@ -167,15 +172,17 @@ function musicSkip(dir){const P=APP.player;const i=((P.i+dir)%TRACKS.length+TRAC
 function musicSeek(f){f=Math.max(0,Math.min(.995,+f||0));const d=musicDeck();if(!d||!isFinite(d.a.duration))return;const P=APP.player;if(P.state!='playing'){d.a.currentTime=f*d.a.duration;drawProg(f);return}
  // short gentle dip around the jump
  fade(d,0,.18);clearTimeout(P.st);P.st=setTimeout(()=>{d.a.currentTime=f*d.a.duration;d.looping=false;fade(d,1,.35)},200)}
-function musicPause(){const P=APP.player,d=musicDeck();if(!d)return;P.state='paused';fade(d,0,.5);clearTimeout(P.pt);P.pt=setTimeout(()=>{if(P.state=='paused')d.a.pause()},560);musicUI()}
-function musicStop(){const P=APP.player;if(!P)return;P.decks.forEach(d=>{if(!d.out)retire(d,P.ctx?.8:.05)});P.state='idle';P.name.textContent='music, if you like';P.setIcon(false);musicReels();setTimeout(()=>{if(P.state=='idle'){drawProgIdle()}},900)}
+function musicPause(){const P=APP.player,d=musicDeck();if(!d)return;P.gen=(P.gen||0)+1;P.state='paused';fade(d,0,.5);clearTimeout(P.pt);P.pt=setTimeout(()=>{if(P.state=='paused')d.a.pause()},560);musicUI()}
+function musicStop(){const P=APP.player;if(!P)return;P.gen=(P.gen||0)+1;P.decks.forEach(d=>{if(!d.out)retire(d,P.ctx?.8:.05)});P.state='idle';P.name.textContent='music, if you like';P.setIcon(false);musicReels();setTimeout(()=>{if(P.state=='idle'){drawProgIdle()}},900)}
 function drawProgIdle(){const P=APP.player;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';const du=TRACKS[P.i].dur;P.t1.textContent=isFinite(du)?fmt(du):'0:00';seekAria(0,du)}
 function musicUI(){const P=APP.player;P.name.textContent=TRACKS[P.i].where;P.setIcon(P.state=='playing');musicReels()}
 function musicReels(){const P=APP.player;P.reels.forEach(r=>r.classList.toggle('spin',P.state=='playing'&&!RM))}
 
 // batch 7: a small text control gets a real 44x44 css px box (at the current stage scale) from padding,
 // with an equal negative margin so the words do not move; the underline and hover tint sit on the inner span
-function tap44(el){const f=()=>{if(!el.isConnected)return;const s=APP.scale||1,need=44/s;el.style.padding='0';el.style.margin='0';const w=el.offsetWidth,h=el.offsetHeight;const px=Math.max(0,(need-w)/2),py=Math.max(0,(need-h)/2);let up=0;el.style.padding=py.toFixed(2)+'px '+px.toFixed(2)+'px';el.style.margin=(-py).toFixed(2)+'px '+(-px).toFixed(2)+'px';
+function tap44(el,o={}){const f=()=>{if(!el.isConnected)return;const s=APP.scale||1,need=44/s;el.style.padding='0';el.style.margin='0';const w=el.offsetWidth,h=el.offsetHeight;const px=Math.max(0,(need-w)/2),py=Math.max(0,(need-h)/2);let up=0;el.style.padding=py.toFixed(2)+'px '+px.toFixed(2)+'px';el.style.margin=(-py).toFixed(2)+'px '+(-px).toFixed(2)+'px';
+ // o.down: grow only downward and sideways, so the box never covers what sits just above (the seek line over music off)
+ if(o.down){el.style.paddingTop='0';el.style.paddingBottom=(2*py).toFixed(2)+'px';el.style.marginTop='0';el.style.marginBottom=(-2*py).toFixed(2)+'px';return}
  // near the bottom of the stage (the footer) the box grows upward instead, so it never hangs off the page
  const st=document.getElementById('stage'),lim=st?Math.min(innerHeight,st.getBoundingClientRect().bottom):innerHeight,over=(el.getBoundingClientRect().bottom-lim)/s;if(over>0){up=Math.min(py,over+1);el.style.paddingTop=(py+up).toFixed(2)+'px';el.style.paddingBottom=(py-up).toFixed(2)+'px';el.style.marginTop=(-py-up).toFixed(2)+'px';el.style.marginBottom=(-py+up).toFixed(2)+'px'}};
  el.style.display=el.tagName=='A'?'inline-block':el.style.display;el.style.boxSizing='content-box';requestAnimationFrame(f);document.fonts&&document.fonts.ready.then(f);APP.fits.add(f)}
