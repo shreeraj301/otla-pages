@@ -5,11 +5,12 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
  const notes=gbNotes();const mine=JSON.parse(localStorage.getItem('otla.mine')||'[]');
  // a guestbook filling up: loose clusters of notes that overlap, varied sizes and angles, pins and tape in different spots; real notes sit on top
  const FILL=[[214,128,120,142,7],[334,124,116,138,-6],[420,196,124,148,-8],[620,126,126,146,-3],[706,214,118,140,9],[936,128,92,130,-5],[902,292,124,150,-4],[214,300,128,152,5],[496,300,120,146,-9],[786,318,124,150,4],[512,480,128,152,7],[398,494,118,140,-4],[668,492,126,150,-7],[770,470,120,148,10],[914,494,112,140,3],[226,500,116,138,-7]];
- const REAL=[[236,146,136,160,-4],[512,150,132,154,3.5],[808,136,138,162,-2.5],[372,330,134,156,5],[648,346,136,160,-5.5],[262,478,132,154,2.5],[880,452,134,156,6]];
+ // visitor notes sit in a neat 6 x 3 grid (about 122 x 150, tilted up to 3 degrees) so none overlap; the loose filler notes stay underneath
+ const REAL=[];{const T=[-2.5,1.5,-1,2.8,-2,1,2.2,-2.8,.8,-1.5,2.5,-.6,1.8,-2.2,.5,2.8,-1.2,2];for(let r=0;r<3;r++)for(let c=0;c<6;c++){const i=r*6+c;REAL.push([224+c*134+((i*7)%5)-2,140+r*170+((i*11)%5)-2,122,150,T[i]])}}
  // the welcome note is pinned for good to the left of the board; its old spot takes a plain filler note
  const pin=notes.find(n=>n.pinned)||DATA.notes.find(n=>n.pinned);const rest=notes.filter(n=>!n.pinned);
  const items=FILL.map((f,i)=>({f,n:null,i}));
- items.push({f:REAL[0],n:null,i:19});rest.slice(0,REAL.length-1).forEach((n,j)=>items.push({f:REAL[j+1],n,i:21+j}));
+ rest.slice(0,REAL.length).forEach((n,j)=>items.push({f:REAL[j],n,i:21+j}));
  if(pin)items.push({f:[30,150,150,184,-3],n:pin,i:40,tape:1});
  items.forEach(({f,n,i,tape:tp})=>{const [x,y,w,h]=f,rot=f[4];
   const e=H(n?'button':'div',{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',padding:0,border:'none',background:'transparent',transform:`rotate(${rot}deg)`,cursor:n?'pointer':'default',outline:'none',pointerEvents:n?'auto':'none',zIndex:n?10+i:1+i},root);e.className=n?'ctl note':'';e.style.position='absolute';
