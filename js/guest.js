@@ -12,8 +12,8 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
  // the rest are written onto clearly visible filler notes in place (same spot, size and tilt; only lifted above the other fillers so they read)
  // SAMPLE NOTES in data.js (sample:1) fill these spots for now; replace them with real notes later
  // where a neighbour overlaps a written filler, its words keep clear of that edge (and the name moves left)
- const CAP=17,SPOTS=[19,5,6,7,8,9,10,11,12,4,13],LIFT={8:37,12:24,6:20},
-  PAD={4:[10,34,1],9:[10,30,1],13:[36,24,0]};;const written=notes.filter(n=>!n.pinned).slice(-CAP);const rest=written.slice(0,6),extra=written.slice(6);
+ const CAP=17,SPOTS=[0,1,5,6,7,8,9,10,11,12,4],LIFT={0:21,1:22,8:37,12:24,6:20},
+  PAD={5:[20,8,0],4:[10,34,1],9:[10,30,1],13:[36,24,0]};;const written=notes.filter(n=>!n.pinned).slice(-CAP);const rest=written.slice(0,6),extra=written.slice(6);
  const extraAt=i=>{const k=SPOTS.indexOf(i);return k>=0?extra[k]||null:null};
  const items=FILL.map((f,i)=>({f,n:extraAt(i),i}));
  items.push({f:REAL[0],n:extraAt(19),i:19});rest.slice(0,REAL.length-1).forEach((n,j)=>items.push({f:REAL[j+1],n,i:21+j}));
