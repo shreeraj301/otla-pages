@@ -5,15 +5,21 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
  const notes=gbNotes();const mine=JSON.parse(localStorage.getItem('otla.mine')||'[]');
  // a guestbook filling up: loose clusters of notes that overlap, varied sizes and angles, pins and tape in different spots; real notes sit on top
  const FILL=[[214,128,120,142,7],[334,124,116,138,-6],[420,196,124,148,-8],[620,126,126,146,-3],[706,214,118,140,9],[936,128,92,130,-5],[902,292,124,150,-4],[214,300,128,152,5],[496,300,120,146,-9],[786,318,124,150,4],[512,480,128,152,7],[398,494,118,140,-4],[668,492,126,150,-7],[770,470,120,148,10],[914,494,112,140,3],[226,500,116,138,-7]];
- // visitor notes, hand-pinned: each sits loose in its own patch of board, staggered, sizes and tilts varied like the original wall, with small gaps so none overlap
- const REAL=[[224,139,112,131,-5.8],[361,145,109,129,-6.3],[503,166,109,135,1.9],[630,144,115,129,6.6],[770,179,115,128,-3.2],[898,157,114,135,1.5],[222,294,116,137,3.9],[359,327,109,142,1.4],[490,311,116,120,2.1],[632,298,108,130,3.3],[763,356,119,130,2.7],[904,325,109,140,6.3],[234,496,109,132,3.5],[360,489,117,125,-4.3],[506,455,105,142,1.4],[629,509,113,125,5.4],[769,512,107,125,-3.6],[899,484,120,137,-4.4]];
+ const REAL=[[236,146,136,160,-4],[512,150,132,154,3.5],[808,136,138,162,-2.5],[372,330,134,156,5],[648,346,136,160,-5.5],[262,478,132,154,2.5],[880,452,134,156,6]];
  // the welcome note is pinned for good to the left of the board; its old spot takes a plain filler note
- const pin=notes.find(n=>n.pinned)||DATA.notes.find(n=>n.pinned);const rest=notes.filter(n=>!n.pinned);
- const items=FILL.map((f,i)=>({f,n:null,i}));
- rest.slice(0,REAL.length).forEach((n,j)=>items.push({f:REAL[j],n,i:21+j}));
+ const pin=notes.find(n=>n.pinned)||DATA.notes.find(n=>n.pinned);
+ // the wall holds at most 17 written notes (the pinned welcome note does not count); newest replace oldest. the first 6 take the visitor spots,
+ // the rest are written onto clearly visible filler notes in place (same spot, size and tilt; only lifted above the other fillers so they read)
+ // SAMPLE NOTES in data.js (sample:1) fill these spots for now; replace them with real notes later
+ // where a neighbour overlaps a written filler, its words keep clear of that edge (and the name moves left)
+ const CAP=17,SPOTS=[19,5,6,7,8,9,10,11,12,4,13],LIFT={8:37,12:24,6:20},
+  PAD={4:[10,34,1],9:[10,30,1],13:[36,24,0]};;const written=notes.filter(n=>!n.pinned).slice(-CAP);const rest=written.slice(0,6),extra=written.slice(6);
+ const extraAt=i=>{const k=SPOTS.indexOf(i);return k>=0?extra[k]||null:null};
+ const items=FILL.map((f,i)=>({f,n:extraAt(i),i}));
+ items.push({f:REAL[0],n:extraAt(19),i:19});rest.slice(0,REAL.length-1).forEach((n,j)=>items.push({f:REAL[j+1],n,i:21+j}));
  if(pin)items.push({f:[30,150,150,184,-3],n:pin,i:40,tape:1});
  items.forEach(({f,n,i,tape:tp})=>{const [x,y,w,h]=f,rot=f[4];
-  const e=H(n?'button':'div',{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',padding:0,border:'none',background:'transparent',transform:`rotate(${rot}deg)`,cursor:n?'pointer':'default',outline:'none',pointerEvents:n?'auto':'none',zIndex:n?10+i:1+i},root);e.className=n?'ctl note':'';e.style.position='absolute';
+  const e=H(n?'button':'div',{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',padding:0,border:'none',background:'transparent',transform:`rotate(${rot}deg)`,cursor:n?'pointer':'default',outline:'none',pointerEvents:n?'auto':'none',zIndex:n?(LIFT[i]&&extraAt(i)?LIFT[i]:10+i):1+i},root);e.className=n?'ctl note':'';e.style.position='absolute';
   if(n)ring(e,w,h,600+i);const s=S('svg',{width:w,height:h,style:'position:absolute;left:0;top:0;overflow:visible'},e);seed(610+i);const nd=wobRect(0,0,w,h,[1,1,1,1],16);
   S('path',{d:`M3 ${h+1} Q${w/2} ${h+6} ${w-3} ${h+1}`,fill:'none',stroke:'rgba(46,42,38,.16)','stroke-width':4},s);
   if(n){roughFill(s,nd,n.pinned?C.parchLight:C.raised);washPath(s,wobRect(-4,-4,w+8,h+8,[3,3,3,3],14),C.wash,.5,{class:'wash',opacity:0});inkPath(s,nd,{'stroke-width':1.5});inkPath(s,wobRect(1,.6,w-1.6,h-1,[1.3,1.3,1.3,1.3],16),{'stroke-width':.9,opacity:.5,filter:'url(#rough2)'})}
@@ -22,10 +28,10 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
   if(tape)S('rect',{x:px-18,y:-6,width:36,height:12,fill:'rgba(233,201,120,.6)',transform:`rotate(${((i*13)%17)-8} ${px} 0)`},s);
   else if(n){S('circle',{cx:px,cy:7,r:4.6,fill:n.pinned?C.lamp:C.terra},s);S('circle',{cx:px-1.4,cy:5.6,r:1.4,fill:'#fff',opacity:.45},s)}
   else{S('circle',{cx:px,cy:7,r:3.8,fill:C.terra,opacity:.55},s)}
-  if(n){const fit=clampWords(n.t,w-20,'14px Kalam',4);const col=H('div',{position:'absolute',left:'10px',top:'18px',width:w-20+'px'},e);col.className='case';
+  if(n){const pd=(!n.pinned&&extraAt(i)&&PAD[i])||[10,10,0];const fit=clampWords(n.t,w-pd[0]-pd[1],'14px Kalam',4);const col=H('div',{position:'absolute',left:pd[0]+'px',top:'18px',width:w-pd[0]-pd[1]+'px'},e);col.className='case';
    H('div',{fontFamily:'Kalam,cursive',fontSize:'14px',lineHeight:'17.5px',color:C.ink,textAlign:'left'},col,fit.text+(fit.cut&&!/[.…]$/.test(fit.text)?'…':''));
    if(n.pinned)H('div',{marginTop:'5px',fontFamily:'Kalam,cursive',fontSize:'12.5px',color:C.terraDeep,textDecoration:'underline',textDecorationColor:C.terra,textUnderlineOffset:'2px',textAlign:'left'},col,'open to read');
-   H('div',{position:'absolute',right:'12px',bottom:'9px',fontFamily:'Kalam,cursive',fontSize:'14px',color:C.terraDeep,transform:'rotate(-4deg)'},e,n.by).className='case';
+   H('div',{position:'absolute',[pd[2]?'left':'right']:'12px',bottom:'9px',fontFamily:'Kalam,cursive',fontSize:'14px',color:C.terraDeep,transform:'rotate(-4deg)'},e,n.by).className='case';
    const z=e.style.zIndex;const lifted=`rotate(${rot*.4}deg) translateY(-6px) scale(1.04)`,EZ={duration:420,easing:'cubic-bezier(.2,.72,.24,1)'};
    e.addEventListener('pointerenter',()=>{if(APP.busy)return;e.style.zIndex=200;A(e,[{transform:`rotate(${rot}deg)`},{transform:lifted}],EZ)});
    e.addEventListener('pointerleave',()=>{if(APP.busy)return;A(e,[{transform:lifted},{transform:`rotate(${rot}deg)`}],EZ).then(()=>{if(!e.matches(':hover'))e.style.zIndex=z})});e.addEventListener('focus',()=>e.style.zIndex=200);e.addEventListener('blur',()=>e.style.zIndex=z);

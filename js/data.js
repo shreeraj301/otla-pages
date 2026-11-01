@@ -18,8 +18,7 @@ DATA.notes=[
  {t:"found this place by accident. stayed for three books. coming back for the fourth.",by:'Dhruv',sample:1},
  {t:"cartography of touch is going in a letter, with your name on it, i promise.",by:'Ishita',sample:1},
  {t:"entropy of us, at 2am, with the rain. bad idea. good poem.",by:'N.K.',sample:1},
- {t:"upper berth took me back to every overnight train i have ever cried on.",by:'Rohan',sample:1},
- {t:"anatomy of a stranger is exactly what the end of a friendship feels like.",by:'Meera',sample:1}];
+ {t:"upper berth took me back to every overnight train i have ever cried on.",by:'Rohan',sample:1}];
 DATA.shelf={poetry:[['The Universe Between Us',C.slate],['Window Seat, Facing Backward',C.terra],['Learning You by Heart',C.dusk],['Two Time Zones From Home',C.moss]]};
 
 // top works by reads (the real build reads this from analytics)
