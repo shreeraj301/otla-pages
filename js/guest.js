@@ -23,7 +23,7 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
   else{S('circle',{cx:px,cy:7,r:3.8,fill:C.terra,opacity:.55},s)}
   if(n){const fit=clampWords(n.t,w-20,'14px Kalam',4);const col=H('div',{position:'absolute',left:'10px',top:'18px',width:w-20+'px'},e);col.className='case';
    H('div',{fontFamily:'Kalam,cursive',fontSize:'14px',lineHeight:'17.5px',color:C.ink,textAlign:'left'},col,fit.text+(fit.cut&&!/[.…]$/.test(fit.text)?'…':''));
-   if(fit.cut)H('div',{marginTop:'5px',fontFamily:'Kalam,cursive',fontSize:'12.5px',color:C.terraDeep,textDecoration:'underline',textDecorationColor:C.terra,textUnderlineOffset:'2px',textAlign:'left'},col,'open to read');
+   if(n.pinned)H('div',{marginTop:'5px',fontFamily:'Kalam,cursive',fontSize:'12.5px',color:C.terraDeep,textDecoration:'underline',textDecorationColor:C.terra,textUnderlineOffset:'2px',textAlign:'left'},col,'open to read');
    H('div',{position:'absolute',right:'12px',bottom:'9px',fontFamily:'Kalam,cursive',fontSize:'14px',color:C.terraDeep,transform:'rotate(-4deg)'},e,n.by).className='case';
    const z=e.style.zIndex;const lifted=`rotate(${rot*.4}deg) translateY(-6px) scale(1.04)`,EZ={duration:420,easing:'cubic-bezier(.2,.72,.24,1)'};
    e.addEventListener('pointerenter',()=>{if(APP.busy)return;e.style.zIndex=200;A(e,[{transform:`rotate(${rot}deg)`},{transform:lifted}],EZ)});
