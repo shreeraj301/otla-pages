@@ -1,0 +1,3 @@
+const {chromium}=require('/workspace/mo/node_modules/playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:800}});await p.goto('http://localhost:47613/index.html?welcome=0&fail=1');
+for(const t of [1500,3000,4500,6000,8000]){await p.waitForTimeout(t==1500?1500:1500);console.log(t,await p.evaluate(()=>{const c=document.querySelector('[aria-label="Light the lamp again"]');const q=c.querySelector('circle').getBoundingClientRect();return Math.round(q.x)+','+Math.round(q.y)+' anims:'+document.getAnimations().map(a=>a.effect.target.tagName+(a.effect.target.className?.baseVal??a.effect.target.className)).join(' ')}))}
+await p.screenshot({path:'/workspace/lampqa/full.png'});await b.close()})()

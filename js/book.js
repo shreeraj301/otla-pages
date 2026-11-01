@@ -1,0 +1,162 @@
+// Book: A1b pull and fly, D3 soft fold open, D4 hardbound spread with the D1 curl (opaque leaf), F3 merged cross, page-turn sound
+function clipHalf(poly,m,n,sign){const f=p=>((p[0]-m[0])*n[0]+(p[1]-m[1])*n[1])*sign;const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],fa=f(a),fb=f(b);if(fa>=0)out.push(a);if((fa>=0)!=(fb>=0)){const t=fa/(fa-fb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out}
+const poly=P=>P.length?'polygon('+P.map(p=>`${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',')+')':'polygon(0 0,0 0,0 0)';
+function bookPages(title){if(REAL[title])return realPages(title);const poems=(DATA.books[title]||[]).map(t=>t.toLowerCase());const n=Math.min(10,poems.length);// spreads: 0 title, 1..n poems, last the end
+ const P=[{l:{title,blocks:[3,4,3],num:'1'},r:{blocks:[2],num:'2',contents:poems.slice(0,8)}}];
+ for(let i=0;i<n;i++)P.push({l:{title:poems[i],blocks:[5,6,4],num:String(3+i*2)},r:{blocks:[7,6,6],num:String(4+i*2)}});
+ P.push({l:{title:poems[n]||'',blocks:[5,4],num:String(3+n*2)},r:{end:1,num:String(4+n*2)}});return P}
+function pageSVG(pw,ph,side,o){if(o&&o.img!==undefined)return realPage(pw,ph,side,o);const s=hardPage(pw,ph,side,o.contents||o.end?{num:o.num,blocks:[]}:o);
+ const x0=side=='r'?44:30;
+ if(o.contents){const t=S('text',{x:x0,y:62,fill:C.inkFaint,'font-size':12,'font-family':'Kalam','letter-spacing':'2'},s);t.textContent='contents';o.contents.forEach((c,i)=>{const e=S('text',{x:x0,y:98+i*30,fill:C.ink,'font-size':16,'font-family':'EB Garamond'},s);e.textContent=c.length>30?c.slice(0,29)+'...':c})}
+ if(o.end){const t=S('text',{x:pw/2,y:ph/2-10,'text-anchor':'middle',fill:C.ink,'font-size':30,'font-family':'EB Garamond',filter:'url(#trough)'},s);t.textContent='the end';seed(9);inkPath(s,scrib(pw/2-36,ph/2+8,72,1.4),{stroke:C.lamp,'stroke-width':1.6});
+  const n=S('text',{x:pw/2,y:ph/2+52,'text-anchor':'middle',fill:C.terraDeep,'font-size':17,'font-family':'Kalam'},s);n.textContent='the cross puts it back';}
+ // fit long titles
+ const tt=s.querySelector('text[font-size="24"]');if(tt){const cv=pageSVG.cv||(pageSVG.cv=document.createElement('canvas').getContext('2d'));const ff=tt.getAttribute('font-family')||'EB Garamond';const room=pw-Number(tt.getAttribute('x')||30)*2-8;let fs=24;const m=()=>{cv.font=fs+'px "'+ff.replace(/["\']/g,'')+'"';return cv.measureText(tt.textContent).width};while(fs>16&&m()>room){fs--}tt.setAttribute('font-size',fs)}
+ return s}
+async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book';const st=stage;
+ if(Q.get('taken')=='1'){APP.busy=false;APP.view='room';return takenOff(b)}
+ const SIb={duration:600,easing:'cubic-bezier(0.2,0.72,0.24,1)'};const others=room.spines.filter(x=>x!==b);const pw=300,ph=480,cx=640;
+ chromeVisible(false,500);A(b.lab,[{opacity:getComputedStyle(b.lab).opacity},{opacity:0}],{duration:250});A(APP.tint,[{opacity:getComputedStyle(APP.tint).opacity},{opacity:0}],{duration:700});
+ let P=b._pre;b._pre=null;if(APP._pre&&APP._pre!==b)killPre();APP._pre=null;{const f=bookFit();if(P&&(P.k!=f.k||P.top!=f.top||!P.bk.hs.sp.isConnected)){P.kill();P=null}}
+ if(!P)P=buildBook(b);const bk=P.bk;let k=P.k,top=P.top;bk.hs.sp.style.zIndex=20;let dead=false;const undo=[];
+ const refit=()=>{if(!bk.hs.sp.isConnected)return false;({k,top}=bookFit());if(!P.fly.busy)bk.hs.sp.style.transform=P.fly.fin()};APP.fits.add(refit);
+ APP.layers.over.style.pointerEvents='auto';
+ // reader pages are ready before any motion, so nothing is built or swapped while the book moves
+ const hs=bk.hs,sp=hs.sp,B=hs.B;const pages=bookPages(b.title);APP.bookAt=APP.bookAt||{};let at=Math.min(APP.bookAt[b.title]||0,pages.length-1);
+ const art=(k,side)=>pageSVG(pw,ph,side,pages[k][side]);if(P.at!==at)fillPages(P,b,at);const Li=P.Li,Ri=P.Ri;
+ const gap=H('div',{position:'absolute',left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',background:'rgba(46,42,38,.18)',boxShadow:'inset 4px 0 6px rgba(46,42,38,.38),inset -3px 0 5px rgba(46,42,38,.22),inset 0 6px 8px rgba(46,42,38,.25)',borderRadius:'2px',pointerEvents:'none',opacity:0},b.el.parentNode);b.el.parentNode.insertBefore(gap,b.el);
+ const fly=P.fly;b._pre=null;
+ const kill=()=>{if(dead)return;dead=true;try{closing=true}catch(e){}undo.forEach(f=>{try{f()}catch(e){}});fly.kill();gap.remove();b.el.getAnimations().forEach(a=>a.cancel());b.el.style.visibility='visible';b.on=0;others.forEach(o=>{o.el.getAnimations().forEach(a=>a.cancel());o.el.style.opacity=''});room.ps.getAnimations().forEach(a=>a.cancel());room.ps.style.opacity='';
+  APP.fits.delete(refit);['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k));APP.layers.over.style.pointerEvents='none';APP.view='room';APP.busy=false;APP.bookApi=null;chromeVisible(true,300)};APP.bookApi={kill};
+ const moving=v=>{if(v)[...others.map(o=>o.el),room.ps].forEach(e=>e.style.willChange='opacity')}// kept promoted afterwards: dropping the hint re-rasters the whole shelf in one long frame;
+ if(!RM){b.el.getAnimations().forEach(a=>a.cancel());moving(true);A(gap,[{opacity:0},{opacity:1}],{duration:500,delay:150});const tl=fly.run(1,others,room.ps);
+  // the cover starts opening while the flight settles, so slide, turn and open read as one motion
+  await Promise.all([tl.done,(async()=>{await sleep(1060);if(dead)return;sfx('page-turn');await bk.open()})()]);if(dead)return;moving(false)}
+ else{b.el.style.visibility='hidden';gap.style.opacity=1;others.forEach(o=>o.el.style.opacity=.2);room.ps.style.opacity=.2;fly.place();bk.leaf.style.visibility='hidden';bk.showLeft(true);await A(fly.fl,[{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})}
+ if(dead)return;
+ if(at)hs.setRead(at/(pages.length-1));sp.style.pointerEvents='';
+ // F3 merged cross
+ const bx=pw+B+10,by=-B+14;const btn=H('button',{position:'absolute',left:bx+'px',top:by+'px',width:'52px',height:'52px',pointerEvents:'auto',padding:0,border:'none',background:'transparent',cursor:'pointer',zIndex:30,outline:'none'},sp);btn.setAttribute('aria-label','Close book');
+ const cr=(()=>{const el=H('div',{position:'absolute',left:'4px',top:'4px',width:'44px',height:'44px'},btn);const s=S('svg',{width:44,height:44,viewBox:'0 0 44 44',style:'overflow:visible;display:block',class:'bk-x'},el);const ring=S('path',{d:'M8 6.5 C16 4.8 28 5.4 37 6.8 C38.6 15 38.4 28 37.2 37.4 C28 38.8 16 38.6 6.8 37.2 C5.6 28 5.8 15 8 6.5 Z',fill:C.wash,'fill-opacity':0},s);const full=['M12.2 11.4 C15.6 14.6 19.4 18.9 22.6 22.4 C25.8 26 29 29.6 32.4 33.2','M31.8 11 C28.4 14.8 25.2 18.2 22 21.8 C18.6 25.6 15.2 29 11.6 32.8'].map(d=>S('path',{d,fill:'none',stroke:C.ink,'stroke-width':2.7,'stroke-linecap':'round','stroke-linejoin':'round'},s));return {el,ring,full,inkIn:async()=>{},inkOut:async()=>{}}})();cr.el.style.transformOrigin='50% 50%';
+ const frr=S('svg',{width:52,height:52,style:'position:absolute;left:0;top:0;overflow:visible;opacity:0;transition:opacity 150ms'},btn);seed(91);const rd=wobRect(-3,-3,58,58,[1,1,1,1],10);inkPath(frr,rd,{stroke:C.raised,'stroke-width':5,filter:''});inkPath(frr,rd,{stroke:C.ink,'stroke-width':2});
+ btn.addEventListener('focus',()=>{if(btn.matches(':focus-visible'))frr.style.opacity=1});btn.addEventListener('blur',()=>frr.style.opacity=0);
+ const wo={duration:420,easing:'cubic-bezier(0.2,0.72,0.24,1)'};
+ const hoverIn=async()=>{if(RM)return;A(cr.ring,[{fillOpacity:0},{fillOpacity:.5}],wo);A(cr.el,[{transform:'rotate(0)'},{transform:'rotate(-6deg)'}],wo);await cr.inkIn(170)};
+ const hoverOut=async()=>{if(RM)return;A(cr.ring,[{fillOpacity:.5},{fillOpacity:0}],{duration:600});A(cr.el,[{transform:'rotate(-6deg)'},{transform:'rotate(0)'}],{duration:400});await cr.inkOut(300)};
+ if(RM){cr.ring.setAttribute('fill-opacity',.5)}
+ btn.addEventListener('pointerenter',hoverIn);btn.addEventListener('pointerleave',hoverOut);A(btn,[{opacity:0},{opacity:1}],{duration:400});
+ // hint line under the book
+ const hint=H('div',{position:'absolute',left:'0',top:ph+B+20+'px',width:'0',textAlign:'center',fontFamily:'Kalam,cursive',fontSize:'17px',color:C.mittiDeep,whiteSpace:'nowrap'},sp);const hintIn=H('div',{position:'absolute',left:'-300px',width:'600px'},hint,'click a page or use the arrow keys');
+ const say=t=>{hintIn.textContent=t;A(hintIn,[{opacity:.2},{opacity:1}],{duration:400})};
+ // D4 curl, anchored at the gutter; forward and back
+ let turning=false,closing=false;const rect=[[0,0],[pw,0],[pw,ph],[0,ph]],Cn=[pw,ph];
+ // prep(dir) builds the opaque D1 curl leaf; set(t) places the fold, end(commit) settles or reverts
+ const prep=dir=>{const to=at+dir;const nl=art(dir>0?to:at,'l'),nr=art(dir>0?to:at,'r');let NR,sh,wr,back,set,hl;
+  NR=H('div',{position:'absolute',left:0,top:0,width:pw+'px',height:ph+'px',zIndex:2},sp);
+  if(dir>0)NR.appendChild(nr);else{NR.appendChild(art(at,'r'));Li.innerHTML='';Li.appendChild(art(to,'l'));Ri.innerHTML='';Ri.appendChild(art(to,'r'))}
+  sh=H('div',{position:'absolute',left:0,top:0,zIndex:9,filter:'drop-shadow(-6px 4px 8px rgba(46,42,38,.28))'},sp);wr=H('div',{position:'absolute',left:0,top:0,width:0,height:0,transformOrigin:'0 0'},sh);
+  back=H('div',{position:'absolute',left:-pw+'px',top:0,width:pw+'px',height:ph+'px',background:C.page,opacity:1},wr);back.appendChild(dir>0?nl:art(at,'l'));hl=H('div',{position:'absolute',inset:0,background:'linear-gradient(90deg,rgba(46,42,38,0),rgba(46,42,38,.10) 85%,rgba(255,250,240,.35))'},back);
+  set=t=>{t=Math.max(.002,Math.min(.998,t));const Pt=[pw-2*pw*t,ph-Math.sin(Math.PI*t)*ph*.3];const m=[(Cn[0]+Pt[0])/2,(Cn[1]+Pt[1])/2];let nx=Cn[0]-Pt[0],ny=Cn[1]-Pt[1];const l=Math.hypot(nx,ny);nx/=l;ny/=l;
+   Ri.style.clipPath=poly(clipHalf(rect,m,[nx,ny],-1));const F=clipHalf(clipHalf(rect,m,[nx,ny],1),[0,0],[1,0],1).map(p=>[-p[0],p[1]]);wr.style.clipPath=poly(F);
+   const k=2*(m[0]*nx+m[1]*ny);wr.style.transform=`matrix(${-(1-2*nx*nx)},${2*nx*ny},${-2*nx*ny},${1-2*ny*ny},${k*nx},${k*ny})`;
+   const lift=Math.sin(Math.PI*t);sh.style.filter=`drop-shadow(${-4-6*lift}px ${3+3*lift}px ${6+8*lift}px rgba(46,42,38,${.18+.16*lift}))`;hl.style.opacity=.6+.4*lift};
+  const end=commit=>{if(commit){if(dir>0){Li.innerHTML='';Li.appendChild(nl);Ri.innerHTML='';Ri.appendChild(nr)}at=to;APP.bookAt[b.title]=at;hs.setRead(at/(pages.length-1))}
+   else if(dir<0){Li.innerHTML='';Li.appendChild(art(at,'l'));Ri.innerHTML='';Ri.appendChild(art(at,'r'))}
+   Ri.style.clipPath='';NR.remove();sh.remove();sayAt(at)};
+  return {set,end}};
+ const edge=dir=>{if(dir>0&&at>=pages.length-1){say('that was the last page');return 1}if(dir<0&&at<=0){say('this is the first page');return 1}return 0};
+ const turn=async dir=>{if(turning||edge(dir))return;turning=true;sayAt(at+dir);const T=prep(dir);
+  if(dir>0){T.set(0);sfx('page-turn');if(!RM)await tween(200,ease.out,p=>T.set(.05*p));if(!RM)await tween(1000,ease.io,p=>T.set(.05+.95*p))}
+  else{T.set(1);sfx('page-turn');if(!RM)await tween(1100,ease.io,p=>T.set(1-p))}
+  T.end(1);turning=false};
+ const sayAt=a=>{if(pages.real){const R=pages.real,pg=x=>x.img>=0?x.img+1:null,l=pg(pages[a].l),r=pg(pages[a].r);realPreload(R,[a*2-2,a*2-1,a*2,a*2+1,a*2+2,a*2+3,a*2+4,a*2+5]);const lab=l&&r?'pages '+l+' and '+r:'page '+(l||r);liveSay(lab+' of '+R.n);if(a==pages.length-1)say('the end of the book');else if(a==0)say('click a page or use the arrow keys');else say(lab+' of '+R.n);return}liveSay(a==0?b.title+', cover':'Page '+(a*2)+' and '+(a*2+1)+' of '+pages.length*2);if(a==pages.length-1)say('the end of the book');else if(a==0)say('click a page or use the arrow keys');else say('page '+(a*2+1)+' of '+pages.length*2)};
+ // corner hotspot cues: a lifted corner on the page under the pointer
+ const cue=(side)=>{const c=S('svg',{width:40,height:40,style:`position:absolute;${side>0?'left:'+(pw-40):'left:'+(-pw)}px;top:${ph-40}px;z-index:8;pointer-events:none;opacity:0;transition:opacity 220ms;overflow:visible`},sp);
+  const d=side>0?'M40 4 C30 14 18 28 4 40 L40 40 Z':'M0 4 C10 14 22 28 36 40 L0 40 Z';S('path',{d,fill:C.wash,opacity:.55},c);const f=side>0?'M40 4 C33 18 24 30 4 40 C18 36 30 30 40 4 Z':'M0 4 C7 18 16 30 36 40 C22 36 10 30 0 4 Z';S('path',{d:f,fill:C.page,stroke:C.ink,'stroke-width':1.1,style:'filter:drop-shadow(-2px 2px 2px rgba(46,42,38,.25))'},c);return c};
+ const cueR=cue(1),cueL=cue(-1);if(at)sayAt(at);
+ // pointer: outside the real book rect closes, a tap on a page turns it, a drag curls the page under the pointer
+ sp.style.touchAction='none';hs.R.style.cursor='grab';hs.L.style.cursor='grab';
+ const where=e=>{let [x,y]=toStage(e);x=cx+(x-cx)/k;y=top+(y-top)/k;const inB=x>=cx-pw-B&&x<=cx+pw+B&&y>=top-B&&y<=top+ph+B;const pg=y>=top&&y<=top+ph?(x>=cx&&x<=cx+pw?1:x>=cx-pw&&x<cx?-1:0):0;return {x,y,inB,pg}};
+ const hov=e=>{if(closing||drag)return;const w=where(e);cueR.style.opacity=w.pg==1&&at<pages.length-1&&!turning?1:0;cueL.style.opacity=w.pg==-1&&at>0&&!turning?1:0};
+ let drag=null;
+ const down=e=>{if(closing||APP.view!='book')return;if(btn.contains(e.target))return;{const t=e.target,Ly=APP.layers;if((Ly.top&&Ly.top.contains(t))||(Ly.chrome&&Ly.chrome.contains(t)))return}const w=where(e);
+  if(!w.inB){e.preventDefault();e.stopPropagation();close();return}
+  if(!w.pg||turning)return;e.preventDefault();drag={side:w.pg,x0:w.x,t0:performance.now(),hist:[[w.x,performance.now()]],T:null,t:0,id:e.pointerId}};
+ const move=e=>{hov(e);if(!drag||e.pointerId!=drag.id)return;const w=where(e);drag.hist.push([w.x,performance.now()]);if(drag.hist.length>6)drag.hist.shift();
+  const dir=drag.side>0?1:-1,dx=w.x-drag.x0;
+  if(!drag.T){if(Math.abs(dx)<8||Math.sign(dx)!=-dir)return;if(edge(dir)){drag=null;return}if(RM){const d=drag;drag=null;turn(dir);return}turning=true;cueR.style.opacity=0;cueL.style.opacity=0;drag.T=prep(dir);sayAt(at+dir)}
+  const t=dir>0?(cx+pw-w.x)/(2*pw):1-(w.x-(cx-pw))/(2*pw);drag.t=Math.max(0,Math.min(1,t));drag.T.set(drag.t)};
+ const up=async e=>{if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;const dir=d.side>0?1:-1;
+  if(!d.T){const w=where(e);if(Math.abs(w.x-d.x0)<8)turn(dir);return}
+  const h=d.hist,v=h.length>1?(h[h.length-1][0]-h[0][0])/Math.max(1,h[h.length-1][1]-h[0][1]):0;// px per ms
+  const prog=dir>0?d.t:1-d.t,flick=-v*dir>.4;
+  if(prog>.4||flick){sfx('page-turn');const from=d.t,tgt=dir>0?1:0;await tween(Math.max(260,700*Math.abs(tgt-from)),ease.out,p=>d.T.set(from+(tgt-from)*p));d.T.end(1)}
+  else{const from=d.t,tgt=dir>0?0:1;await tween(Math.max(240,620*Math.abs(tgt-from)),t=>1-Math.pow(1-t,3)*Math.cos(t*Math.PI*.35),p=>d.T.set(from+(tgt-from)*p));d.T.end(0)}
+  turning=false};
+ document.addEventListener('pointerdown',down,true);document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+ const unhook=()=>{document.removeEventListener('pointerdown',down,true);document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true)};
+ const key=e=>{if(APP.view!='book')return;if(e.key=='ArrowRight'){e.preventDefault();turn(1)}else if(e.key=='ArrowLeft'){e.preventDefault();turn(-1)}else if(e.key=='Escape')close()};document.addEventListener('keydown',key);undo.push(()=>{document.removeEventListener('keydown',key);unhook();relT(false)});
+ async function close(){if(closing)return;closing=true;relT(false);['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k));document.removeEventListener('keydown',key);unhook();cueR.remove();cueL.remove();A(btn,[{opacity:1},{opacity:0}],{duration:180});A(hint,[{opacity:1},{opacity:0}],{duration:200});
+  if(RM){await A(fly.fl,[{opacity:1},{opacity:0}],{duration:260});fly.kill();gap.remove();b.el.style.visibility='visible';others.forEach(o=>o.el.style.opacity='');room.ps.style.opacity='';}
+  else{bk.setBack(art(at,'l'));moving(true);sfx('page-turn');const cl=bk.close();await sleep(SOFT.duration*.78);if(dead)return;others.forEach(o=>{o.el.getAnimations().forEach(a=>a.cancel())});room.ps.getAnimations().forEach(a=>a.cancel());
+   chromeVisible(true,1000);A(gap,[{opacity:1},{opacity:0}],{duration:380,delay:870}).then(()=>gap.remove());await Promise.all([cl,fly.run(-1,others,room.ps).done]);if(dead)return;b.el.getAnimations().forEach(a=>a.cancel());b.el.style.visibility='visible';fly.kill();moving(false);A(b.glow,[{opacity:getComputedStyle(b.glow).opacity},{opacity:0}],{duration:500});if(b.lab)A(b.lab,[{opacity:getComputedStyle(b.lab).opacity},{opacity:0}],{duration:300});A(APP.tint,[{opacity:getComputedStyle(APP.tint).opacity},{opacity:0}],{duration:700});b.on=0}
+  others.forEach(o=>{o.el.getAnimations().forEach(a=>a.cancel());o.el.style.opacity=''});room.ps.getAnimations().forEach(a=>a.cancel());
+  dead=true;APP.bookApi=null;APP.fits.delete(refit);APP.layers.over.style.pointerEvents='none';APP.view='room';APP.busy=false;chromeVisible(true,500);b.el.focus({preventScroll:true})}
+ btn.addEventListener('click',close);setTimeout(()=>btn.focus({preventScroll:true}),10);{const o=APP.layers.over;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',b.title)}const relT=trapFocus(()=>[btn]);APP.busy=false;APP.bookApi={turn,close,kill}}
+
+// open book reused: built on hover; after the spine lift settles the closed 3D book sits exactly over the shelf spine
+// (only its spine face shows, identical to the shelf spine), so it is already painted when the click comes
+function buildBook(b){const pw=300,ph=480,cx=640,B=16,Cw=pw+B,Ch=ph+2*B;const {k,top}=bookFit();const R=REAL[b.title];
+ const fl=H('div',{position:'absolute',left:0,top:0,width:W+'px',height:HH+'px',perspective:'1700px',perspectiveOrigin:'640px 400px',zIndex:21,pointerEvents:'none',visibility:'hidden'},APP.layers.book);
+ const shd=H('div',{position:'absolute',left:0,top:'-23px',width:Cw+'px',height:'46px',background:'radial-gradient(closest-side,rgba(46,42,38,.34),rgba(46,42,38,0))',transformOrigin:'0 50%',willChange:'transform,opacity',opacity:0},fl);
+ const bk=hardBook(fl,pw,ph,0,0,b.color,R||b.title.length>18?'':b.title);const sp=bk.hs.sp;
+ sp.style.perspective='none';sp.style.transformStyle='preserve-3d';sp.style.transformOrigin='0 0';sp.style.willChange='transform';sp.style.pointerEvents='none';
+ const flat=H('div',{position:'absolute',left:0,top:0,width:0,height:0});[...sp.children].filter(c=>c!==bk.leaf).forEach(c=>flat.appendChild(c));sp.insertBefore(flat,sp.firstChild);const floor=flat.firstElementChild;
+ const fr=bk.leaf.firstElementChild;if(R)fr.firstElementChild.replaceWith(realCover(Cw,Ch,R));
+ else if(b.title.length>18){const svg=fr.querySelector('svg');const words=b.title.split(' ');const half=Math.ceil(words.length/2);[words.slice(0,half).join(' '),words.slice(half).join(' ')].forEach((l,i)=>{const t=S('text',{x:Cw/2,y:Ch*.33+i*34,'text-anchor':'middle',fill:C.raised,'font-size':27,'font-family':'EB Garamond'},svg);t.textContent=l})}
+ bk.leaf.style.transform='translateZ(.6px)';
+ const fsh=H('div',{position:'absolute',inset:0,background:'linear-gradient(90deg,rgba(46,42,38,.35),rgba(46,42,38,.05))',opacity:0,pointerEvents:'none'},fr);
+ // spine face: the shelf spine drawn at shelf size, scaled up so it matches the shelf pixel for pixel when the book is back in its slot
+ const s0=b.h/Ch,D=b.w/s0;const spf=H('div',{position:'absolute',left:-D+'px',top:-B+'px',width:D+'px',height:Ch+'px',transformOrigin:'100% 50%',transform:'rotateY(-90deg)'},sp);
+ seed(b.idx*13+5);const sa=R?realSpine(b.w,b.h,R):spineArt(b.w,b.h,b.color);sa.style.transformOrigin='0 0';sa.style.transform=`scale(${1/s0})`;spf.appendChild(sa);
+ const ssh=H('div',{position:'absolute',inset:0,background:'rgba(46,42,38,.4)',opacity:0},spf);
+ const pose=(x,y,z,rz,sc,ry)=>`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateZ(${rz.toFixed(3)}deg) scale(${sc.toFixed(4)}) rotateY(${ry.toFixed(3)}deg) translateY(${-ph/2}px)`;
+ const fin=()=>{const f=bookFit();return pose(cx,f.top+f.k*ph/2,0,0,f.k,0)};
+ const fromShelf=live=>{if(!live)return {x:b.x+b.w,y:b.y+b.h/2,s0};const lr=APP.layers.room.getBoundingClientRect(),r=b.el.getBoundingClientRect(),q=APP.scale;return {x:(r.right-lr.left)/q,y:((r.top+r.bottom)/2-lr.top)/q,s0:r.height/q/Ch}};
+ const N=40;const build=(S0,dir)=>{const f=bookFit(),x0=S0.x,y0=S0.y,s0=S0.s0,x1=cx,y1=f.top+f.k*ph/2,k=f.k;const Cf=[],F=[],SP=[],SH=[];
+  for(let i=0;i<=N;i++){const t=i/N;const a=sstep(0,.3,t),m=sstep(.12,.92,t),r=sstep(.2,.88,t),se=sstep(.8,1,t);
+   const z=90*a*(1-m)+130*Math.sin(Math.PI*m)*(1-.4*m);const x=x0+(x1-x0)*m+8*a*(1-m),y=y0+(y1-y0)*m-12*a*(1-m)-10*Math.sin(Math.PI*m);
+   const sc=s0+(k-s0)*m,ry=90*(1-r)-3*Math.sin(Math.PI*se),rz=-2.6*Math.sin(Math.PI*a)*(1-m)+1.1*Math.sin(Math.PI*m)*(1-se);
+   Cf.push({transform:pose(x,y,z,rz,sc,ry)});F.push({opacity:+(.55*(1-r)).toFixed(3)});SP.push({opacity:+(.7*r).toFixed(3)});
+   const wf=(1-r)*(D/Cw)+r,by=y+Ch/2*sc-8*sc+z*.22;
+   SH.push({transform:`translate3d(${(x-D*sc*(1-r)+z*.1).toFixed(2)}px,${by.toFixed(2)}px,0) scale(${(sc*wf*(1+z/500)).toFixed(4)},${(sc*(1+z/400)).toFixed(4)})`,opacity:+Math.max(0,.12+.5*m*(1-z/320)).toFixed(3)})}
+  if(dir<0){Cf.reverse();F.reverse();SP.reverse();SH.reverse()}return {Cf,F,SP,SH}};
+ const rest=S0=>pose(S0.x,S0.y,0,0,S0.s0,90);sp.style.transform=rest(fromShelf(false));
+ const fly={fl,fin,busy:false,
+  show(){sp.style.transform=rest(fromShelf(true));fl.style.visibility='visible'},hide(){fl.style.visibility='hidden'},
+  place(){sp.style.transform=fin();fl.style.visibility='visible'},
+  flat(v){sp.style.transformStyle=v?'flat':'preserve-3d'},
+  run(dir,others,ps){const fwd=dir>0,f=build(fromShelf(fwd),dir);fly.busy=true;fl.style.visibility='visible';sp.style.transform=f.Cf[0].transform;if(fwd)b.el.style.visibility='hidden';
+   const o={duration:1250,easing:'linear',fill:'forwards'};const dim=[{opacity:1},{opacity:.22}],od={duration:900,easing:'ease-in-out',fill:'forwards'};
+   others.forEach(x=>x.el.animate(fwd?dim:dim.slice().reverse(),od));ps.animate(fwd?dim:dim.slice().reverse(),od);
+   // the receding cover and page block fade in just after the pull starts (and out just before landing), so the edge-on sliver never shows beside the spine
+   const fo=fwd?[{opacity:0},{opacity:1,offset:.07},{opacity:1}]:[{opacity:1},{opacity:1,offset:.93},{opacity:0}];[flat,fr].forEach(e=>e.animate(fo,{duration:1250,easing:'linear'}));
+   floor.animate(fwd?[{opacity:0},{opacity:0,offset:.8},{opacity:1}]:[{opacity:1},{opacity:0,offset:.2},{opacity:0}],{duration:1250});
+   fsh.animate(f.F,o);ssh.animate(f.SP,o);shd.animate(f.SH,o);const an=sp.animate(f.Cf,o);
+   return {done:an.finished.then(()=>{if(fwd){sp.style.transform=fin();an.cancel();shd.getAnimations().forEach(a=>a.cancel());shd.style.opacity=0}fly.busy=false})}},
+  kill(){fl.remove()}};
+ const P={bk,k,top,fly,kill(){fl.remove()}};fillPages(P,b,Math.min((APP.bookAt||{})[b.title]||0,bookPages(b.title).length-1));
+ if(R)realPreload(R,[1,2,3,4,5]);return P}
+function fillPages(P,b,at){const hs=P.bk.hs,pages=bookPages(b.title),art=(k,side)=>pageSVG(300,480,side,pages[k][side]);
+ [...hs.L.children].forEach(c=>c.remove());[...hs.R.children].forEach(c=>{if(c.tagName=='svg'||c.dataset.pg)c.remove()});
+ P.Li=H('div',{position:'absolute',inset:0},hs.L);P.Ri=H('div',{position:'absolute',inset:0},hs.R);P.Ri.dataset.pg=1;hs.R.style.zIndex=3;P.Li.appendChild(art(at,'l'));P.Ri.appendChild(art(at,'r'));P.bk.setBack(art(at,'l'));P.at=at}
+function killPre(){const b=APP._pre;APP._pre=null;if(b&&b._pre){b._pre.kill();b._pre=null}}
+function prewarm(b){if(APP.busy||APP.view!='room'||RM)return;clearTimeout(prewarm.t);clearTimeout(prewarm.s);if(APP._pre&&APP._pre!==b)killPre();
+ if(!b._pre){b._pre=buildBook(b);APP._pre=b}const P=b._pre;prewarm.s=setTimeout(()=>{if(b._pre===P&&b.on&&!APP.busy)P.fly.show()},640)}
+function prewarmLeave(b){clearTimeout(prewarm.t);clearTimeout(prewarm.s);if(b._pre&&!APP.busy)b._pre.fly.hide();prewarm.t=setTimeout(()=>{if(APP._pre===b&&!APP.busy&&APP.view=='room')killPre()},3000)}
+// open books grow to fill the screen: scale the spread to the visible stage (16:10 up to ultrawide), centred
+function bookFit(){const Wv=APP.Wx||W,Hv=Math.max(APP.Hx||HH,HH);const vt=(HH-Hv)/2,vb=vt+Hv;
+ // keep the cross (top right) below the sound diya band (y<=80) and the hint above the bottom edge
+ const yTop=Math.max(vt+12,92),yBot=vb-8;let k=Math.min((yBot-yTop)/556,(Wv/2-14)/378,2.2);k=Math.max(1,k);
+ const top=Math.round(Math.max(yTop+16*k,(yTop+yBot)/2-262*k));return {k,top}}
+const sstep=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
