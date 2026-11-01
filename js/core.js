@@ -12,8 +12,8 @@ function sfxLoad(name){if(SFX.raw[name])return;SFX.raw[name]=fetch('sound/'+name
  try{const a=new Audio('sound/'+name+'.mp3');a.preload='auto';a.volume=.55;a.load();SFX.el[name]=a}catch(e){}}
 function sfxCtx(){if(SFX.ctx)return SFX.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;SFX.ctx=new AC();
  Object.keys(SFX.raw).forEach(n=>SFX.raw[n].then(ab=>ab&&SFX.ctx.decodeAudioData(ab.slice(0)).then(b=>SFX.buf[n]=b).catch(()=>{})));return SFX.ctx}
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{const c=sfxCtx();if(c&&c.state=='suspended')c.resume().catch(()=>{})},{capture:true,passive:true}));
-sfxLoad('page-turn');['flip2','flip3','flip4','book-close'].forEach(sfxLoad);
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,e=>{if(e.isTrusted)APP.acted=true;const c=sfxCtx();if(c&&c.state=='suspended')c.resume().catch(()=>{})},{capture:true,passive:true}));
+sfxLoad('page-turn');['flip2','flip3','flip4','book-close','book-open'].forEach(sfxLoad);
 // page turns pick one of four flip sounds at random, never the same one twice in a row
 const FLIPS=['page-turn','flip2','flip3','flip4'];let lastFlip=-1;function flipSfx(){let k;do{k=Math.floor(Math.random()*FLIPS.length)}while(k==lastFlip);lastFlip=k;sfx(FLIPS[k])}
 function sfx(name){APP.sfx.push({name,t:performance.now(),on:APP.sound});if(!APP.sound)return;sfxLoad(name);const c=sfxCtx();

@@ -15,6 +15,7 @@ function pageSVG(pw,ph,side,o){if(o&&o.img!==undefined)return realPage(pw,ph,sid
  return s}
 async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book';document.body.classList.add('bookopen');const st=stage;
  if(Q.get('taken')=='1'){APP.busy=false;APP.view='room';return takenOff(b)}
+ if(APP.acted)sfx('book-open');// book open sound, only after a real tap or key, so never on a deep-link page load
  const bslug=DATA.slug(b.title),burl=a=>'#/poetry/'+bslug+(a?'/'+(a+1):'');if(!NAV.fromRoute){navPush(burl((APP.bookAt||{})[b.title]||0));pageview()}bgInert(true);APP.bookPan=0;
  const diyaEl=document.querySelector('.sound-toggle');if(diyaEl)diyaEl.style.top=(-(APP.oy||0)+6)+'px';const diyaBack=()=>{if(diyaEl)diyaEl.style.top=''};
  const SIb={duration:600,easing:'cubic-bezier(0.2,0.72,0.24,1)'};const others=room.spines.filter(x=>x!==b);const pw=300,ph=480,cx=640;
