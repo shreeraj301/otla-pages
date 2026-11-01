@@ -111,10 +111,10 @@ function writeNoteBtn(root,x,y){const w=150,h=112,X0=16,Y0=70,K=1.6,NIB=[19,73],
  const run=fn=>{cancelAnimationFrame(st.raf);let last=performance.now();const f=n=>{const dt=Math.min(50,n-last);last=n;if(fn(dt)!==false)st.raf=requestAnimationFrame(f)};st.raf=requestAnimationFrame(f)};
  const enter=()=>{if(RM)return;st.mode='write';se.style.transition='opacity 500ms';se.style.opacity=0;const target=tipAt(st.drawn);
   run(dt=>{st.op=Math.min(1,st.op+dt/150);const dx=target[0]-st.pen[0],dy=target[1]-st.pen[1];
-   if(Math.hypot(dx,dy)>.6&&st.drawn<1){const k=Math.min(1,dt/38);st.pen=[st.pen[0]+dx*k,st.pen[1]+dy*k];apply();return}
-   const u=st.drawn/L,ramp=Math.min(1,.35+u*4)*Math.min(1,.25+(1-u)*3);st.drawn=Math.min(L,st.drawn+dt*(L/480)*speed(u)*ramp);st.pen=tipAt(st.drawn);apply();
-   if(st.drawn>=L){se.style.transition='opacity 300ms ease';se.style.opacity=.09;const e=tipAt(L),to=[e[0]+6,e[1]-2];setTimeout(()=>{if(st.mode=='write')run(dt=>{const k=Math.min(1,dt/32);st.pen=[st.pen[0]+(to[0]-st.pen[0])*k,st.pen[1]+(to[1]-st.pen[1])*k];apply();if(Math.hypot(to[0]-st.pen[0],to[1]-st.pen[1])<.05)return false})},60);return false}})};
- const leave=()=>{if(RM)return;st.mode='leave';se.style.transition='opacity 300ms';se.style.opacity=0;
-  run(dt=>{st.op=Math.max(0,st.op-dt/300);const k=Math.min(1,dt/90);st.pen=[st.pen[0]*(1-k),st.pen[1]*(1-k)];if(st.op<=0)st.drawn=0;apply();if(st.op<=0&&Math.hypot(...st.pen)<.05){st.pen=[0,0];apply();return false}})};
+   if(Math.hypot(dx,dy)>.6&&st.drawn<1){const k=Math.min(1,dt/110);st.pen=[st.pen[0]+dx*k,st.pen[1]+dy*k];apply();return}
+   const u=st.drawn/L,ramp=Math.min(1,.35+u*4)*Math.min(1,.25+(1-u)*3);st.drawn=Math.min(L,st.drawn+dt*(L/1350)*speed(u)*ramp);st.pen=tipAt(st.drawn);apply();
+   if(st.drawn>=L){se.style.transition='opacity 700ms ease';se.style.opacity=.09;const e=tipAt(L),to=[e[0]+6,e[1]-2];setTimeout(()=>{if(st.mode=='write')run(dt=>{const k=Math.min(1,dt/180);st.pen=[st.pen[0]+(to[0]-st.pen[0])*k,st.pen[1]+(to[1]-st.pen[1])*k];apply();if(Math.hypot(to[0]-st.pen[0],to[1]-st.pen[1])<.05)return false})},60);return false}})};
+ const leave=()=>{if(RM)return;st.mode='leave';se.style.transition='opacity 400ms';se.style.opacity=0;
+  run(dt=>{st.op=Math.max(0,st.op-dt/480);const k=Math.min(1,dt/750*3.2);st.pen=[st.pen[0]*(1-k),st.pen[1]*(1-k)];if(st.op<=0)st.drawn=0;apply();if(st.op<=0&&Math.hypot(...st.pen)<.05){st.pen=[0,0];apply();return false}})};
  b.addEventListener('pointerenter',enter);b.addEventListener('pointerleave',leave);b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))enter()});b.addEventListener('blur',leave);
  b.addEventListener('click',()=>openNoteForm());apply();return b}
