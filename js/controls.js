@@ -175,5 +175,7 @@ function musicReels(){const P=APP.player;P.reels.forEach(r=>r.classList.toggle('
 
 // batch 7: a small text control gets a real 44x44 css px box (at the current stage scale) from padding,
 // with an equal negative margin so the words do not move; the underline and hover tint sit on the inner span
-function tap44(el){const f=()=>{if(!el.isConnected)return;const s=APP.scale||1,need=44/s;el.style.padding='0';el.style.margin='0';const w=el.offsetWidth,h=el.offsetHeight;const px=Math.max(0,(need-w)/2),py=Math.max(0,(need-h)/2);el.style.padding=py.toFixed(2)+'px '+px.toFixed(2)+'px';el.style.margin=(-py).toFixed(2)+'px '+(-px).toFixed(2)+'px'};
+function tap44(el){const f=()=>{if(!el.isConnected)return;const s=APP.scale||1,need=44/s;el.style.padding='0';el.style.margin='0';const w=el.offsetWidth,h=el.offsetHeight;const px=Math.max(0,(need-w)/2),py=Math.max(0,(need-h)/2);let up=0;el.style.padding=py.toFixed(2)+'px '+px.toFixed(2)+'px';el.style.margin=(-py).toFixed(2)+'px '+(-px).toFixed(2)+'px';
+ // near the bottom of the stage (the footer) the box grows upward instead, so it never hangs off the page
+ const st=document.getElementById('stage'),lim=st?Math.min(innerHeight,st.getBoundingClientRect().bottom):innerHeight,over=(el.getBoundingClientRect().bottom-lim)/s;if(over>0){up=Math.min(py,over+1);el.style.paddingTop=(py+up).toFixed(2)+'px';el.style.paddingBottom=(py-up).toFixed(2)+'px';el.style.marginTop=(-py-up).toFixed(2)+'px';el.style.marginBottom=(-py+up).toFixed(2)+'px'}};
  el.style.display=el.tagName=='A'?'inline-block':el.style.display;el.style.boxSizing='content-box';requestAnimationFrame(f);document.fonts&&document.fonts.ready.then(f);APP.fits.add(f)}

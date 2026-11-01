@@ -11,7 +11,7 @@ function navRep(h){h=toPath(h);if(location.pathname+location.search===h)return;h
 {const rs=history.replaceState.bind(history),ps=history.pushState.bind(history);
  history.replaceState=function(st,t,u){return rs(st,t,u==null?u:toPath(u))};history.pushState=function(st,t,u){return ps(st,t,u==null?u:toPath(u))}}
 // a legacy hash route (#/poetry/...) in the address: swap it for the path without a reload
-function legacyHash(){const h=location.hash;if(!h.startsWith('#/'))return false;const m=('/'+h.slice(2)).match(ROUTE_RE);history.replaceState(history.state,'',m?'/'+h.slice(2):location.pathname);return true}
+function legacyHash(){const h=location.hash;if(!h.startsWith('#/'))return false;history.replaceState(history.state,'','/'+h.slice(2).replace(/\/+$/,''));return true}
 // in-site links (footer privacy and any other <a href="/room">) route in place instead of reloading
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||window.OTLA404||!window.__ready)return;
  const u=new URL(a.getAttribute('href'),location.href);if(u.origin!=location.origin)return;let p=u.pathname;if(u.hash.startsWith('#/'))p='/'+u.hash.slice(2);if(!ROUTE_RE.test(p))return;e.preventDefault();navPush(p);route()});
@@ -33,7 +33,7 @@ function routePath(){const p=routeParts();if(window.OTLA404)return location.path
 let lastPV='';function pageview(){const path=routePath();if(path==lastPV)return;lastPV=path;try{const p=routeParts();const route=window.OTLA404?'/404':!p.length?'/':'/'+p[0]+(p[1]?'/[slug]':'')+(p[2]?'/[spread]':'');window.va&&window.va('pageview',{route,path})}catch(e){}}
 // batch 7 accessibility wiring, once the stage exists: landmarks, decorative svgs hidden from screen readers,
 // the background made inert whenever an overlay (index, piece, form, state page) or a book is open, and the live region cleared when it closes
-(function a11yInit(){if(!window.APP||!APP.layers){return setTimeout(a11yInit,50)}
+(function a11yInit(){if(typeof APP=='undefined'||!APP.layers){return setTimeout(a11yInit,50)}
  APP.layers.room.setAttribute('role','main');APP.layers.room.setAttribute('aria-label','otla pages');
  const hideSvg=root=>{(root.tagName&&root.tagName.toLowerCase()=='svg'?[root]:[...(root.querySelectorAll?root.querySelectorAll('svg'):[])]).forEach(s=>{if(!s.hasAttribute('role')&&!s.hasAttribute('aria-label')&&!s.closest('[role=img]'))s.setAttribute('aria-hidden','true')})};
  const st=document.getElementById('stage')||document.body;hideSvg(st);
