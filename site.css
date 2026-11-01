@@ -81,3 +81,8 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 .lnk{transition:background-color 420ms cubic-bezier(.2,.72,.24,1)}
 .backlnk{font-size:19px;white-space:nowrap}.backlnk .arr{display:inline-block;transition:transform 420ms cubic-bezier(.2,.72,.24,1)}.backlnk:hover .arr{transform:translateX(-3px)}
 .sound-toggle{transition:right 600ms cubic-bezier(.2,.72,.24,1)}body.bookopen .sound-toggle{right:14px}
+
+/* batch 5: contents links inside the open book */
+.idxlink{position:absolute;display:block;background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:6px;pointer-events:auto;outline:none;transition:background-color 420ms cubic-bezier(.2,.72,.24,1)}
+.idxlink:hover,.idxlink:focus-visible{background:#e9c77a55}
+.idxlink:focus-visible{box-shadow:0 0 0 1.5px #2e2a26}

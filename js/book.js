@@ -46,12 +46,12 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  if(RM){cr.ring.setAttribute('fill-opacity',.5)}
  btn.addEventListener('pointerenter',hoverIn);btn.addEventListener('pointerleave',hoverOut);A(btn,[{opacity:0},{opacity:1}],{duration:400});
  // hint line under the book
- const hint=H('div',{position:'absolute',left:'0',top:ph+B+4+'px',transformOrigin:'0 0',transform:`scale(${(1/k).toFixed(4)})`,width:'0',textAlign:'center',fontFamily:'Kalam,cursive',fontSize:'17px',color:C.mittiDeep,whiteSpace:'nowrap'},sp);const hintIn=H('div',{position:'absolute',left:'-300px',width:'600px'},hint,'click a page or use the arrow keys');
+ const hint=H('div',{position:'absolute',left:pw+B+12+'px',top:ph-4+'px',transformOrigin:'0 0',transform:`scale(${(1/k).toFixed(4)})`,width:'0',textAlign:'left',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'19px',color:C.mittiDeep,whiteSpace:'normal'},sp);const hintIn=H('div',{position:'absolute',left:'0',bottom:'0',width:'118px'},hint,'click a page or use the arrow keys');
  const say=t=>{hintIn.textContent=t;A(hintIn,[{opacity:.2},{opacity:1}],{duration:400})};
  // D4 curl, anchored at the gutter; forward and back
  let turning=false,closing=false;const rect=[[0,0],[pw,0],[pw,ph],[0,ph]],Cn=[pw,ph];
  // prep(dir) builds the opaque D1 curl leaf; set(t) places the fold, end(commit) settles or reverts
- const prep=dir=>{const to=at+dir;const nl=art(dir>0?to:at,'l'),nr=art(dir>0?to:at,'r');let NR,sh,wr,back,set,hl;
+ const prep=(dir,goto)=>{const to=goto==null?at+dir:goto;const nl=art(dir>0?to:at,'l'),nr=art(dir>0?to:at,'r');let NR,sh,wr,back,set,hl;
   NR=H('div',{position:'absolute',left:0,top:0,width:pw+'px',height:ph+'px',zIndex:2},sp);
   if(dir>0)NR.appendChild(nr);else{NR.appendChild(art(at,'r'));Li.innerHTML='';Li.appendChild(art(to,'l'));Ri.innerHTML='';Ri.appendChild(art(to,'r'))}
   sh=H('div',{position:'absolute',left:0,top:0,zIndex:9,filter:'drop-shadow(-6px 4px 8px rgba(46,42,38,.28))'},sp);wr=H('div',{position:'absolute',left:0,top:0,width:0,height:0,transformOrigin:'0 0'},sh);
@@ -65,7 +65,7 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
    Ri.style.clipPath='';NR.remove();sh.remove();sayAt(at)};
   return {set,end}};
  const edge=dir=>{if(dir>0&&at>=pages.length-1){say('that was the last page');return 1}if(dir<0&&at<=0){say('this is the first page');return 1}return 0};
- const turn=async dir=>{if(turning||edge(dir))return;turning=true;sayAt(at+dir);const T=prep(dir);
+ const turn=async (dir,goto)=>{if(turning||(goto==null&&edge(dir)))return;turning=true;sayAt(goto==null?at+dir:goto);const T=prep(dir,goto);
   if(dir>0){T.set(0);flipSfx();if(!RM)await tween(200,ease.out,p=>T.set(.05*p));if(!RM)await tween(1000,ease.io,p=>T.set(.05+.95*p))}
   else{T.set(1);flipSfx();if(!RM)await tween(1100,ease.io,p=>T.set(1-p))}
   T.end(1);turning=false};
@@ -74,12 +74,16 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  const cue=(side)=>{const c=S('svg',{width:40,height:40,style:`position:absolute;${side>0?'left:'+(pw-40):'left:'+(-pw)}px;top:${ph-40}px;z-index:8;pointer-events:none;opacity:0;transition:opacity 220ms;overflow:visible`},sp);
   const d=side>0?'M40 4 C30 14 18 28 4 40 L40 40 Z':'M0 4 C10 14 22 28 36 40 L0 40 Z';S('path',{d,fill:C.wash,opacity:.55},c);const f=side>0?'M40 4 C33 18 24 30 4 40 C18 36 30 30 40 4 Z':'M0 4 C7 18 16 30 36 40 C22 36 10 30 0 4 Z';S('path',{d:f,fill:C.page,stroke:C.ink,'stroke-width':1.1,style:'filter:drop-shadow(-2px 2px 2px rgba(46,42,38,.25))'},c);return c};
  const cueR=cue(1),cueL=cue(-1);if(at)sayAt(at);
+ // contents: index links turn straight to their poem; a small 'contents' link beside the page controls turns back to the index
+ const idx0=pages.real&&(LINKS[pages.real.key]||[]).length?spreadOf(Math.min(...LINKS[pages.real.key].map(l=>l[0]))):null;
+ const goto=to=>{if(closing||turning||to==null||to==at)return;turn(to>at?1:-1,to)};sp.addEventListener('otla-goto',e=>goto(e.detail));
+ let cnt=null;if(idx0!=null){cnt=H('button',{position:'absolute',left:pw+B+12+'px',top:ph-64+'px',transformOrigin:'0 0',transform:`scale(${(1/k).toFixed(4)})`,pointerEvents:'auto',fontSize:'15px',zIndex:9},sp,'contents');cnt.className='lnk contentslnk';cnt.setAttribute('aria-label','back to contents');cnt.addEventListener('click',e=>{e.stopPropagation();goto(idx0)})}
  // pointer: outside the real book rect closes, a tap on a page turns it, a drag curls the page under the pointer
  sp.style.touchAction='none';hs.R.style.cursor='grab';hs.L.style.cursor='grab';
  const where=e=>{let [x,y]=toStage(e);x=cx+(x-cx)/k;y=top+(y-top)/k;const inB=x>=cx-pw-B&&x<=cx+pw+B&&y>=top-B&&y<=top+ph+B;const pg=y>=top&&y<=top+ph?(x>=cx&&x<=cx+pw?1:x>=cx-pw&&x<cx?-1:0):0;return {x,y,inB,pg}};
  const hov=e=>{if(closing||drag)return;const w=where(e);cueR.style.opacity=w.pg==1&&at<pages.length-1&&!turning?1:0;cueL.style.opacity=w.pg==-1&&at>0&&!turning?1:0};
  let drag=null;
- const down=e=>{if(closing||APP.view!='book')return;if(btn.contains(e.target))return;{const t=e.target,Ly=APP.layers;if((Ly.top&&Ly.top.contains(t))||(Ly.chrome&&Ly.chrome.contains(t)))return}const w=where(e);
+ const down=e=>{if(closing||APP.view!='book')return;if(btn.contains(e.target))return;if(e.target.closest&&e.target.closest('.idxlink,.contentslnk'))return;{const t=e.target,Ly=APP.layers;if((Ly.top&&Ly.top.contains(t))||(Ly.chrome&&Ly.chrome.contains(t)))return}const w=where(e);
   if(!w.inB){e.preventDefault();e.stopPropagation();close();return}
   if(!w.pg||turning)return;e.preventDefault();drag={side:w.pg,x0:w.x,t0:performance.now(),hist:[[w.x,performance.now()]],T:null,t:0,id:e.pointerId}};
  const move=e=>{hov(e);if(!drag||e.pointerId!=drag.id)return;const w=where(e);drag.hist.push([w.x,performance.now()]);if(drag.hist.length>6)drag.hist.shift();
@@ -96,7 +100,7 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  document.addEventListener('pointerdown',down,true);document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
  const unhook=()=>{document.removeEventListener('pointerdown',down,true);document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true)};
  const key=e=>{if(APP.view!='book')return;if(e.key=='ArrowRight'){e.preventDefault();turn(1)}else if(e.key=='ArrowLeft'){e.preventDefault();turn(-1)}else if(e.key=='Escape')close()};document.addEventListener('keydown',key);undo.push(()=>{document.removeEventListener('keydown',key);unhook();relT(false)});
- async function close(){if(closing)return;closing=true;relT(false);['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k));document.removeEventListener('keydown',key);unhook();cueR.remove();cueL.remove();A(btn,[{opacity:1},{opacity:0}],{duration:180});A(hint,[{opacity:1},{opacity:0}],{duration:200});
+ async function close(){if(closing)return;closing=true;relT(false);['role','aria-modal','aria-label'].forEach(k=>APP.layers.over.removeAttribute(k));document.removeEventListener('keydown',key);unhook();cueR.remove();cueL.remove();if(cnt)cnt.remove();A(btn,[{opacity:1},{opacity:0}],{duration:180});A(hint,[{opacity:1},{opacity:0}],{duration:200});
   if(RM){await A(fly.fl,[{opacity:1},{opacity:0}],{duration:260});fly.kill();gap.remove();b.el.style.visibility='visible';others.forEach(o=>o.el.style.opacity='');room.ps.style.opacity='';}
   else{bk.setBack(art(at,'l'));moving(true);sfx('book-close');const cl=bk.close();await sleep(SOFT.duration*.78);if(dead)return;others.forEach(o=>{o.el.getAnimations().forEach(a=>a.cancel())});room.ps.getAnimations().forEach(a=>a.cancel());
    chromeVisible(true,1000);A(gap,[{opacity:1},{opacity:0}],{duration:380,delay:870}).then(()=>gap.remove());await Promise.all([cl,fly.run(-1,others,room.ps).done]);if(dead)return;b.el.getAnimations().forEach(a=>a.cancel());b.el.style.visibility='visible';fly.kill();moving(false);A(b.glow,[{opacity:getComputedStyle(b.glow).opacity},{opacity:0}],{duration:500});if(b.lab)A(b.lab,[{opacity:getComputedStyle(b.lab).opacity},{opacity:0}],{duration:300});A(APP.tint,[{opacity:getComputedStyle(APP.tint).opacity},{opacity:0}],{duration:700});b.on=0}
@@ -151,12 +155,12 @@ function fillPages(P,b,at){const hs=P.bk.hs,pages=bookPages(b.title),art=(k,side
  [...hs.L.children].forEach(c=>c.remove());[...hs.R.children].forEach(c=>{if(c.tagName=='svg'||c.dataset.pg)c.remove()});
  P.Li=H('div',{position:'absolute',inset:0},hs.L);P.Ri=H('div',{position:'absolute',inset:0},hs.R);P.Ri.dataset.pg=1;hs.R.style.zIndex=3;P.Li.appendChild(art(at,'l'));P.Ri.appendChild(art(at,'r'));P.bk.setBack(art(at,'l'));P.at=at}
 function killPre(){const b=APP._pre;APP._pre=null;if(b&&b._pre){b._pre.kill();b._pre=null}}
-function prewarm(b){if(APP.busy||APP.view!='room'||RM)return;clearTimeout(prewarm.t);clearTimeout(prewarm.s);if(APP._pre&&APP._pre!==b)killPre();
- if(!b._pre){b._pre=buildBook(b);APP._pre=b}const P=b._pre;prewarm.s=setTimeout(()=>{if(b._pre===P&&b.on&&!APP.busy)P.fly.show()},640)}
+// the 3D book is built only on click; hover is just the gentle lift on the shelf
+function prewarm(b){}
 function prewarmLeave(b){clearTimeout(prewarm.t);clearTimeout(prewarm.s);if(b._pre&&!APP.busy)b._pre.fly.hide();prewarm.t=setTimeout(()=>{if(APP._pre===b&&!APP.busy&&APP.view=='room')killPre()},3000)}
 // open books grow to fill the screen: scale the spread to the visible stage (16:10 up to ultrawide), centred
 function bookFit(){const Wv=APP.Wx||W,Hv=Math.max(APP.Hx||HH,HH);const vt=(HH-Hv)/2,vb=vt+Hv;
- // keep the cross (top right) below the sound diya band (y<=80) and the hint above the bottom edge
- const yTop=vt+30,yBot=vb-8;let k=Math.min((yBot-yTop-22)/516,(Wv/2-14)/378,2.4);k=Math.max(1,k);
- const top=Math.round(Math.max(yTop+16*k,(yTop+yBot-22)/2-248*k));return {k,top}}
+ // as tall as the window allows; the hint sits beside the book (right margin), so nothing is reserved underneath
+ const yTop=vt+4,yBot=vb-4;let k=Math.min((yBot-yTop)/516,(Wv/2-150)/318,2.4);k=Math.max(1,k);
+ const top=Math.round((yTop+yBot)/2-240*k);return {k,top}}
 const sstep=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};

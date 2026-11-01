@@ -132,7 +132,9 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  const pb=ctl(box,121,y,z,z,'Play music',115);lampWash(pb.s,-2,-2,z+4,z+4,.6,116);circ(pb.s,z/2,z/2,15,109);P.icon=inkPath(pb.s,'',{'stroke-width':1.7});P.btn=pb.b;
  P.setIcon=pl=>{P.icon.setAttribute('d',pl?`M${z*.38} ${z*.27} L${z*.37} ${z*.73} M${z*.62} ${z*.27} L${z*.63} ${z*.73}`:`M${z*.36} ${z*.26} L${z*.76} ${z*.5} L${z*.36} ${z*.74} Z`);pb.b.setAttribute('aria-label',pl?'Pause music':'Play music')};P.setIcon(false);
  const off=H('button',{position:'absolute',left:'222px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,borderBottom:'1px solid '+GOLD,pointerEvents:'auto'},box,'off');off.className='lnk hit';off.style.color=GOLD;off.setAttribute('aria-label','Music off');P.off=off;
- pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicTry(P.i-1+TRACKS.length,0,true));P.nextB.addEventListener('click',()=>musicTry(P.i+1,0,true));off.addEventListener('click',()=>musicStop());
+ pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
+ // track lengths are read up front (metadata only), so the time shows even before anything plays
+ TRACKS.forEach((t,k)=>{const a=new Audio();a.preload='metadata';a.addEventListener('loadedmetadata',()=>{t.dur=a.duration;if(P.i==k&&P.state!='playing'&&P.state!='paused')P.t1.textContent=fmt(t.dur)});a.src=t.src});off.addEventListener('click',()=>musicStop());
  const tick=()=>{requestAnimationFrame(tick);const d=musicDeck();if(!d||P.dragging())return;const du=d.a.duration;if(isFinite(du)&&du>0){drawProg(d.a.currentTime/du);
    if(P.state=='playing'&&!d.out&&!d.looping&&d.a.currentTime>du-XF-.2){d.looping=true;musicTry(P.i,0,true,true)}}};requestAnimationFrame(tick)}
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -150,16 +152,20 @@ async function musicTry(i,failed=0,xf=false,loop=false){const P=APP.player;if(!A
  const cur=musicDeck();
  // resume a paused deck of the same track instead of restarting it
  if(!xf&&cur&&cur.i==i&&P.state=='paused'){P.state='playing';try{await cur.a.play()}catch(e){}fade(cur,1,.6);musicUI();return}
- P.i=i;const tr=TRACKS[i];if(P.state!='playing')P.name.textContent='finding '+tr.name+'...';
+ P.i=i;const tr=TRACKS[i];if(P.state!='playing'&&!xf)P.name.textContent='finding '+tr.name+'...';
  const d=newDeck(i);let ok=true;try{await d.a.play()}catch(e){ok=false}
  if(!ok||!musicDeck()||d.out){if(d.out)return;retire(d,.05);if(failed+1<TRACKS.length&&!xf)return musicTry(i+1,failed+1);P.state='failed';P.name.textContent='the music is resting';P.setIcon(false);musicReels();return showMusicFail()}
  const wasPlaying=P.state=='playing';P.decks.filter(x=>x!==d&&!x.out).forEach(x=>retire(x,wasPlaying?XF:.3));
  fade(d,1,wasPlaying||loop?XF:1.2);P.state='playing';musicUI()}
+// next and previous work in every state: the line and the time switch at once, then the track starts (or crossfades if one is playing)
+function musicSkip(dir){const P=APP.player;const i=((P.i+dir)%TRACKS.length+TRACKS.length)%TRACKS.length;P.i=i;P.name.textContent=TRACKS[i].where;
+ const du=TRACKS[i].dur;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';P.t1.textContent=isFinite(du)?fmt(du):'0:00';
+ musicTry(i,0,true)}
 function musicSeek(f){f=Math.max(0,Math.min(.995,+f||0));const d=musicDeck();if(!d||!isFinite(d.a.duration))return;const P=APP.player;if(P.state!='playing'){d.a.currentTime=f*d.a.duration;drawProg(f);return}
  // short gentle dip around the jump
  fade(d,0,.18);clearTimeout(P.st);P.st=setTimeout(()=>{d.a.currentTime=f*d.a.duration;d.looping=false;fade(d,1,.35)},200)}
 function musicPause(){const P=APP.player,d=musicDeck();if(!d)return;P.state='paused';fade(d,0,.5);clearTimeout(P.pt);P.pt=setTimeout(()=>{if(P.state=='paused')d.a.pause()},560);musicUI()}
 function musicStop(){const P=APP.player;if(!P)return;P.decks.forEach(d=>{if(!d.out)retire(d,P.ctx?.8:.05)});P.state='idle';P.name.textContent='music, if you like';P.setIcon(false);musicReels();setTimeout(()=>{if(P.state=='idle'){drawProgIdle()}},900)}
-function drawProgIdle(){const P=APP.player;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';P.t1.textContent='0:00'}
+function drawProgIdle(){const P=APP.player;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';const du=TRACKS[P.i].dur;P.t1.textContent=isFinite(du)?fmt(du):'0:00'}
 function musicUI(){const P=APP.player;P.name.textContent=TRACKS[P.i].where;P.setIcon(P.state=='playing');musicReels()}
 function musicReels(){const P=APP.player;P.reels.forEach(r=>r.classList.toggle('spin',P.state=='playing'&&!RM))}
