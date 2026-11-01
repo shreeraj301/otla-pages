@@ -4,7 +4,7 @@ async function route(){if(APP.bookApi&&APP.bookApi.kill)APP.bookApi.kill();const
  const i=ROOMS.findIndex(r=>r.id==parts[0]);if(i<0){return notFound()}
  if(APP.view=='state'){[...APP.layers.over.children].forEach(c=>c.remove());APP.layers.over.style.pointerEvents='none';APP.view='room';chromeVisible(true,1)}
  if(APP.view=='room'&&APP.room!=i)goRoom(i)}
-async function start(){try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(innerWidth<1024){await document.fonts.ready;return plainLayout()}
+async function start(){try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(innerWidth<768){await document.fonts.ready;return phonePage()}if(innerWidth<1024){await document.fonts.ready;return plainLayout()}
  buildStage();if(Q.get('rec')=='1')recCursor();buildChrome();
  const first=(location.hash.slice(2).split('/')[0])||'poetry';const i=Math.max(0,ROOMS.findIndex(r=>r.id==first));
  APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);if(!location.hash&&!window.OTLA404)history.replaceState(null,'','#/poetry');

@@ -12,3 +12,9 @@ function plainLayout(){const sk=document.querySelector('.skip');if(sk)sk.remove(
  <h2>the story shelf</h2><div class="note">The stories are still being written.</div>
  <h2>the writing room</h2>${DATA.pieces.map(x=>`<div class="row"><span class="k">${x.k}</span>${x.t}</div>`).join('')}
  <h2>the guestbook wall</h2>${DATA.notes.map(n=>`<div class="note case">${escHtml(n.t)}<div style="text-align:right;color:#7a3a20">${escHtml(n.by)}</div></div>`).join('')}`}
+// phones: the rooms are drawn for bigger screens, so a short note instead of the rooms (no plain-text link here)
+function phonePage(){const sk=document.querySelector('.skip');if(sk)sk.remove();document.body.style.overflow='auto';const st=document.getElementById('stage');if(st)st.style.display='none';
+ H('style',{},document.head,`#phone{box-sizing:border-box;min-height:100vh;max-width:520px;margin:0 auto;padding:22vh 28px 60px;color:#2e2a26}
+ #phone .wm{font-family:'EB Garamond',serif;font-size:22px;color:#5a534b;margin:0 0 26px}#phone h1{font-family:'EB Garamond',serif;font-weight:500;font-size:34px;line-height:40px;margin:0 0 18px}
+ #phone p{font:19px/30px Kalam,cursive;color:#5a534b;margin:0}`);
+ const p=H('main',{},document.body);p.id='phone';p.innerHTML='<div class="wm">otla pages</div><h1>otla pages is a room, not a feed.</h1><p>it\'s drawn for bigger screens, with shelves to wander, books that turn, and a lamp that stays on. for the full experience, come back on a laptop, desktop or tablet.</p>'}
