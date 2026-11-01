@@ -41,7 +41,7 @@ function chromeVisible(v,d=500){const L=APP.layers.chrome;L.style.visibility='vi
 const DIYA_LABEL={on:'page sounds on',off:'page sounds off',helpOn:'tap to turn off',helpOff:'tap to turn on'}; // swap the diya wording here
 function fbm(seed){const a=vnoise(seed),b=vnoise(seed+17),c=vnoise(seed+41);return t=>a(t)*.55+b(t*2.17)*.3+c(t*4.73)*.15}
 function vnoise(sd){const g=[];for(let i=0;i<512;i++)g.push(Math.abs(Math.sin(i*127.1+sd*311.7)*43758.5453%1));return x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);const a=g[i&511],b=g[(i+1)&511];return (a+(b-a)*u)*2-1}}
-function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.className='sound-toggle';btn.setAttribute('aria-pressed',String(APP.sound));btn.setAttribute('aria-label','page sounds');
+function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.className='sound-toggle';btn.setAttribute('aria-pressed',String(APP.sound));btn.setAttribute('aria-label','page sounds '+(APP.sound?'on':'off'));
  const hw=S('svg',{class:'hwash',width:'100%',height:'100%',preserveAspectRatio:'none',viewBox:'0 0 160 52',style:'position:absolute;overflow:visible'},btn);seed(63);washPath(hw,wobRect(4,4,152,44,[3,3,3,3],12),C.wash,.5);
  const rs=S('svg',{class:'ring',width:'100%',height:'100%',preserveAspectRatio:'none',viewBox:'0 0 160 60',style:'position:absolute;inset:0;overflow:visible'},btn);seed(61);const rd=wobRect(2,2,156,56,[1.2,1.2,1.2,1.2],12);inkPath(rs,rd,{stroke:C.raised,'stroke-width':5,'vector-effect':'non-scaling-stroke',filter:''});inkPath(rs,rd,{stroke:C.ink,'stroke-width':2,'vector-effect':'non-scaling-stroke'});
  const s=S('svg',{width:54,height:60,viewBox:'0 0 60 60',class:'diya',style:'overflow:visible;display:block;position:relative'},btn);
@@ -91,11 +91,11 @@ function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.cla
  const still=()=>{fw.setAttribute('d',flamePath(1,0,1));fo.setAttribute('d',flamePath(1,0,1));core.setAttribute('d',corePath(1,0,1));glow.setAttribute('opacity',.36)};
  if(RM)still();else raf=requestAnimationFrame(loop);
  const dimDiya=v=>s.style.filter=v?'grayscale(1) opacity(.75)':'';
- const off=(quiet)=>{btn.setAttribute('aria-pressed','false');setLbl('off',RM||quiet?0:360);if(RM||quiet){mode='dark';L=0;fl.style.opacity=0;glow.setAttribute('opacity',0);dimDiya(1);return}
+ const off=(quiet)=>{btn.setAttribute('aria-pressed','false');btn.setAttribute('aria-label','page sounds off');setLbl('off',RM||quiet?0:360);if(RM||quiet){mode='dark';L=0;fl.style.opacity=0;glow.setAttribute('opacity',0);dimDiya(1);return}
   mode='out';t0=performance.now();
   setTimeout(()=>{emberA=1;emitting=true;emitUntil=performance.now()+1300;const e0=performance.now();const f=()=>{const p=(performance.now()-e0)/1500;emberA=Math.max(0,1-p)**1.3;if(p<1&&mode!='in')requestAnimationFrame(f);else if(mode!='in')emberA=0};f()},620);
   setTimeout(()=>{if(mode=='dark')dimDiya(1)},2400)};
- const on=()=>{btn.setAttribute('aria-pressed','true');setLbl('on',RM?0:260);dimDiya(0);if(RM){mode='lit';L=1;still();fl.style.opacity=1;return}
+ const on=()=>{btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','page sounds on');setLbl('on',RM?0:260);dimDiya(0);if(RM){mode='lit';L=1;still();fl.style.opacity=1;return}
   emitting=false;emberA=0;spark.style.transformOrigin='30px 34.5px';spark.setAttribute('opacity',1);A(spark,[{opacity:1,transform:'scale(.4)'},{opacity:1,transform:'scale(1.6)',offset:.4},{opacity:0,transform:'scale(.6)'}],{duration:200,easing:'ease-out'}).then(()=>spark.setAttribute('opacity',0));
   setTimeout(()=>{mode='in';t0=performance.now();vel=6},110)};
  btn.addEventListener('click',()=>{APP.sound=!APP.sound;localStorage.setItem('otla.sound',APP.sound?'on':'off');APP.sfx.push({name:APP.sound?'sound-on':'sound-off',t:performance.now()});APP.sound?on():off();if(!APP.sound&&APP.player&&APP.player.state=='playing')musicPause()});

@@ -35,6 +35,9 @@ let lastPV='';function pageview(){const path=routePath();if(path==lastPV)return;
 // the background made inert whenever an overlay (index, piece, form, state page) or a book is open, and the live region cleared when it closes
 (function a11yInit(){if(typeof APP=='undefined'||!APP.layers){return setTimeout(a11yInit,50)}
  APP.layers.room.setAttribute('role','main');APP.layers.room.setAttribute('aria-label','otla pages');
+ // the room chrome (index, titles, arrows, player, footer) and the top layer (sound toggle, loader) are labelled regions, so nothing sits outside a landmark
+ APP.layers.chrome.setAttribute('role','region');APP.layers.chrome.setAttribute('aria-label','room controls');APP.layers.top.setAttribute('role','region');APP.layers.top.setAttribute('aria-label','page sounds');APP.layers.book.setAttribute('role','region');APP.layers.book.setAttribute('aria-label','open book');
+ {const f=APP.layers.chrome.querySelector('footer');if(f){f.setAttribute('role','group');f.setAttribute('aria-label','site credits')}}
  const hideSvg=root=>{(root.tagName&&root.tagName.toLowerCase()=='svg'?[root]:[...(root.querySelectorAll?root.querySelectorAll('svg'):[])]).forEach(s=>{if(!s.hasAttribute('role')&&!s.hasAttribute('aria-label')&&!s.closest('[role=img]'))s.setAttribute('aria-hidden','true')})};
  const st=document.getElementById('stage')||document.body;hideSvg(st);
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1)hideSvg(n)}))).observe(st,{childList:true,subtree:true});
