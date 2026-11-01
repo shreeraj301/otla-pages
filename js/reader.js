@@ -17,7 +17,10 @@ async function openPiece(p,card,fromList){if(APP.busy)return;const opener=docume
  // unpin: the card floats to the middle and fades as the scroll unrolls
  if(!RM&&card){const r=card.getBoundingClientRect(),sr=stageRect();const g=card.cloneNode(true);g.style.position='absolute';g.style.left=(r.left-sr.left)/APP.scale+'px';g.style.top=(r.top-sr.top)/APP.scale+'px';g.style.zIndex=30;root.appendChild(g);card.style.visibility='hidden';
   await A(g,[{transform:card.style.transform},{transform:'translate('+(576-(r.left-sr.left)/APP.scale)+'px,'+(250-(r.top-sr.top)/APP.scale)+'px) rotate(0deg) scale(1.3)',opacity:1,offset:.7},{transform:'translate('+(576-(r.left-sr.left)/APP.scale)+'px,'+(250-(r.top-sr.top)/APP.scale)+'px) scale(1.4)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.72,.24,1)'});g.remove()}
- const X=330,Wd=620,TOP=74,BOT=748,VH=BOT-TOP-14;
+ await loadTrinkets();const TRK_OK=typeof TRK!='undefined';
+ // batch 7: reading type follows browser zoom and the reader's font size setting (never below 17 css px), column about 54ch wide
+ const rem=(parseFloat(getComputedStyle(document.documentElement).fontSize)||16)/16,FZ=Math.round(Math.max(21,17*rem/(APP.scale||1))),LH=Math.round(FZ*1.62),PM=Math.round(FZ*1.24);
+ const Wd=Math.round(Math.min(1040,Math.max(620,26*FZ+260))),X=Math.round(640-Wd/2),TOP=74,BOT=748,VH=BOT-TOP-14,TOX=Wd-620;
  const sc=H('div',{left:X-40+'px',top:TOP+16+'px',width:Wd+80+'px',height:VH+'px'},root);sc.className='scroller';sc.tabIndex=0;sc.setAttribute('aria-label',p.t);root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',p.t);
  const cont=H('div',{position:'relative',left:'40px',width:Wd+'px'},sc);
  const body=H('div',{position:'relative',padding:'96px 190px 120px 70px',boxSizing:'border-box',width:Wd+'px'},cont);
@@ -25,17 +28,17 @@ async function openPiece(p,card,fromList){if(APP.busy)return;const opener=docume
  H('div',{fontFamily:'Kalam,cursive',fontSize:'18px',color:C.terraDeep,marginBottom:'34px'},body,(p.k=='essay'?'an essay':'a poem')+' by Shreeraj Narwade');
  const LK={'The Psychology of My ‘Gut Feeling’':['https://shreeraj301.substack.com/p/the-psychology-of-my-gut-feeling',''],'the gut feeling, part two':['https://shreeraj301.substack.com/p/the-gut-feeling-part-two',''],'craft is what you delete':['https://shreeraj301.substack.com/p/craft-is-what-you-delete',''],'What Being Understood Actually Feels Like':['https://shreeraj301.substack.com/p/what-being-understood-actually-feels','']}[p.t]||['https://substack.com/@shreeraj301',''];
  if(p.k=='essay'){const tz=(DATA.teasers||{})[p.t]||'';
-  if(tz)(Array.isArray(tz)?tz:[tz]).forEach(t=>H('p',{fontFamily:"'EB Garamond',serif",fontSize:'21px',lineHeight:'34px',color:C.ink,margin:'0 0 26px'},body,t).classList.add('case'));
+  if(tz)(Array.isArray(tz)?tz:[tz]).forEach(t=>H('p',{fontFamily:"'EB Garamond',serif",fontSize:FZ+'px',lineHeight:LH+'px',color:C.ink,margin:'0 0 '+PM+'px'},body,t).classList.add('case'));
   else{const slot=H('div',{position:'relative',height:'190px',margin:'0 0 30px',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center'},body);slot.className='teaser-slot';slot.dataset.teaser='empty';
    const ss=S('svg',{width:360,height:190,style:'position:absolute;left:0;top:0;overflow:visible'},slot);seed(hashStr(p.t)%97);inkPath(ss,wobRect(2,2,356,186,[1.4,1.4,1.4,1.4],12),{stroke:C.pencil,'stroke-width':1.3,'stroke-dasharray':'5 6'});
    H('div',{position:'relative',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'22px',color:C.inkFaint,padding:'0 30px'},slot,'teaser slot, empty for now<br>(DATA.teasers in js/data.js)')}
   const lk=H('div',{marginTop:'8px'},body);
   lk.innerHTML='<a class="lnk keep" target="_blank" rel="noopener" href="'+LK[0]+'" style="font-family:\'EB Garamond\',serif;font-size:22px;font-weight:500">Keep reading on Substack</a>'}
- else ((DATA.texts&&DATA.texts[p.t])||[]).forEach(t=>H('p',{fontFamily:"'EB Garamond',serif",fontSize:'21px',lineHeight:'34px',color:C.ink,margin:'0 0 26px'},body,t).classList.add('case'));
+ else ((DATA.texts&&DATA.texts[p.t])||[]).forEach(t=>H('p',{fontFamily:"'EB Garamond',serif",fontSize:FZ+'px',lineHeight:LH+'px',color:C.ink,margin:'0 0 '+PM+'px'},body,t).classList.add('case'));
  await sleep(30);const lc=body.lastElementChild,fits=(lc?lc.offsetTop+lc.offsetHeight:body.offsetHeight)+44<=VH;const SH=Math.max(body.offsetHeight,VH);if(fits){sc.style.overflowY='hidden';sc.dataset.fits='1'}cont.style.height=SH+'px';body.style.position='absolute';body.style.top=0;
  seed(3);const sh=sheetSVG(Wd,SH);cont.insertBefore(sh,body);
  // E5 trinkets in the right margin (text column ends at x 430), seeded by piece id, always inside the sheet
- const spec=trinketPlan(p.id||DATA.slug(p.t),SH,110,SH-110).map(t=>[t.n,t.x,t.y,t.sz,t.trig,t.fl,t.full]);
+ const spec=(TRK_OK?trinketPlan(p.id||DATA.slug(p.t),SH,110,SH-110):[]).map(t=>[t.n,t.x+TOX,t.y,t.sz,t.trig,t.fl,t.full]);
 const Ts=spec.map(([n,x,y,sz,trig,fl,full],i)=>{const wrap=H('div',{position:'absolute',left:x+'px',top:y+'px',width:sz+'px',height:sz+'px'},cont);
   wrap.className='trk';const ws=S('svg',{width:sz,height:sz,style:'position:absolute;left:0;top:0;overflow:visible'},wrap);const wash=S('ellipse',{cx:sz/2,cy:sz*.55,rx:sz*.42,ry:sz*.36,fill:C.wash,filter:'url(#bleed)',opacity:0},ws);
   const t=trinket(wrap,n,0,0,sz,{hidden:!RM});t.ink.forEach(q=>q.style.strokeDashoffset=RM?0:1);t.fill.style.opacity=0;
@@ -84,7 +87,7 @@ function backTabCtl(parent,x,y,onBack){const b=H('button',{position:'absolute',l
 // see all 33: two columns, back tab top left
 function openAllPieces(){if(APP.busy)return;APP.view='list';chromeVisible(false,400);const L=APP.layers.over;L.style.pointerEvents='auto';const root=bleed(H('div',{position:'absolute',inset:0,background:WALL_BG+','+C.paper},L));// all lowercase, titles included
  if(!RM)A(root,[{opacity:0},{opacity:1}],{duration:500});const relT=trapFocus(root);
- H('div',{position:'absolute',left:'170px',top:'36px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'42px',color:C.ink},root,'all 33 pieces');
+ H('div',{position:'absolute',left:'170px',top:'36px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'42px',color:C.ink},root,'all '+DATA.pieces.length+' pieces');
  H('div',{position:'absolute',left:'172px',top:'92px',fontFamily:'Kalam,cursive',fontSize:'15px',color:C.inkSoft},root,'every poem and essay from the wall.');
  const box=H('div',{position:'absolute',left:'170px',top:'140px',width:'940px',columnCount:2,columnGap:'60px'},root);
  DATA.pieces.forEach((p,i)=>{const r=H('button',{display:'flex',gap:'14px',alignItems:'baseline',width:'100%',padding:'5px 0',background:'none',border:'none',cursor:'pointer',textAlign:'left',breakInside:'avoid',outline:'none'},box);r.className='lnkrow';

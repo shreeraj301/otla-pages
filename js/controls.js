@@ -21,13 +21,15 @@ function buildChrome(){const L=APP.layers.chrome;const ch=APP.chrome={};
  const MARK_TILT=[-18,27,-31,12];const PASTEL=['#f1bfb4','#bcd9b8','#f3d98e','#cdbfe6']; // fixed tilt per flower, rotated about its own centre
  // flower marks, one per room, current one inked in
  ch.marks=[];ch.markLabel=H('div',{position:'absolute',left:'540px',top:'700px',width:'200px',textAlign:'center',fontFamily:'Kalam,cursive',fontSize:'17px',color:C.mittiDeep},L);
- ROOMS.forEach((r,i)=>{const m=ctl(L,566+i*38,732,32,32,r.name,60+i);lampWash(m.s,0,0,32,32,.7,60+i);seed(70+i);
+ const mnav=H('nav',{position:'absolute',left:0,top:0,width:0,height:0},L);mnav.setAttribute('aria-label','rooms');
+ const markSay=t=>{ch.markLabel.textContent=t};const markBack=()=>markSay(ROOMS[APP.room].name);
+ ROOMS.forEach((r,i)=>{const m=ctl(mnav,566+i*38,732,32,32,r.name,60+i);m.b.title=r.name;['pointerenter','focus'].forEach(ev=>m.b.addEventListener(ev,()=>markSay(r.name)));['pointerleave','blur'].forEach(ev=>m.b.addEventListener(ev,markBack));lampWash(m.s,0,0,32,32,.7,60+i);seed(70+i);
   const P=[];for(let k=0;k<40;k++){const a=k/40*Math.PI*2;const rr=6+5*Math.pow(Math.abs(Math.cos(a*2.5)),.8)+jit(.5);P.push([16+rr*Math.cos(a),16+rr*Math.sin(a)])}const d=smooth(P);
   const bl=S('g',{style:'transform-origin:16px 16px'},m.s);const fg=S('g',{transform:`rotate(${MARK_TILT[i]} 16 16)`},bl);const fill=S('path',{d,fill:PASTEL[i],'fill-opacity':0,filter:'url(#rough)'},fg);inkPath(fg,d,{'stroke-width':1.4});const dot=S('circle',{cx:16,cy:16,r:1.8,fill:C.ink},fg);
   m.b.addEventListener('click',()=>goRoom(i));ch.marks.push({b:m.b,fill,bl,dot})});
  // music player, bottom right
  buildPlayer(L);
- ch.foot=H('div',{position:'absolute',right:'40px',top:'776px',fontFamily:'Kalam,cursive',fontSize:'12px',color:C.inkFaint},L,'otla pages &middot; shreeraj narwade &middot; <a href="#/privacy" style="color:inherit;pointer-events:auto">privacy</a>');
+ ch.foot=H('footer',{position:'absolute',right:'40px',top:'776px',fontFamily:'Kalam,cursive',fontSize:'12px',color:C.inkFaint},L,'otla pages &middot; shreeraj narwade &middot; <a href="#/privacy" style="color:inherit;pointer-events:auto">privacy</a>');
  buildDiya(APP.layers.top)}
 function setChrome(i,anim){const r=ROOMS[i],ch=APP.chrome;
  const swap=(e,txt)=>{if(!anim||RM){e.textContent=txt;return}A(e,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px)'}],{duration:260}).then(()=>{e.textContent=txt;e.getAnimations().forEach(a=>a.cancel());A(e,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'})})};
@@ -36,10 +38,10 @@ function setChrome(i,anim){const r=ROOMS[i],ch=APP.chrome;
   if(sel&&!was&&anim&&!RM)A(m.bl,[{transform:'scale(.82) rotate(-8deg)'},{transform:'scale(1.12) rotate(3deg)',offset:.6},{transform:'scale(1) rotate(0)'}],{duration:620,easing:'cubic-bezier(.2,.72,.24,1)'})})}
 function chromeVisible(v,d=500){const L=APP.layers.chrome;L.style.visibility='visible';A(L,[{opacity:getComputedStyle(L).opacity},{opacity:v?1:0}],{duration:RM?1:d}).then(()=>{if(!v)L.style.visibility='hidden'})}
 // G5-natural diya sound toggle (approved): irregular flicker, gutter, ember, smoke wisp, spark relight
-const DIYA_LABEL={on:'sound on',off:'sound off',helpOn:'tap to turn off',helpOff:'tap to turn on'}; // swap the diya wording here
+const DIYA_LABEL={on:'page sounds on',off:'page sounds off',helpOn:'tap to turn off',helpOff:'tap to turn on'}; // swap the diya wording here
 function fbm(seed){const a=vnoise(seed),b=vnoise(seed+17),c=vnoise(seed+41);return t=>a(t)*.55+b(t*2.17)*.3+c(t*4.73)*.15}
 function vnoise(sd){const g=[];for(let i=0;i<512;i++)g.push(Math.abs(Math.sin(i*127.1+sd*311.7)*43758.5453%1));return x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);const a=g[i&511],b=g[(i+1)&511];return (a+(b-a)*u)*2-1}}
-function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.className='sound-toggle';btn.setAttribute('aria-pressed',String(APP.sound));btn.setAttribute('aria-label','Sound');
+function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.className='sound-toggle';btn.setAttribute('aria-pressed',String(APP.sound));btn.setAttribute('aria-label','page sounds');
  const hw=S('svg',{class:'hwash',width:'100%',height:'100%',preserveAspectRatio:'none',viewBox:'0 0 160 52',style:'position:absolute;overflow:visible'},btn);seed(63);washPath(hw,wobRect(4,4,152,44,[3,3,3,3],12),C.wash,.5);
  const rs=S('svg',{class:'ring',width:'100%',height:'100%',preserveAspectRatio:'none',viewBox:'0 0 160 60',style:'position:absolute;inset:0;overflow:visible'},btn);seed(61);const rd=wobRect(2,2,156,56,[1.2,1.2,1.2,1.2],12);inkPath(rs,rd,{stroke:C.raised,'stroke-width':5,'vector-effect':'non-scaling-stroke',filter:''});inkPath(rs,rd,{stroke:C.ink,'stroke-width':2,'vector-effect':'non-scaling-stroke'});
  const s=S('svg',{width:54,height:60,viewBox:'0 0 60 60',class:'diya',style:'overflow:visible;display:block;position:relative'},btn);
@@ -117,7 +119,7 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  P.bar=S('path',{d:`M${X0} ${LY} L${X0} ${LY}`,fill:'none',stroke:GOLD,'stroke-width':2.2,'stroke-linecap':'round'},s);P.knob=circ(S('g',{},s),0,0,3,108,1.4).parentNode;P.knob.setAttribute('transform',`translate(${X0} ${LY})`);
  P.t0=H('div',{position:'absolute',left:'10px',top:'40px',width:'32px',fontFamily:'Kalam,cursive',fontSize:'11px',lineHeight:'14px',color:C.inkSoft},box,'0:00');
  P.t1=H('div',{position:'absolute',left:'230px',top:'40px',width:'32px',textAlign:'right',fontFamily:'Kalam,cursive',fontSize:'11px',lineHeight:'14px',color:C.inkSoft},box,'0:00');
- const hit=H('div',{position:'absolute',left:X0-6+'px',top:LY-9+'px',width:X1-X0+12+'px',height:'18px',cursor:'pointer',touchAction:'none'},box);hit.setAttribute('role','slider');hit.setAttribute('aria-label','Seek');hit.tabIndex=0;
+ const hit=H('div',{position:'absolute',left:X0-6+'px',top:LY-9+'px',width:X1-X0+12+'px',height:'18px',cursor:'pointer',touchAction:'none'},box);hit.setAttribute('role','slider');hit.setAttribute('aria-label','seek');hit.tabIndex=0;P.seek=hit;seekAria(0,0);
  const frac=e=>{const r=hit.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left-6*r.width/(X1-X0+12))/(r.width*(X1-X0)/(X1-X0+12))))};let drag=null;
  hit.addEventListener('pointerdown',e=>{const d=musicDeck();if(!d||!isFinite(d.a.duration))return;e.preventDefault();hit.setPointerCapture(e.pointerId);drag=frac(e);drawProg(drag)});
  hit.addEventListener('pointermove',e=>{if(drag==null)return;drag=frac(e);drawProg(drag)});
@@ -131,14 +133,15 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  P.prevB=icon(80,'Previous song',111,prevD);P.nextB=icon(162,'Next song',113,nextD);
  const pb=ctl(box,121,y,z,z,'Play music',115);lampWash(pb.s,-2,-2,z+4,z+4,.6,116);circ(pb.s,z/2,z/2,15,109);P.icon=inkPath(pb.s,'',{'stroke-width':1.7});P.btn=pb.b;
  P.setIcon=pl=>{P.icon.setAttribute('d',pl?`M${z*.38} ${z*.27} L${z*.37} ${z*.73} M${z*.62} ${z*.27} L${z*.63} ${z*.73}`:`M${z*.36} ${z*.26} L${z*.76} ${z*.5} L${z*.36} ${z*.74} Z`);pb.b.setAttribute('aria-label',pl?'Pause music':'Play music')};P.setIcon(false);
- const off=H('button',{position:'absolute',left:'222px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,borderBottom:'1px solid '+GOLD,pointerEvents:'auto'},box,'off');off.className='lnk hit';off.style.color=GOLD;off.setAttribute('aria-label','Music off');P.off=off;
+ const off=H('button',{position:'absolute',left:'204px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,borderBottom:'1px solid '+GOLD,pointerEvents:'auto'},box,'music off');off.className='lnk hit';off.style.color=GOLD;P.off=off;
  pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
  // track lengths are read up front (metadata only), so the time shows even before anything plays
  TRACKS.forEach((t,k)=>{const a=new Audio();a.preload='metadata';a.addEventListener('loadedmetadata',()=>{t.dur=a.duration;if(P.i==k&&P.state!='playing'&&P.state!='paused')P.t1.textContent=fmt(t.dur)});a.src=t.src});off.addEventListener('click',()=>musicStop());
  const tick=()=>{requestAnimationFrame(tick);const d=musicDeck();if(!d||P.dragging())return;const du=d.a.duration;if(isFinite(du)&&du>0){drawProg(d.a.currentTime/du);
    if(P.state=='playing'&&!d.out&&!d.looping&&d.a.currentTime>du-XF-.2){d.looping=true;musicTry(P.i,0,true,true)}}};requestAnimationFrame(tick)}
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-function drawProg(f){const P=APP.player,d=musicDeck();const x=44+184*f;P.bar.setAttribute('d',`M44 48 L${x.toFixed(1)} 48`);P.knob.setAttribute('transform',`translate(${x.toFixed(1)} 48)`);if(d&&isFinite(d.a.duration)){P.t0.textContent=fmt(f*d.a.duration);P.t1.textContent=fmt(d.a.duration)}}
+function seekAria(cur,dur){const h=APP.player&&APP.player.seek;if(!h)return;dur=isFinite(dur)?Math.round(dur):0;cur=Math.round(Math.min(cur||0,dur));h.setAttribute('aria-valuemin','0');h.setAttribute('aria-valuemax',String(dur));h.setAttribute('aria-valuenow',String(cur));h.setAttribute('aria-valuetext',fmt(cur)+' of '+fmt(dur))}
+function drawProg(f){const P=APP.player,d=musicDeck();const x=44+184*f;P.bar.setAttribute('d',`M44 48 L${x.toFixed(1)} 48`);P.knob.setAttribute('transform',`translate(${x.toFixed(1)} 48)`);if(d&&isFinite(d.a.duration)){P.t0.textContent=fmt(f*d.a.duration);P.t1.textContent=fmt(d.a.duration);seekAria(f*d.a.duration,d.a.duration)}}
 function musicDeck(){const P=APP.player;return P&&P.decks.filter(d=>!d.out).slice(-1)[0]}
 function musicCtx(){const P=APP.player;if(!P.ctx){const AC=window.AudioContext||window.webkitAudioContext;P.ctx=new AC();P.master=P.ctx.createGain();P.master.gain.value=MVOL;P.master.connect(P.ctx.destination)}if(P.ctx.state=='suspended')P.ctx.resume();return P.ctx}
 // gain envelope bookkeeping so a new fade always starts from the exact current level (no dip, no jump on rapid presses)
@@ -166,6 +169,6 @@ function musicSeek(f){f=Math.max(0,Math.min(.995,+f||0));const d=musicDeck();if(
  fade(d,0,.18);clearTimeout(P.st);P.st=setTimeout(()=>{d.a.currentTime=f*d.a.duration;d.looping=false;fade(d,1,.35)},200)}
 function musicPause(){const P=APP.player,d=musicDeck();if(!d)return;P.state='paused';fade(d,0,.5);clearTimeout(P.pt);P.pt=setTimeout(()=>{if(P.state=='paused')d.a.pause()},560);musicUI()}
 function musicStop(){const P=APP.player;if(!P)return;P.decks.forEach(d=>{if(!d.out)retire(d,P.ctx?.8:.05)});P.state='idle';P.name.textContent='music, if you like';P.setIcon(false);musicReels();setTimeout(()=>{if(P.state=='idle'){drawProgIdle()}},900)}
-function drawProgIdle(){const P=APP.player;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';const du=TRACKS[P.i].dur;P.t1.textContent=isFinite(du)?fmt(du):'0:00'}
+function drawProgIdle(){const P=APP.player;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';const du=TRACKS[P.i].dur;P.t1.textContent=isFinite(du)?fmt(du):'0:00';seekAria(0,du)}
 function musicUI(){const P=APP.player;P.name.textContent=TRACKS[P.i].where;P.setIcon(P.state=='playing');musicReels()}
 function musicReels(){const P=APP.player;P.reels.forEach(r=>r.classList.toggle('spin',P.state=='playing'&&!RM))}

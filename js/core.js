@@ -28,7 +28,7 @@ function buildStage(){const st=setup('','');st.lastElementChild.remove();// drop
  APP.ox=0;APP.oy=0;APP.fits=new Set();
  // desktop fit: exact 16:10 viewports keep the original letterbox path untouched; any other aspect grows the stage
  // to fill the viewport (same scale, no distortion) and centres the 1280x800 design inside it
- const fit=()=>{const s=Math.min(innerWidth/W,innerHeight/HH);APP.scale=s;const Wx=innerWidth/s,Hx=innerHeight/s,wide=Wx-W>.5||Hx-HH>.5;
+ const fit=()=>{const s=Math.min(innerWidth/W,innerHeight/HH,1.5);APP.scale=s;document.documentElement.style.setProperty('--s',s.toFixed(4));const Wx=innerWidth/s,Hx=innerHeight/s,wide=Wx-W>.5||Hx-HH>.5;
   if(!wide){st.style.transform=`translate(${(innerWidth-W*s)/2}px,${(innerHeight-HH*s)/2}px) scale(${s})`;if(!APP.wide)return;}
   else st.style.transform=`translate(0px,0px) scale(${s})`;
   APP.wide=wide;APP.Wx=wide?Wx:W;APP.Hx=wide?Hx:HH;APP.ox=(APP.Wx-W)/2;APP.oy=(APP.Hx-HH)/2;

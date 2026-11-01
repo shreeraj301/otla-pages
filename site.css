@@ -1,5 +1,5 @@
-@font-face{font-family:Kalam;src:url(fonts/kalam.ttf) format('truetype');font-display:swap}
-@font-face{font-family:'EB Garamond';src:url(fonts/garamond.ttf) format('truetype');font-weight:400 800;font-display:swap}
+@font-face{font-family:Kalam;src:url(/fonts/kalam.woff2) format('woff2'),url(/fonts/kalam.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'EB Garamond';src:url(/fonts/garamond.woff2) format('woff2'),url(/fonts/garamond.ttf) format('truetype');font-weight:400 800;font-display:swap}
 html,body{margin:0;height:100%;background:#f7eedf}
 body{overflow:hidden}
 body.rec,body.rec *{cursor:none!important}
@@ -18,7 +18,7 @@ button{font:inherit;color:inherit}
 .sound-toggle .ring{position:absolute;inset:0;opacity:0;transition:opacity 150ms}
 .sound-toggle:focus-visible{outline:none}.sound-toggle:focus-visible .ring{opacity:1}
 .sound-toggle .diya{transition:filter 900ms cubic-bezier(.2,.72,.24,1)}
-.sound-toggle .word{position:relative;font-family:Kalam,cursive;font-size:21px;color:#2e2a26;width:96px;height:32px}
+.sound-toggle .word{position:relative;font-family:Kalam,cursive;font-size:21px;color:#2e2a26;width:150px;height:32px}
 .sound-toggle .word span{position:absolute;left:0;right:0;top:2px;text-align:left;white-space:nowrap;transition:opacity 300ms cubic-bezier(.45,.05,.3,1) 200ms,transform 300ms cubic-bezier(.45,.05,.3,1) 200ms}
 .sound-toggle[data-lbl="off"] .w-on,.sound-toggle[data-lbl="on"] .w-off{opacity:0;transform:translateY(3px);transition:opacity 180ms cubic-bezier(.45,.05,.3,1),transform 180ms cubic-bezier(.45,.05,.3,1)}
 .sound-toggle .help{position:absolute;left:66px;top:56px;width:120px;height:20px;font-family:Kalam,cursive;font-size:14px;color:#83531a;pointer-events:none}
@@ -86,3 +86,9 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 .idxlink{position:absolute;display:block;background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:6px;pointer-events:auto;outline:none;transition:background-color 420ms cubic-bezier(.2,.72,.24,1)}
 .idxlink:hover,.idxlink:focus-visible{background:#e9c77a55}
 .idxlink:focus-visible{box-shadow:0 0 0 1.5px #2e2a26}
+
+/* batch 7: every control gets at least a 44x44 css px hit area through an invisible centred box; --s is the stage scale, set in fit() */
+.lnk::after,.ctl::after,.sound-toggle::after,.hit::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(44px / var(--s,1)));height:max(100%,calc(44px / var(--s,1)));transform:translate(-50%,-50%);background:transparent}
+.lnk{position:relative}
+/* touch screens: book titles stay visible beside the spine */
+@media (hover:none){.spine-lab{opacity:1!important}}

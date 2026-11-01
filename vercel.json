@@ -1,31 +1,4 @@
 {
- "redirects": [
-  {
-   "source": "/privacy",
-   "destination": "/#/privacy",
-   "permanent": true
-  },
-  {
-   "source": "/guestbook",
-   "destination": "/#/guestbook",
-   "permanent": true
-  },
-  {
-   "source": "/writing",
-   "destination": "/#/writing",
-   "permanent": true
-  },
-  {
-   "source": "/poetry",
-   "destination": "/#/poetry",
-   "permanent": true
-  },
-  {
-   "source": "/stories",
-   "destination": "/#/stories",
-   "permanent": true
-  }
- ],
  "headers": [
   {
    "source": "/(.*)",
@@ -51,6 +24,20 @@
      "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
     }
    ]
+  }
+ ],
+ "rewrites": [
+  {
+   "source": "/(poetry|stories|writing|guestbook|privacy)",
+   "destination": "/index.html"
+  },
+  {
+   "source": "/(poetry|writing)/:slug",
+   "destination": "/index.html"
+  },
+  {
+   "source": "/poetry/:slug/:spread",
+   "destination": "/index.html"
   }
  ]
 }

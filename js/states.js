@@ -20,7 +20,7 @@ function notFound(){[...APP.layers.over.children].forEach(c=>c.remove());
  actions:[['back to the poetry shelf',home,true]]});
  // 404: the back tab owns the top left corner, the index mark is not drawn here
  backTabCtl(s.root,36,0,home);
- const g=s.row.gap;H('div',{position:'absolute',left:g[0]-30+'px',top:g[1]-34+'px',fontFamily:'Kalam,cursive',fontSize:'16px',color:C.terraDeep},s.root,'it was here')}
+ const g=s.row.gap;H('div',{position:'absolute',left:g[0]-30+'px',top:g[1]-48+'px',fontFamily:'Kalam,cursive',fontSize:'16px',color:C.terraDeep},s.root,'it was here')}
 function flicker(into){const s=statePage({title:'The light flickered.',line:'It usually comes back on its own. If not, light it again yourself.',n:20,actions:[['or go back to the shelves',()=>{s.leave();goRoom(0)}]]});
  // lamp with a pull cord: drag or click the cord to try again
  const lx=900,ly=560;const ls=S('svg',{width:W,height:HH,style:'position:absolute;left:0;top:0;overflow:visible;pointer-events:none'},s.root);seed(870);

@@ -20,6 +20,9 @@ function shelfRoom(root,kind){const out={books:[],spines:[]};seed(kind=='poetry'
  return out}
 function wireSpine(b,room){const SIb={duration:600,easing:'cubic-bezier(0.2,0.72,0.24,1)'};const lift='translateY(-7px) scale(1.05)';
  const lab=H('div',{position:'absolute',top:b.y+b.h*.28+'px',fontFamily:'Kalam,cursive',fontSize:'18px',lineHeight:'22px',color:C.terraDeep,background:'rgba(251,247,239,.92)',padding:'3px 8px',borderRadius:'4px',whiteSpace:'nowrap',opacity:0,pointerEvents:'none',zIndex:5},b.el.parentNode,b.title);
+ lab.className='spine-lab';const touch=matchMedia('(hover:none)').matches;
+ if(touch){// batch 7: no hover on touch screens, so the title stays on show beside its spine (same paper tag as the hover label), wrapped to two lines
+  const fz=Math.max(18,14/(APP.scale||1));Object.assign(lab.style,{whiteSpace:'normal',width:'max-content',maxWidth:Math.round(fz*7.5)+'px',fontSize:fz+'px',lineHeight:Math.round(fz*1.2)+'px'})}
  requestAnimationFrame(()=>{const lw=lab.offsetWidth;lab.style.left=(b.x+b.w+lw+16>FR.x+FR.w?b.x-lw-12:b.x+b.w+12)+'px'});b.lab=lab;
  const on=()=>{if(APP.busy||b.on)return;b.on=1;A(b.el,[{transform:getComputedStyle(b.el).transform=='none'?'none':getComputedStyle(b.el).transform},{transform:lift}],SIb);A(b.glow,[{opacity:0},{opacity:.35}],SIb);A(lab,[{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:420,easing:SIb.easing});
   APP.tint.style.background=`radial-gradient(ellipse at ${b.x+APP.ox}px ${b.y+b.h/2+APP.oy}px,${b.color}22,${b.color}0d 45%,transparent 80%)`;A(APP.tint,[{opacity:getComputedStyle(APP.tint).opacity},{opacity:1}],{duration:700})};
@@ -53,7 +56,7 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
   if(rnd()<.3){const tp=S('rect',{x:px-17,y:-6,width:34,height:12,fill:'rgba(233,201,120,.62)',transform:`rotate(${jit(9)} ${px} 0)`},s)}
   else{S('circle',{cx:px,cy:7,r:4.4,fill:rnd()<.8?C.terra:C.lamp},s);S('circle',{cx:px-1.3,cy:5.7,r:1.3,fill:'#fff',opacity:.45},s)}
   H('div',{position:'absolute',left:'11px',top:'15px',width:w-24+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'10.5px',letterSpacing:'.16em',color:C.gold},c,p.k);
-  H('div',{position:'absolute',left:'11px',top:'31px',width:w-30+'px',maxHeight:'54px',overflow:'hidden',display:'-webkit-box',webkitLineClamp:'3',webkitBoxOrient:'vertical',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'18px',color:C.ink},c,p.t);
+  H('div',{position:'absolute',left:'11px',top:'31px',width:w-24+'px',maxHeight:'40px',overflow:'hidden',display:'-webkit-box',webkitLineClamp:'2',webkitBoxOrient:'vertical',fontFamily:'Kalam,cursive',fontSize:(p.t.length>30?'13px':p.t.length>22?'14px':'15px'),lineHeight:'20px',color:C.ink},c,p.t);
   const lifted=`rotate(${rot*.4}deg) translateY(-6px) scale(1.04)`;
   c.addEventListener('pointerenter',()=>{if(APP.busy)return;c.style.zIndex=200;A(c,[{transform:`rotate(${rot}deg)`},{transform:lifted}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'})});
   c.addEventListener('pointerleave',()=>{if(APP.busy)return;A(c,[{transform:lifted},{transform:`rotate(${rot}deg)`}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'}).then(()=>{if(!c.matches(':hover'))c.style.zIndex=z})});
@@ -69,7 +72,7 @@ function renderRoom(i){const root=H('div',{position:'absolute',left:0,top:0,widt
  if(!navigator.onLine&&!APP.visited.has(i)){offlineRoom(root,i);return {root}}
  APP.visited.add(i);try{return Object.assign(ROOMFN[i](root)||{},{root})}catch(e){console.error(e);root.innerHTML='';flicker(root);return {root}}}
 let walking=null,queued=null;
-async function goRoom(i,dir,quiet){if(APP.view!='room')return;if(walking){queued=[i,dir,quiet];return}i=(i+4)%4;if(i==APP.room&&APP.cur)return;liveSay('Now in the '+ROOMS[i].name.toLowerCase());
+async function goRoom(i,dir,quiet){if(APP.view!='room')return;if(walking){queued=[i,dir,quiet];return}i=(i+4)%4;if(i==APP.room&&APP.cur)return;liveSay('now in the '+ROOMS[i].name.toLowerCase());if(ROOMS[i].id=='writing')setTimeout(loadTrinkets,1200);
  dir=dir||(((i-APP.room+4)%4)<=2?1:-1);const old=APP.cur;APP.room=i;if(quiet)navRep('#/'+ROOMS[i].id);else navPush('#/'+ROOMS[i].id);if(!quiet)pageview();
  const nw=renderRoom(i);APP.cur=nw;setChrome(i,!!old);
  if(old&&!RM){walking=1;const o={duration:900,easing:'cubic-bezier(.45,.05,.3,1)'};A(APP.tint,[{opacity:getComputedStyle(APP.tint).opacity},{opacity:0}],{duration:400});
@@ -89,7 +92,7 @@ function openIndex(){if(APP.indexOpen)return;APP.indexOpen=true;const L=APP.laye
  const close={b:H('button',{position:'absolute',left:'40px',top:'44px'},dr,'close')};close.b.className='lnk';close.b.style.fontSize='17px';close.b.setAttribute('aria-label','close');
  let y=118;const item=(t,f,sz=17)=>{const b=H('button',{position:'absolute',left:'40px',top:y+'px'},dr,t);b.className='lnk';b.style.fontSize=sz+'px';b.style.fontFamily="'EB Garamond',serif";b.addEventListener('click',f);y+=sz+22;return b};
  const first=item('poetry shelf',()=>{shut();goRoom(0)},21);item('story shelf',()=>{shut();goRoom(1)},21);item('writing room',()=>{shut();goRoom(2)},21);item('guestbook',()=>{shut();goRoom(3)},21);let going=false;
- y+=10;H('div',{position:'absolute',left:'40px',top:y+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'12.5px',letterSpacing:'.16em',color:C.inkFaint},dr,'top works');y+=26; // top 5 by reads
+ y+=10;H('div',{position:'absolute',left:'40px',top:y+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'17px',letterSpacing:'.12em',color:C.inkFaint},dr,'top works');y+=30; // top 5 by reads
  DATA.topWorks.list.slice().sort((a,b)=>b.reads-a.reads).slice(0,5).forEach(w=>item(w.t.toLowerCase(),async()=>{if(going)return;going=true;await shut();await openWork(w)},17));
  y+=14;item('privacy',async()=>{if(going)return;going=true;await shut();navPush('#/privacy');route()},15);item('say hello',()=>window.open('https://forms.gle/b6qtMNXZrVwM4N6T7','_blank','noopener'),15);
  H('div',{position:'absolute',left:'40px',top:y-4+'px',fontFamily:'Kalam,cursive',fontSize:'15px',color:C.inkFaint},dr,'opens the contact form in a new tab');
