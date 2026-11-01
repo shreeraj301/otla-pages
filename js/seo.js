@@ -9,7 +9,7 @@ const SEO={base:'https://otla-pages-lofi.vercel.app/',
 function seoSync(){const k=window.OTLA404?'nf':((location.hash.slice(2).split('/')[0])||'poetry');const m=SEO[k]||SEO.nf;
  document.title=m[0];const d=document.querySelector('meta[name=description]');if(d)d.content=m[1];
  const parts=location.hash.slice(2).split('/').filter(Boolean);let t=m[0];
- if(!window.OTLA404&&parts[1]&&window.DATA){const bk=(DATA.shelf.poetry||[]).find(([n])=>DATA.slug(n)==parts[1]);const pc=(DATA.pieces||[]).find(x=>DATA.slug(x.t)==parts[1]);const nm=bk?bk[0]:pc?pc.t:null;if(nm){t=nm.toLowerCase()+' | otla pages';document.title=t}}
+ if(!window.OTLA404&&parts[1]&&typeof DATA!='undefined'){const bk=(DATA.shelf.poetry||[]).find(([n])=>DATA.slug(n)==parts[1]);const pc=(DATA.pieces||[]).find(x=>DATA.slug(x.t)==parts[1]);const nm=bk?bk[0]:pc?pc.t:null;if(nm){t=nm.toLowerCase()+' | otla pages';document.title=t}}
  const path=window.OTLA404?null:(!parts.length||(parts[0]=='poetry'&&!parts[1]))?'':parts[0]=='poetry'?'poetry/'+parts[1]:parts.slice(0,2).join('/');
  let c=document.querySelector('link[rel=canonical]');if(path!=null){if(!c){c=document.createElement('link');c.rel='canonical';document.head.appendChild(c)}c.href=SEO.base+path}else if(c)c.remove();
  const h=document.getElementById('pg-h1');if(h)h.textContent=t.split(' | ')[0];seoH1()}
