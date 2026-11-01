@@ -29,7 +29,7 @@ function buildChrome(){const L=APP.layers.chrome;const ch=APP.chrome={};
   m.b.addEventListener('click',()=>goRoom(i));ch.marks.push({b:m.b,fill,bl,dot})});
  // music player, bottom right
  buildPlayer(L);
- ch.foot=H('footer',{position:'absolute',right:'40px',top:'776px',fontFamily:'Kalam,cursive',fontSize:'12px',color:C.inkFaint},L,'otla pages &middot; shreeraj narwade &middot; <a href="#/privacy" style="color:inherit;pointer-events:auto">privacy</a>');
+ ch.foot=H('footer',{position:'absolute',right:'40px',top:'776px',fontFamily:'Kalam,cursive',fontSize:'12px',color:C.inkFaint},L,'otla pages &middot; shreeraj narwade &middot; <a href="/privacy" class="tap44" style="color:inherit;pointer-events:auto">privacy</a>');tap44(ch.foot.querySelector('a'));
  buildDiya(APP.layers.top)}
 function setChrome(i,anim){const r=ROOMS[i],ch=APP.chrome;
  const swap=(e,txt)=>{if(!anim||RM){e.textContent=txt;return}A(e,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px)'}],{duration:260}).then(()=>{e.textContent=txt;e.getAnimations().forEach(a=>a.cancel());A(e,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'})})};
@@ -133,7 +133,7 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  P.prevB=icon(80,'Previous song',111,prevD);P.nextB=icon(162,'Next song',113,nextD);
  const pb=ctl(box,121,y,z,z,'Play music',115);lampWash(pb.s,-2,-2,z+4,z+4,.6,116);circ(pb.s,z/2,z/2,15,109);P.icon=inkPath(pb.s,'',{'stroke-width':1.7});P.btn=pb.b;
  P.setIcon=pl=>{P.icon.setAttribute('d',pl?`M${z*.38} ${z*.27} L${z*.37} ${z*.73} M${z*.62} ${z*.27} L${z*.63} ${z*.73}`:`M${z*.36} ${z*.26} L${z*.76} ${z*.5} L${z*.36} ${z*.74} Z`);pb.b.setAttribute('aria-label',pl?'Pause music':'Play music')};P.setIcon(false);
- const off=H('button',{position:'absolute',left:'204px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,borderBottom:'1px solid '+GOLD,pointerEvents:'auto'},box,'music off');off.className='lnk hit';off.style.color=GOLD;P.off=off;
+ const off=H('button',{position:'absolute',left:'204px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,pointerEvents:'auto'},box,'<span style="border-bottom:1px solid '+GOLD+'">music off</span>');off.className='lnk hit tap';tap44(off);off.style.color=GOLD;P.off=off;
  pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
  // track lengths are read up front (metadata only), so the time shows even before anything plays
  TRACKS.forEach((t,k)=>{const a=new Audio();a.preload='metadata';a.addEventListener('loadedmetadata',()=>{t.dur=a.duration;if(P.i==k&&P.state!='playing'&&P.state!='paused')P.t1.textContent=fmt(t.dur)});a.src=t.src});off.addEventListener('click',()=>musicStop());
@@ -172,3 +172,8 @@ function musicStop(){const P=APP.player;if(!P)return;P.decks.forEach(d=>{if(!d.o
 function drawProgIdle(){const P=APP.player;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';const du=TRACKS[P.i].dur;P.t1.textContent=isFinite(du)?fmt(du):'0:00';seekAria(0,du)}
 function musicUI(){const P=APP.player;P.name.textContent=TRACKS[P.i].where;P.setIcon(P.state=='playing');musicReels()}
 function musicReels(){const P=APP.player;P.reels.forEach(r=>r.classList.toggle('spin',P.state=='playing'&&!RM))}
+
+// batch 7: a small text control gets a real 44x44 css px box (at the current stage scale) from padding,
+// with an equal negative margin so the words do not move; the underline and hover tint sit on the inner span
+function tap44(el){const f=()=>{if(!el.isConnected)return;const s=APP.scale||1,need=44/s;el.style.padding='0';el.style.margin='0';const w=el.offsetWidth,h=el.offsetHeight;const px=Math.max(0,(need-w)/2),py=Math.max(0,(need-h)/2);el.style.padding=py.toFixed(2)+'px '+px.toFixed(2)+'px';el.style.margin=(-py).toFixed(2)+'px '+(-px).toFixed(2)+'px'};
+ el.style.display=el.tagName=='A'?'inline-block':el.style.display;el.style.boxSizing='content-box';requestAnimationFrame(f);document.fonts&&document.fonts.ready.then(f);APP.fits.add(f)}

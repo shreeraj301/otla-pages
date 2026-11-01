@@ -1,9 +1,20 @@
-// batch 7 history: every room, book (and spread) and piece has its own url (#/poetry/<book>/<spread>, #/writing/<piece>).
+// batch 7 history: every room, book (and spread) and piece has its own real path (/poetry/<book>/<spread>, /writing/<piece>).
+// older #/ hash links are still accepted: they are converted to the same path on load and on hashchange.
 // rooms, books and pieces opened by the visitor push an entry, so Back closes the book or piece first, then walks the rooms.
 const NAV={skip:0};
-function routeParts(){return (location.hash||'').replace(/^#\/?/,'').split('/').filter(Boolean)}
-function navPush(h){if(location.hash===h)return;history.pushState({otla:1},'',h)}
-function navRep(h){if(location.hash===h)return;history.replaceState(history.state,'',h)}
+const ROUTE_RE=/^\/(poetry|stories|writing|guestbook|privacy)((?:\/[a-z0-9-]+){0,2})\/?$/;
+function routeParts(){if(window.OTLA404)return [];return location.pathname.split('/').filter(Boolean)}
+// '#/poetry/x' (legacy form, still used inside the code) becomes '/poetry/x', keeping the query (?rm=1, ?welcome=0)
+function toPath(h){if(typeof h!='string')return h;if(h.startsWith('#/'))h='/'+h.slice(2);else if(h.startsWith('#'))return h;return h.split('?')[0]+location.search}
+function navPush(h){h=toPath(h);if(location.pathname+location.search===h)return;history.pushState({otla:1},'',h)}
+function navRep(h){h=toPath(h);if(location.pathname+location.search===h)return;history.replaceState(history.state,'',h)}
+{const rs=history.replaceState.bind(history),ps=history.pushState.bind(history);
+ history.replaceState=function(st,t,u){return rs(st,t,u==null?u:toPath(u))};history.pushState=function(st,t,u){return ps(st,t,u==null?u:toPath(u))}}
+// a legacy hash route (#/poetry/...) in the address: swap it for the path without a reload
+function legacyHash(){const h=location.hash;if(!h.startsWith('#/'))return false;const m=('/'+h.slice(2)).match(ROUTE_RE);history.replaceState(history.state,'',m?'/'+h.slice(2):location.pathname);return true}
+// in-site links (footer privacy and any other <a href="/room">) route in place instead of reloading
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||window.OTLA404||!window.__ready)return;
+ const u=new URL(a.getAttribute('href'),location.href);if(u.origin!=location.origin)return;let p=u.pathname;if(u.hash.startsWith('#/'))p='/'+u.hash.slice(2);if(!ROUTE_RE.test(p))return;e.preventDefault();navPush(p);route()});
 // a view the visitor opened closes by stepping back (so Back and the on-screen back link agree);
 // a view reached by a deep link has nothing of ours behind it, so its url is swapped for the room's instead
 function navClose(h){if(APP.instant)return;if(history.state&&history.state.otla){NAV.skip++;history.back()}else navRep(h)}

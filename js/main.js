@@ -1,6 +1,6 @@
 // Router and start
 async function route(){if(NAV.skip){NAV.skip--;seoSync();pageview();return}
- if(window.OTLA404&&!location.hash)return;
+ if(window.OTLA404)return;
  const [id0,slug,spread]=routeParts();const id=id0||'poetry';
  // the url only moved within what is already open (a page turn): nothing to do
  if(APP.bookApi&&APP.bookApi.slug&&id=='poetry'&&slug==APP.bookApi.slug){if(APP.bookApi.goto&&spread)APP.bookApi.goto(Math.max(0,+spread-1));pageview();return}
@@ -21,18 +21,20 @@ async function openFromRoute(i,slug,spread){for(let k=0;k<100&&(walking||APP.roo
 function isPhone(){const coarse=matchMedia('(pointer:coarse)').matches,small=Math.min(screen.width,screen.height)<600||innerWidth<768;return coarse&&small}
 async function start(){
  // real path routes (/stories, /writing, /guestbook, /privacy, /poetry/<book>) are rewrites to this page: open that view
- {const m=!location.hash&&location.pathname.match(/^\/(poetry|stories|writing|guestbook|privacy)((?:\/[a-z0-9-]+){0,2})\/?$/);if(m&&!window.OTLA404)history.replaceState(null,'','/'+location.search+'#/'+m[1]+m[2])}
+ // older #/ links are turned into the same real path; a path that is not a route (on the 404) is left alone
+ if(window.OTLA404&&location.hash.startsWith('#/')&&ROUTE_RE.test('/'+location.hash.slice(2))){window.OTLA404=0;legacyHash()}else if(!window.OTLA404)legacyHash();
+ if(!window.OTLA404&&location.pathname.length>1&&location.pathname.endsWith('/'))history.replaceState(null,'',location.pathname.replace(/\/+$/,''));
  const bare=!window.OTLA404&&!routeParts().length;
  try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(isPhone()){await document.fonts.ready;return phonePage()}
  buildStage();if(Q.get('rec')=='1')recCursor();buildChrome();
  const [first0,slug,spread]=routeParts();const first=first0||'poetry';const i=Math.max(0,ROOMS.findIndex(r=>r.id==first));
- APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);if(bare)history.replaceState(null,'','#/poetry');
+ APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);
  if(Q.get('fail')){APP.cur.root.innerHTML='';flicker()}
  else if(window.OTLA404||(ROOMS.findIndex(r=>r.id==first)<0&&first!='privacy'))notFound();else if(first=='privacy')privacyPage();
  const r=await loader(Q.get('slow')=='1');if(r=='plain'){return plainLayout()}
  // the enter card is only for a first visit to the bare home address; deep links, refreshes and the 404 go straight in
  if(bare&&Q.get('welcome')!='0'&&!sessionStorage.getItem('otla.in')){await welcome(!!localStorage.getItem('otla.seen'))}sessionStorage.setItem('otla.in','1');
- addEventListener('popstate',route);
+ addEventListener('popstate',route);addEventListener('hashchange',()=>{if(legacyHash())route()});
  if(slug&&!window.OTLA404&&ROOMS[i].id==first)openFromRoute(i,slug,spread);pageview();
  document.addEventListener('keydown',e=>{if(APP.view!='room'||APP.indexOpen||e.target.closest('input,textarea,select'))return;if(e.key=='ArrowRight')walk(1);if(e.key=='ArrowLeft')walk(-1)});
  {let sx=null,sy=0,st=0;document.addEventListener('touchstart',e=>{if(e.touches.length!=1||APP.view!='room'||APP.indexOpen){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=performance.now()},{capture:true,passive:true});
@@ -45,4 +47,4 @@ addEventListener('beforeprint',()=>{let pr=document.getElementById('print');if(!
  const sc=document.querySelector('.scroller');const h=document.createElement('h1');const body=document.createElement('div');body.style.whiteSpace='pre-wrap';
  if(APP.view=='piece'&&sc){h.textContent=sc.getAttribute('aria-label');const lines=[];const w=document.createTreeWalker(sc,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.textContent.trim();if(t&&!n.parentElement.closest('button'))lines.push(t)}if(lines[0]==h.textContent)lines.shift();body.textContent=lines.join('\n')}
  else{const r=ROOMS[APP.room||0];h.textContent=r.title;body.textContent=''}
- const u=document.createElement('p');u.className='url';u.textContent=location.href.split('?')[0]+location.hash;pr.append(h,body,u)});
+ const u=document.createElement('p');u.className='url';u.textContent=location.origin+location.pathname;pr.append(h,body,u)});

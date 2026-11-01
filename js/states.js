@@ -15,8 +15,8 @@ function statePage(o){const L=APP.layers.over;L.style.pointerEvents='auto';APP.v
  ix.b.addEventListener('click',()=>{leave();openIndex()});
  if(!RM)A(root,[{opacity:0},{opacity:1}],{duration:500});return {root,row,leave}}
 function notFound(){[...APP.layers.over.children].forEach(c=>c.remove());
- const home=()=>{if(window.OTLA404){location.href='/#/poetry';return}s.leave();history.replaceState(null,'','#/poetry');goRoom(0)};
- const s=statePage({title:'This page wandered off.',line:'There is a gap on the shelf where it used to be. The link may be old, or the page may have moved.',gap:13,n:22,noIx:1,
+ const home=()=>{if(window.OTLA404){location.href='/poetry';return}s.leave();history.replaceState(null,'','#/poetry');goRoom(0)};
+ const s=statePage({title:'this page wandered off.',line:'there is a gap on the shelf where it used to be. the link may be old, or the page may have moved.',gap:13,n:22,noIx:1,
  actions:[['back to the poetry shelf',home,true]]});
  // 404: the back tab owns the top left corner, the index mark is not drawn here
  backTabCtl(s.root,36,0,home);
