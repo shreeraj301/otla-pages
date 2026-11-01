@@ -1,17 +1,15 @@
 // Router and start
 async function route(){if(APP.bookApi&&APP.bookApi.kill)APP.bookApi.kill();const h=location.hash||'#/poetry';const parts=h.slice(2).split('/');
- const adm=document.getElementById('adm');if(parts[0]=='admin'){adminApp();return}if(adm)adm.remove();
  if(parts[0]=='privacy')return privacyPage();
  const i=ROOMS.findIndex(r=>r.id==parts[0]);if(i<0){return notFound()}
  if(APP.view=='state'){[...APP.layers.over.children].forEach(c=>c.remove());APP.layers.over.style.pointerEvents='none';APP.view='room';chromeVisible(true,1)}
  if(APP.view=='room'&&APP.room!=i)goRoom(i)}
-async function start(){try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(innerWidth<1024&&!location.hash.startsWith('#/admin')){await document.fonts.ready;return plainLayout()}
+async function start(){try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(innerWidth<1024){await document.fonts.ready;return plainLayout()}
  buildStage();if(Q.get('rec')=='1')recCursor();buildChrome();
  const first=(location.hash.slice(2).split('/')[0])||'poetry';const i=Math.max(0,ROOMS.findIndex(r=>r.id==first));
- if(first=='admin'){adminApp();}
- APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);if(!location.hash)history.replaceState(null,'','#/poetry');
+ APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);if(!location.hash&&!window.OTLA404)history.replaceState(null,'','#/poetry');
  if(Q.get('fail')){APP.cur.root.innerHTML='';flicker()}
- else if(ROOMS.findIndex(r=>r.id==first)<0&&first!='admin'&&first!='privacy')notFound();else if(first=='privacy')privacyPage();
+ else if(window.OTLA404||(ROOMS.findIndex(r=>r.id==first)<0&&first!='privacy'))notFound();else if(first=='privacy')privacyPage();
  const r=await loader(Q.get('slow')=='1');if(r=='plain'){return plainLayout()}
  if(Q.get('welcome')!='0'&&!sessionStorage.getItem('otla.in')){sessionStorage.setItem('otla.in','1');await welcome(!!localStorage.getItem('otla.seen'))}
  addEventListener('hashchange',route);

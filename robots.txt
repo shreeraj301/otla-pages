@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://otla-pages-lofi.vercel.app/sitemap.xml

@@ -20,7 +20,6 @@ const S=[ // [name,query,vw,vh,touch,steps]; step: ['t',ms] advance, ['m',x,y] m
  ['slow','welcome=0&slow=1#/poetry',1280,800,0,[['t',1500],['s','a']]],
  ['emptygb','welcome=0&empty=guestbook#/guestbook',1280,800,0,[['t',3000],['s','a']]],
  ['privacy','welcome=0#/privacy',1280,800,0,[['t',3000],['s','a']]],
- ['admin','welcome=0#/admin',1280,800,0,[['t',3000],['s','a']]],
  ['tablet','welcome=0#/poetry',1180,820,1,[['t',1500],['s','rest'],['tap',385,408],['t',3500],['s','book'],['tap',1150,690],['t',3500],['sw',900,150,450,160],['t',3500],['s','swiped']]],
  ['plain','welcome=0#/poetry',820,1180,1,[['t',2000],['s','a']]],
 ];

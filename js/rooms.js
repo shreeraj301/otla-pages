@@ -40,7 +40,7 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
  const pieces=Q.get('empty')=='writing'?[]:DATA.pieces;
  if(!pieces.length){emptyWall(root,'The wall is bare for now.','Pieces are pinned here as they are written. The shelves next door are full.');return out}
  // a real pinboard: every piece, in loose staggered rows that overlap, each at its own angle; titles stay clear of the overlaps
- const rows=[];{let i=0;const per=[7,7,7,6,6];per.forEach(n=>{rows.push(pieces.slice(i,i+n));i+=n});if(i<pieces.length)rows[rows.length-1]=rows[rows.length-1].concat(pieces.slice(i))}
+ const rows=[];{let i=0;const per=[7,7,7,7,7];per.forEach(n=>{rows.push(pieces.slice(i,i+n));i+=n});if(i<pieces.length)rows[rows.length-1]=rows[rows.length-1].concat(pieces.slice(i))}
  let zi=1;rows.forEach((row,r)=>{const n=row.length,w=112,h=118,x0=BX+16+(r%2?22:0),x1=BX+BW-16-w-(r%2?0:22),step=n>1?(x1-x0)/(n-1):0;
   row.forEach((p,j)=>{const i=pieces.indexOf(p);const x=Math.round(x0+j*step+jit(12)),y=Math.round(BY+12+r*98+jit(7)),rot=jit(6.5),z=zi++;
   const c=H('button',{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',padding:0,border:'none',background:'transparent',cursor:'pointer',outline:'none',transform:`rotate(${rot}deg)`,transformOrigin:'50% 8px',zIndex:z},root);c.className='ctl card';c.style.position='absolute';c.setAttribute('aria-label',p.t+', '+p.k);
@@ -59,7 +59,7 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
   c.addEventListener('pointerleave',()=>{if(APP.busy)return;A(c,[{transform:lifted},{transform:`rotate(${rot}deg)`}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'}).then(()=>{if(!c.matches(':hover'))c.style.zIndex=z})});
   c.addEventListener('focus',()=>c.style.zIndex=200);c.addEventListener('blur',()=>c.style.zIndex=z);
   c.addEventListener('click',()=>openPiece(p,c));out.cards.push(c)})});
- const all=H('button',{position:'absolute',left:'1064px',top:'122px',pointerEvents:'auto'},root,'see all 33');all.className='lnk hand';all.style.fontSize='19px';all.style.fontFamily='Kalam,cursive';all.addEventListener('click',()=>openAllPieces());
+ const all=H('button',{position:'absolute',left:'1064px',top:'122px',pointerEvents:'auto'},root,'see all '+pieces.length);all.className='lnk hand';all.style.fontSize='19px';all.style.fontFamily='Kalam,cursive';all.addEventListener('click',()=>openAllPieces());
  return out}
 function emptyWall(root,head,line){const card=H('div',{position:'absolute',left:'440px',top:'300px',width:'400px',height:'130px'},root);const s=S('svg',{width:400,height:130,style:'position:absolute;overflow:visible'},card);seed(56);const d=wobRect(0,0,400,130,[1.2,1.2,1.2,1.2],18);S('path',{d,fill:C.raised},s);washPath(s,d,C.wash,.28);inkPath(s,d);
  H('div',{position:'absolute',left:'24px',top:'18px',right:'20px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'27px',color:C.ink},card,head);H('div',{position:'absolute',left:'24px',top:'62px',right:'24px',fontFamily:'Kalam,cursive',fontSize:'14px',lineHeight:'21px',color:C.inkSoft},card,line)}

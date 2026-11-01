@@ -31,7 +31,7 @@ then open http://localhost:8000.
 
 ## deploy
 
-deploys on vercel as a static site (project otla-pages-lofi). production pages carry a noindex robots tag.
+deploys on vercel as a static site (project otla-pages-lofi). pages are indexable; robots.txt points to sitemap.xml. unknown paths get 404.html.
 
 ## licence
 

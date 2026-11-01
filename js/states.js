@@ -8,13 +8,18 @@ function statePage(o){const L=APP.layers.over;L.style.pointerEvents='auto';APP.v
  H('div',{position:'absolute',left:'162px',top:'222px',width:'720px',fontFamily:'Kalam,cursive',fontSize:'21px',lineHeight:'30px',color:C.inkSoft},root,o.line);
  const row=fadedRow(root,180,560,o.n||20,o.gap);
  let y=610;(o.actions||[]).forEach(([t,f,primary])=>{const b=H('button',{position:'absolute',left:'162px',top:y+'px'},root,t);b.className=primary?'btnp':'lnk hand';if(!primary){b.style.fontFamily='Kalam,cursive';b.style.fontSize='18px'}b.addEventListener('click',f);y+=primary?58:40});
- // Index stays reachable, top left
+ // Index stays reachable, top left (a page with its own back tab skips it, so the two never sit on each other)
+ function leave(){root.remove();L.style.pointerEvents='none';APP.view='room';chromeVisible(true,400)}
+ if(o.noIx){if(!RM)A(root,[{opacity:0},{opacity:1}],{duration:500});return {root,row,leave}}
  const ix=ctl(root,o.ixX||30,26,108,46,'Index',31);lampWash(ix.s,2,4,104,38,.7,31);seed(32);[14,22,30].forEach((yy,i)=>inkPath(ix.s,scrib(12,yy,24-(i==1?3:0),.7,9),{'stroke-width':2}));const t=S('text',{x:46,y:30,fill:C.mittiDeep,'font-size':21,'font-family':'Kalam'},ix.s);t.textContent='index';
  ix.b.addEventListener('click',()=>{leave();openIndex()});
- function leave(){root.remove();L.style.pointerEvents='none';APP.view='room';chromeVisible(true,400)}
  if(!RM)A(root,[{opacity:0},{opacity:1}],{duration:500});return {root,row,leave}}
-function notFound(){const s=statePage({title:'This page wandered off.',line:'There is a gap on the shelf where it used to be. The link may be old, or the page may have moved.',gap:13,n:22,
- actions:[['back to the poetry shelf',()=>{s.leave();history.replaceState(null,'','#/poetry');goRoom(0)},true]]});
+function notFound(){[...APP.layers.over.children].forEach(c=>c.remove());
+ const home=()=>{if(window.OTLA404){location.href='/#/poetry';return}s.leave();history.replaceState(null,'','#/poetry');goRoom(0)};
+ const s=statePage({title:'This page wandered off.',line:'There is a gap on the shelf where it used to be. The link may be old, or the page may have moved.',gap:13,n:22,noIx:1,
+ actions:[['back to the poetry shelf',home,true]]});
+ // 404: the back tab owns the top left corner, the index mark is not drawn here
+ backTabCtl(s.root,36,0,home);
  const g=s.row.gap;H('div',{position:'absolute',left:g[0]-30+'px',top:g[1]-34+'px',fontFamily:'Kalam,cursive',fontSize:'16px',color:C.terraDeep},s.root,'it was here')}
 function flicker(into){const s=statePage({title:'The light flickered.',line:'It usually comes back on its own. If not, light it again yourself.',n:20,actions:[['or go back to the shelves',()=>{s.leave();goRoom(0)}]]});
  // lamp with a pull cord: drag or click the cord to try again
