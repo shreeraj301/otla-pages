@@ -1,19 +1,38 @@
 # otla pages (lo-fi)
 
-The hand-drawn reading room for the writing of Shreeraj Narwade: a poetry shelf, a story shelf, a writing room and a guestbook wall.
+a quiet, hand-drawn online library of shreeraj narwade's poetry and stories. you walk in, light the lamp, pick a book off the shelf and read.
 
-Plain static site, no build step. Open `index.html` through any static server, for example:
+## features
+
+- rough ink shelves for poems and stories, drawn in a wobbly hand-inked style
+- real books with spines and covers, opening into pdf spreads rendered from the final books
+- a diya that works as the sound toggle
+- a cassette player with two tracks (rain on the otla, lamp at eight), with smooth crossfades
+- a writing room and a guestbook wall
+
+## file structure
+
+- `index.html`, `site.css`: entry page and styles
+- `js/`: stage, rooms, book, reader, music player, guestbook and states
+- `js/realbook.js`: the four real poetry books (covers, spines, page sheets)
+- `vendor/`: shared drawing helpers and the hardbound book
+- `books/`: book pages rendered from the pdfs, 8 pages per webp sheet
+- `music/`, `sound/`, `fonts/`: media
+- `tools/`: local helper scripts for recording and qa (not deployed)
+- `vercel.json`, `robots.txt`: hosting config
+
+## run locally
+
+plain static site, no build step. from this folder:
 
     python3 -m http.server 8000
 
-## layout
+then open http://localhost:8000.
 
-- `index.html`, `site.css`: entry and styles
-- `js/`: stage, rooms, book, reader, music player, states
-- `js/realbook.js`: the four real poetry books (covers, spines, page sheets)
-- `vendor/`: shared drawing helpers and the hardbound book
-- `books/`: pages rendered from the final PDFs, 8 pages per WebP sheet
-- `music/`, `sound/`, `fonts/`: media
-- `tools/`: local helper scripts (not deployed)
+## deploy
 
-Deployed on Vercel (otla-pages-lofi). Production pages carry a noindex robots tag.
+deploys on vercel as a static site (project otla-pages-lofi). production pages carry a noindex robots tag.
+
+## licence
+
+all writing, artwork, music and design here are by shreeraj narwade. all rights reserved. this is not an open licence: please do not copy, reuse or redistribute any of it without permission.
