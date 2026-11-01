@@ -56,7 +56,7 @@ function loader(slow){return new Promise(res=>{const L=APP.layers.top;const root
  const done=()=>{clearTimeout(t8);if(!root.isConnected)return;A(root,[{opacity:1},{opacity:0}],{duration:RM?1:600}).then(()=>root.remove());res('ok')};
  if(slow)return;document.fonts.ready.then(()=>setTimeout(done,700))})}
 function welcome(back){return new Promise(res=>{const L=APP.layers.top;const root=H('div',{position:'absolute',inset:0,background:WALL_BG+','+C.paper,pointerEvents:'auto',zIndex:90},L);bleed(root);
- H('div',{position:'absolute',left:0,right:0,top:'250px',textAlign:'center',fontFamily:"'EB Garamond',serif",fontSize:'64px',color:C.ink},root,'otla pages');const s=S('svg',{width:W,height:HH,style:'position:absolute;left:0;top:0'},root);seed(950);inkPath(s,scrib(540,345,200,1.2,14),{stroke:C.lamp,'stroke-width':1.8});
+ {const wm=H('img',{position:'absolute',left:'460px',top:'280px',width:'360px',height:'auto'},root);wm.src='img/wordmark.svg';wm.alt='otla pages';wm.width=360;wm.height=65;wm.className='wm-enter'}
  H('div',{position:'absolute',left:0,right:0,top:'370px',textAlign:'center',fontFamily:'Kalam,cursive',fontSize:'21px',color:C.inkSoft},root,back?'welcome back. the lamp is still on.':'poems and stories by shreeraj narwade, on a quiet shelf.');
  const b=H('button',{position:'absolute',left:'590px',top:'440px',width:'100px'},root,'enter');b.className='btnp';let went=false;
  // QA fix: while the enter card is up the shelf behind it is inert (Tab stays on enter) and Escape enters too
