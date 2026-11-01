@@ -6,7 +6,7 @@ function shelfRoom(root,kind){const out={books:[],spines:[]};seed(kind=='poetry'
  const rowH=FR.h/3;for(let r=1;r<3;r++){const y=FR.y+rowH*r;inkPath(ps,`M${FR.x} ${y} Q${FR.x+FR.w/2} ${y+jit(1.5)} ${FR.x+FR.w} ${y+jit(.6)}`,{'stroke-width':2})}
  inkPath(ps,`M${FR.x+4} ${FR.y+FR.h+3} L${FR.x+FR.w-4} ${FR.y+FR.h+3}`,{'stroke-width':1,opacity:.5});
  const real=kind=='poetry'?DATA.shelf.poetry:[];// real books land at random spots across the three shelves
- const slots=[[0,.62],[1,.14],[2,.48],[1,.8]];let fk=kind=='poetry'?0:2,fy=null;
+ const slots=[[0,.62],[1,.14],[2,.48],[1,.8]];
  for(let r=0;r<3;r++){const base=FR.y+rowH*(r+1)-2;let x=FR.x+12;const want=real.map((b,i)=>slots[i][0]==r?[b,slots[i][1],i]:null).filter(Boolean);let wi=0;
   while(x<FR.x+FR.w-30){const isReal=wi<want.length&&x>FR.x+FR.w*want[wi][1];let w,h,el;
    if(isReal){const [[title,col0],,idx]=want[wi++];const col=REAL[title]?REAL[title].bg:col0;w=27;h=rowH-28+jit(3);el=H('button',{position:'absolute',left:x+'px',top:base-h+'px',width:w+'px',height:h+'px',transformOrigin:'50% 100%',padding:0,border:'none',background:'transparent',cursor:'pointer',outline:'none'},root);el.className='spine';el.setAttribute('aria-label',title+', by Shreeraj Narwade, book '+(idx+1)+' of '+real.length);
@@ -14,7 +14,8 @@ function shelfRoom(root,kind){const out={books:[],spines:[]};seed(kind=='poetry'
     el.appendChild(REAL[title]?realSpine(w,h,REAL[title]):spineArt(w,h,col));const fr=S('svg',{class:'ring',width:w+16,height:h+16,viewBox:`-8 -8 ${w+16} ${h+16}`,style:'position:absolute;left:-8px;top:-8px;opacity:0;overflow:visible;pointer-events:none'},el);const rd=wobRect(-5,-5,w+10,h+10,[1,1,1,1],12);inkPath(fr,rd,{stroke:C.raised,'stroke-width':5,filter:''});inkPath(fr,rd,{stroke:C.ink,'stroke-width':2});
     const b={el,glow,x,y:base-h,w,h,color:col,title,idx,fr};out.books.push(b);out.spines.push(b);wireSpine(b,out)}
    else{w=15+Math.round(rnd()*9);h=rowH-34-rnd()*46;const lean=x>FR.x+FR.w-60?0:(rnd()<.06?-3:0);el=H('div',{position:'absolute',left:x+'px',top:base-h+'px',width:w+'px',height:h+'px',transformOrigin:'0 100%',transform:lean?`rotate(${lean}deg)`:'',pointerEvents:'none'},root);
-    fk=(fk+1+Math.floor(rnd()*4))%5;const fs=fillerSpine(w,h,fk,fy);fy=fs.y;el.appendChild(fs.svg);out.spines.push({el,x,y:base-h,w,h})}
+    const s=S('svg',{width:w,height:h,style:'overflow:visible;position:absolute'},el);const d=wobRect(.8,.8,w-1.6,h-1.6,[.6,.7,.6,.7],30);S('path',{d,fill:C.raised},s);inkPath(s,d,{stroke:'#b9ad9c','stroke-width':1.1});
+    if(rnd()<.5)inkPath(s,`M3 ${8+rnd()*6} L${w-3} ${9+rnd()*6}`,{stroke:'#c9c0b3','stroke-width':.9});out.spines.push({el,x,y:base-h,w,h})}
    x+=w+2+Math.round(rnd()*3)}}
  return out}
 function wireSpine(b,room){const SIb={duration:600,easing:'cubic-bezier(0.2,0.72,0.24,1)'};const lift='translateY(-7px) scale(1.05)';

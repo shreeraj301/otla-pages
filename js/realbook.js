@@ -43,7 +43,19 @@ function coverSpine(w,h,tex,acc,line,motif,cy,cx,bar,fx){const s=S('svg',{width:
  inkPath(s,`M2 ${b1+jit(.4)} Q${w/2} ${b1+.6+jit(.5)} ${w-2} ${b1+jit(.4)}`,{stroke:line,'stroke-width':.8,filter:''});inkPath(s,`M2 ${b2+jit(.4)} Q${w/2} ${b2+.6+jit(.5)} ${w-2} ${b2+jit(.4)}`,{stroke:line,'stroke-width':.8,filter:''});
  spineMotif(s,motif,cx,cy,Math.min(1,w/27),acc,line,bar,fx);return s}
 coverSpine.n=0;
-function realSpine(w,h,R){const X=SPX[R.key];seed(R.n*3+7);return coverSpine(w,h,R.key,X.acc,X.line,R.motif,X.y/158*h,X.x/27*w,null,true)}
+// the old drawn spine is still run (off-screen, discarded) so the shared random sequence, and with it every filler spine and book position, stays exactly as before
+function legacySpine(w,h,R){const s=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,style:'position:absolute;left:0;top:0;overflow:visible'});seed(R.n*3+7);
+ const d=wobRect(1.2,1.2,w-2.4,h-2.4,[.8,.8,.8,.8],30);S('path',{d,fill:R.bg},s);washPath(s,d,R.bg,.5);inkPath(s,d,{'stroke-width':1.3,filter:''});
+ inkPath(s,`M3 ${h*.12} Q${w/2} ${h*.12+jit(1)} ${w-3} ${h*.12}`,{stroke:R.acc,'stroke-width':.9,filter:''});inkPath(s,`M3 ${h*.88} Q${w/2} ${h*.88+jit(1)} ${w-3} ${h*.88}`,{stroke:R.acc,'stroke-width':.9,filter:''});
+ const m=R.motif,cx=w/2,my=h*.065;
+ if(m=='stars'){[[-4,-2,1.1],[3,2,.8],[5,-3,.6]].forEach(([dx,dy,r])=>S('circle',{cx:cx+dx,cy:my+dy,r,fill:R.acc},s))}
+ else if(m=='window'){inkPath(s,wobRect(cx-5.5,my-4,11,8,[.4,.4,.4,.4],10),{stroke:R.acc,'stroke-width':1,filter:''})}
+ else if(m=='heart'){S('path',{d:`M${cx} ${my+3.5} C${cx-6} ${my-1} ${cx-3} ${my-5} ${cx} ${my-2} C${cx+3} ${my-5} ${cx+6} ${my-1} ${cx} ${my+3.5}Z`,fill:R.acc},s)}
+ else{S('circle',{cx,cy:my,r:4,fill:'none',stroke:R.acc,'stroke-width':1},s);inkPath(s,`M${cx} ${my} L${cx} ${my-2.6} M${cx} ${my} L${cx+1.8} ${my+.8}`,{stroke:R.acc,'stroke-width':.8,filter:''})}
+ const t=S('text',{x:0,y:0,'text-anchor':'middle','dominant-baseline':'central',fill:R.fg,'font-size':Math.min(11.5,w*.42),'font-family':'EB Garamond','font-style':'italic','letter-spacing':'.4',transform:`translate(${cx} ${h*.5}) rotate(90)`},s);t.textContent=Object.keys(REAL).find(k=>REAL[k]===R).toLowerCase();
+ const fit=()=>{try{const L=t.getComputedTextLength(),room=h*.7;if(L>room)t.setAttribute('font-size',(+t.getAttribute('font-size')*room/L).toFixed(2))}catch(e){}};requestAnimationFrame(fit);
+ const a=S('text',{x:cx,y:h*.94,'text-anchor':'middle',fill:R.acc,'font-size':6.5,'font-family':'EB Garamond','letter-spacing':'.6'},s);a.textContent='sn';return s}
+function realSpine(w,h,R){const X=SPX[R.key];seed(R.n*3+7);const c=coverSpine(w,h,R.key,X.acc,X.line,R.motif,X.y/158*h,X.x/27*w,null,true);legacySpine(w,h,R);return c}
 // filler spine k on a shelf: palette cycles, height re-drawn until it sits clearly apart from the previous filler
 function fillerSpine(w,h,k,prev){const F=SPF[k%SPF.length];const lo=26/158*h,hi=h-28/158*h;let y,t=0;do{y=lo+rnd()*(hi-lo)}while(prev!=null&&Math.abs(y-prev)<h*.18&&++t<12);
  const x=w/2+(rnd()<.5?-1:1)*(1+rnd()*1.8)*Math.min(1,w/27);return {svg:coverSpine(w,h,F.tex,F.acc,F.line,F.motif,y,x,F.bar,false),y}}
