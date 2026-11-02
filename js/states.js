@@ -67,7 +67,7 @@ function privacyPage(){if(APP.view=='state'&&document.querySelector('[data-page=
  // "say hello" in the text links to the same form as the index item
  const tw=document.createTreeWalker(s.root,NodeFilter.SHOW_TEXT);let tn;while(tn=tw.nextNode()){const k=tn.data.indexOf('say hello');if(k<0)continue;const after=tn.splitText(k);after.data=after.data.slice(9);const a=document.createElement('a');a.href='/say-hello';a.className='lnk';a.style.font='inherit';a.style.color='inherit';a.textContent='say hello';tn.parentNode.insertBefore(a,after);break}
  const close=()=>{if(!s.root.isConnected)return;document.removeEventListener('keydown',esc,true);s.leave();navClose(prevHash);APP.closers.delete(close);if(APP.instant)return;APP.chrome.index&&APP.chrome.index.focus({preventScroll:true})};
- const esc=e=>{if(e.key=='Escape'&&s.root.isConnected&&!APP.indexOpen){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
+ const esc=e=>{if(e.key=='Escape'&&s.root.isConnected&&!APP.indexOpen&&!APP.layers.over.children.length){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
  backTabCtl(s.root,36,0,close);s.close=close;onRouteClose(close);return s}
 // about (batch 8): who wrote the books, a portrait slot (photo to come), where else to find the work. back tab top left, index beside it, as on privacy
 const ABOUT={bio:"i trained as an architect and finished my b.arch in 2026. now i'm moving into product design, carrying the way buildings are planned into how screens and interfaces get made. i also write poems and essays, and otla pages is where they live: just a bunch of rooms for my words, drawn by me.",
@@ -90,5 +90,5 @@ function aboutPage(){if(APP.view=='state'&&document.querySelector('[data-page=ab
  H('h2',{position:'absolute',left:'162px',top:'684px',margin:0,fontFamily:"'EB Garamond',serif",fontWeight:'500',fontSize:'26px',color:C.ink},r,'write to me');
  const m=H('div',{position:'absolute',left:'162px',top:'724px',fontFamily:'Kalam,cursive',fontSize:'19px',color:C.inkSoft},r,'');const ma=H('a',{fontFamily:"'EB Garamond',serif",fontSize:'20px'},m,ABOUT.mail);ma.className='lnk';ma.href='mailto:'+ABOUT.mail;m.append(document.createTextNode(' or '));{const sh=H('a',{fontFamily:"'EB Garamond',serif",fontSize:'20px'},m,'say hello');sh.className='lnk';sh.href='/say-hello'}
  const close=()=>{if(!s.root.isConnected)return;document.removeEventListener('keydown',esc,true);s.leave();navClose(prevHash);APP.closers.delete(close);if(APP.instant)return;APP.chrome.index&&APP.chrome.index.focus({preventScroll:true})};
- const esc=e=>{if(e.key=='Escape'&&s.root.isConnected&&!APP.indexOpen){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
+ const esc=e=>{if(e.key=='Escape'&&s.root.isConnected&&!APP.indexOpen&&!APP.layers.over.children.length){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
  backTabCtl(s.root,36,0,close);s.close=close;onRouteClose(close);return s}

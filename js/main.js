@@ -40,7 +40,7 @@ async function start(){
  addEventListener('popstate',route);addEventListener('hashchange',()=>{if(legacyHash())route()});
  if(slug&&!window.OTLA404&&ROOMS[i].id==first)openFromRoute(i,slug,spread);pageview();
  // /say-hello: the shelf with the say hello popup open; closing it leaves you on the shelf at /
- if(first=='say-hello'&&!window.OTLA404)openHello({onClose:()=>{history.replaceState(null,'','/');seoSync();pageview()}});
+ if(first=='say-hello'&&!window.OTLA404)openHello({onClose:()=>{let from='';try{from=sessionStorage.getItem('otla.helloFrom')||'';sessionStorage.removeItem('otla.helloFrom')}catch(_){}if(from&&new URL(from).origin==location.origin){location.href=from;return}history.replaceState(null,'','/');seoSync();pageview()}});
  document.addEventListener('keydown',e=>{if(APP.view!='room'||APP.indexOpen||e.target.closest('input,textarea,select'))return;if(e.key=='ArrowRight')walk(1);if(e.key=='ArrowLeft')walk(-1)});
  {let sx=null,sy=0,st=0;document.addEventListener('touchstart',e=>{if(e.touches.length!=1||APP.view!='room'||APP.indexOpen){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=performance.now()},{capture:true,passive:true});
  document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.6&&performance.now()-st<900)walk(dx<0?1:-1)},{capture:true,passive:true})}

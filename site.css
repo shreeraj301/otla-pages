@@ -110,14 +110,14 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 .seeall{transition:opacity 400ms ease}body.pieceopen .seeall{opacity:0;pointer-events:none!important}
 button svg,button svg *{pointer-events:none}
 /* say hello popup (batch 8): same sheet as leave a note */
-.hl-form .field{font-size:15px;color:#2e2a26;margin:0 0 4px}.hl-form .hl-sub{color:#5a534b;font-size:14px}.hl-form .hl-req{color:#7a3a20;font-size:13px}
-.hl-form .inp{font-size:17px;padding:6px 10px}.hl-form .err{font-size:14px;min-height:18px;margin:2px 0 6px}
-.hl-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.hl-about{border:0;padding:0;margin:0;min-width:0}.hl-about legend{padding:0}
-.hl-opts{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
-.hl-opt{position:relative;display:flex;align-items:center;gap:10px;font-family:'EB Garamond',serif;font-size:17px;color:#2e2a26;padding:3px 6px;margin:0 -6px;border-radius:4px;cursor:pointer;transition:background-color 420ms cubic-bezier(.2,.72,.24,1)}
+.hl-form .field{font-size:15px;color:#2e2a26;margin:0 0 8px;display:block}.hl-form .hl-sub{color:#5a534b;font-size:14px}.hl-form .hl-req{color:#7a3a20;font-size:13px}
+.hl-form .inp{font-size:17px;padding:11px 12px;box-sizing:border-box;width:100%}.hl-form .err{font-size:14px;min-height:18px;margin:4px 0 14px}
+.hl-row{display:grid;grid-template-columns:1fr 1fr;gap:24px}.hl-row>div{min-width:0}
+.hl-about{border:0;padding:0;margin:0 0 4px;min-width:0}.hl-about legend{padding:0}
+.hl-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.hl-opt{position:relative;display:flex;align-items:center;gap:10px;font-family:'EB Garamond',serif;font-size:17px;color:#2e2a26;padding:6px 6px;margin:0 -6px;border-radius:4px;cursor:pointer;transition:background-color 420ms cubic-bezier(.2,.72,.24,1)}
 .hl-opt:hover{background:#e9c77a66}.hl-opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .hl-opt .dot{flex:none;width:20px;height:20px}.hl-opt .dot svg{display:block;overflow:visible}.hl-opt .fillp{opacity:0;transition:opacity 220ms}.hl-opt input:checked+.dot .fillp{opacity:1}
 body.kbd .hl-opt input:focus-visible~.ot{box-shadow:0 0 0 3px #fbf7ef,0 0 0 5px #2e2a26;border-radius:2px}
 .hl-about.bad .dot .ink{stroke:#a4543a}
-.hl-acts{display:flex;align-items:center;gap:16px;margin-top:10px}.hl-acts .err{margin:0;flex:1}
+.hl-acts{display:flex;align-items:center;gap:18px;margin:22px 0 8px}.hl-acts .err{margin:0;flex:1}
