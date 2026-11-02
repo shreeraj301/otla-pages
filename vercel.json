@@ -66,15 +66,6 @@
    ]
   },
   {
-   "source": "/fonts/(.*)",
-   "headers": [
-    {
-     "key": "Cache-Control",
-     "value": "public, max-age=604800, stale-while-revalidate=86400"
-    }
-   ]
-  },
-  {
    "source": "/img/(.*)",
    "headers": [
     {
@@ -102,33 +93,6 @@
    ]
   },
   {
-   "source": "/js/(.*)",
-   "headers": [
-    {
-     "key": "Cache-Control",
-     "value": "public, max-age=3600, stale-while-revalidate=86400"
-    }
-   ]
-  },
-  {
-   "source": "/vendor/(.*)",
-   "headers": [
-    {
-     "key": "Cache-Control",
-     "value": "public, max-age=3600, stale-while-revalidate=86400"
-    }
-   ]
-  },
-  {
-   "source": "/site.css",
-   "headers": [
-    {
-     "key": "Cache-Control",
-     "value": "public, max-age=3600, stale-while-revalidate=86400"
-    }
-   ]
-  },
-  {
    "source": "/shreeraj-narwade-resume.pdf",
    "headers": [
     {
@@ -142,11 +106,47 @@
    ]
   },
   {
+   "source": "/js/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
    "source": "/css/(.*)",
    "headers": [
     {
      "key": "Cache-Control",
-     "value": "public, max-age=3600, stale-while-revalidate=86400"
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/vendor/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/site.css",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/fonts/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
     }
    ]
   }
@@ -165,8 +165,12 @@
    "destination": "/pages/say-hello.html"
   },
   {
-   "source": "/(poetry|stories|writing|guestbook|privacy)",
+   "source": "/poetry",
    "destination": "/index.html"
+  },
+  {
+   "source": "/:sec(stories|writing|guestbook|privacy)",
+   "destination": "/pages/:sec.html"
   },
   {
    "source": "/poetry/:book(the-universe-between-us|window-seat-facing-backward|learning-you-by-heart|two-time-zones-from-home)",
@@ -186,27 +190,32 @@
   {
    "source": "/index.html",
    "destination": "/",
-   "permanent": true
+   "statusCode": 301
   },
   {
    "source": "/about.html",
    "destination": "/about",
-   "permanent": true
+   "statusCode": 301
   },
   {
    "source": "/resume.html",
    "destination": "/resume",
-   "permanent": true
+   "statusCode": 301
   },
   {
    "source": "/pages/:sec(poetry|writing)/:slug.html",
    "destination": "/:sec/:slug",
-   "permanent": true
+   "statusCode": 301
   },
   {
    "source": "/pages/say-hello.html",
    "destination": "/say-hello",
-   "permanent": true
+   "statusCode": 301
+  },
+  {
+   "source": "/pages/:sec(stories|writing|guestbook|privacy).html",
+   "destination": "/:sec",
+   "statusCode": 301
   }
  ]
 }

@@ -21,14 +21,15 @@ async function openFromRoute(i,slug,spread){for(let k=0;k<100&&(walking||APP.roo
   else if(ROOMS[i].id=='writing'){const p=DATA.pieces.find(p=>p.id==slug);if(!p){navRep('#/writing');return}const card=(APP.cur.cards||[])[DATA.pieces.indexOf(p)];await openPiece(p,card&&card.isConnected?card:null)}
   else navRep('#/'+ROOMS[i].id)}finally{NAV.fromRoute=false}}
 // phones: a coarse pointer on a small screen. a laptop zoomed to 200% keeps a fine pointer, so it still gets the rooms
-function isPhone(){const coarse=matchMedia('(pointer:coarse)').matches,small=Math.min(screen.width,screen.height)<600||innerWidth<768;return coarse&&small}
+function isPhone(){const coarse=matchMedia('(pointer:coarse)').matches,small=Math.min(screen.width,screen.height)<600||innerWidth<768;return (coarse&&small)||innerWidth<600}
 async function start(){
  // real path routes (/stories, /writing, /guestbook, /privacy, /poetry/<book>) are rewrites to this page: open that view
  // older #/ links are turned into the same real path; a path that is not a route (on the 404) is left alone
  if(window.OTLA404&&location.hash.startsWith('#/')&&ROUTE_RE.test('/'+location.hash.slice(2))){window.OTLA404=0;legacyHash()}else if(!window.OTLA404)legacyHash();
  if(!window.OTLA404&&location.pathname.length>1&&location.pathname.endsWith('/'))history.replaceState(null,'',location.pathname.replace(/\/+$/,''));
  const bare=!window.OTLA404&&!routeParts().length;
- try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(isPhone()){await document.fonts.ready;return phonePage()}
+ if(Q.get('text')!='1'&&isPhone())return phonePage();/* phones: draw the phone page at once (fonts swap in), no stage wait */
+ try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}
  buildStage();if(Q.get('rec')=='1')recCursor();buildChrome();
  const [first0,slug,spread]=routeParts();const first=first0||'poetry';const i=Math.max(0,ROOMS.findIndex(r=>r.id==first));
  APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);

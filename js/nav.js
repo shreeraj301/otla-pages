@@ -45,4 +45,4 @@ let lastPV='';function pageview(){const path=routePath();if(path==lastPV)return;
  new MutationObserver(sync).observe(APP.layers.over,{childList:true});new MutationObserver(sync).observe(APP.layers.book,{childList:true});sync()})();
 
 // the trinket drawings (340 kb) only matter inside a piece, so they load the first time one opens (or when the writing room is idle)
-let trkP=null;function loadTrinkets(){if(typeof TRK!='undefined')return Promise.resolve();return trkP||(trkP=new Promise(res=>{const s=document.createElement('script');s.src='/vendor/trinkets.js';s.onload=res;s.onerror=()=>{trkP=null;res()};document.head.appendChild(s)}))}
+let trkP=null;function loadTrinkets(){if(typeof TRK!='undefined')return Promise.resolve();return trkP||(trkP=new Promise(res=>{const s=document.createElement('script');s.src='/vendor/trinkets.js?v=20261103';s.onload=res;s.onerror=()=>{trkP=null;res()};document.head.appendChild(s)}))}
