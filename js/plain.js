@@ -11,7 +11,8 @@ function plainLayout(){const sk=document.querySelector('.skip');if(sk)sk.remove(
  <h2>the poetry shelf</h2>${DATA.shelf.poetry.map(([t,c])=>`<div class="row"><span class="sp" style="background:${c}cc"></span>${t}</div>`).join('')}
  <h2>the story shelf</h2><div class="note">The stories are still being written.</div>
  <h2>the writing room</h2>${DATA.pieces.map(x=>`<div class="row"><span class="k">${x.k}</span>${x.t}</div>`).join('')}
- <h2>the guestbook wall</h2>${DATA.notes.map(n=>`<div class="note case">${escHtml(n.t)}<div style="text-align:right;color:#7a3a20">${escHtml(n.by)}</div></div>`).join('')}`}
+ <h2>the guestbook wall</h2>${DATA.notes.map(n=>`<div class="note case">${escHtml(n.t)}<div style="text-align:right;color:#7a3a20">${escHtml(n.by)}</div></div>`).join('')}
+ <h2>about</h2><div class="help" id="plain-about">${ABOUT.bio}</div>${ABOUT.links.map(([k,t,u])=>`<div class="row"><span class="k">${k}</span><a href="${u}" target="_blank" rel="noopener me" style="color:#2e2a26">${t}</a></div>`).join('')}<div class="help" style="margin-top:14px">write to <a href="mailto:${ABOUT.mail}" style="color:#7a3a20">${ABOUT.mail}</a>. the full page: <a href="/about" style="color:#7a3a20">about shreeraj</a></div>`}
 // phones: the rooms are drawn for bigger screens, so a short note instead of the rooms (no plain-text link here)
 function phonePage(){const sk=document.querySelector('.skip');if(sk)sk.remove();document.body.style.overflow='auto';const st=document.getElementById('stage');if(st)st.style.display='none';
  H('style',{},document.head,`#phone{box-sizing:border-box;min-height:100vh;max-width:520px;margin:0 auto;padding:22vh 28px 60px;color:#2e2a26}

@@ -9,6 +9,7 @@ async function route(){if(NAV.skip){NAV.skip--;seoSync();pageview();return}
  if(APP.pieceApi&&APP.pieceApi.slug&&id=='writing'&&!slug&&(APP.view=='piece'||APP.view=='list')&&document.contains(APP.pieceApi.sc)){const api=APP.pieceApi;const go=(n=0)=>{if(APP.pieceApi!==api)return;if(APP.busy&&n<40)return setTimeout(()=>go(n+1),100);api.back(true)};go();pageview();return}
  closeAll();
  if(id=='privacy'){privacyPage();pageview();return}
+ if(id=='about'){aboutPage();pageview();return}
  const i=ROOMS.findIndex(r=>r.id==id);if(i<0){notFound();pageview();return}
  if(APP.room!=i||!APP.cur)goRoom(i,null,true);
  if(slug)await openFromRoute(i,slug,spread);pageview()}
@@ -32,7 +33,7 @@ async function start(){
  const [first0,slug,spread]=routeParts();const first=first0||'poetry';const i=Math.max(0,ROOMS.findIndex(r=>r.id==first));
  APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);
  if(Q.get('fail')){APP.cur.root.innerHTML='';flicker()}
- else if(window.OTLA404||(ROOMS.findIndex(r=>r.id==first)<0&&first!='privacy'))notFound();else if(first=='privacy')privacyPage();
+ else if(window.OTLA404||(ROOMS.findIndex(r=>r.id==first)<0&&first!='privacy'&&first!='about'))notFound();else if(first=='privacy')privacyPage();else if(first=='about')aboutPage();
  const r=await loader(Q.get('slow')=='1');if(r=='plain'){return plainLayout()}
  // the enter card is only for a first visit to the bare home address; deep links, refreshes and the 404 go straight in
  if(bare&&Q.get('welcome')!='0'&&!sessionStorage.getItem('otla.in')){await welcome(!!localStorage.getItem('otla.seen'))}sessionStorage.setItem('otla.in','1');

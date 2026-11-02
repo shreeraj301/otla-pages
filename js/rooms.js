@@ -94,7 +94,7 @@ function openIndex(){if(APP.indexOpen)return;APP.indexOpen=true;const L=APP.laye
  const first=item('poetry shelf',()=>{shut();goRoom(0)},21);item('story shelf',()=>{shut();goRoom(1)},21);item('writing room',()=>{shut();goRoom(2)},21);item('guestbook',()=>{shut();goRoom(3)},21);let going=false;
  y+=10;H('div',{position:'absolute',left:'40px',top:y+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'17px',letterSpacing:'.12em',color:C.inkFaint},dr,'top works');y+=30; // hand-picked, in order
  DATA.topWorks.list.slice(0,5).forEach(w=>item(w.t.toLowerCase(),async()=>{if(going)return;going=true;await shut();await openWork(w)},17));
- y+=14;item('privacy',async()=>{if(going)return;going=true;await shut();navPush('#/privacy');route()},15);item('say hello',()=>window.open('https://forms.gle/b6qtMNXZrVwM4N6T7','_blank','noopener'),15);
+ y+=14;item('about',async()=>{if(going)return;going=true;await shut();navPush('#/about');route()},15);item('privacy',async()=>{if(going)return;going=true;await shut();navPush('#/privacy');route()},15);item('say hello',()=>window.open('https://forms.gle/b6qtMNXZrVwM4N6T7','_blank','noopener'),15);
  H('div',{position:'absolute',left:'40px',top:y-4+'px',fontFamily:'Kalam,cursive',fontSize:'15px',color:C.inkFaint},dr,'opens the contact form in a new tab');
  if(!RM){A(dr,[{transform:'translateX(-420px)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.72,.24,1)'});A(dim,[{opacity:0},{opacity:1}],{duration:500})}
  setTimeout(()=>first.focus({preventScroll:true}),RM?0:300);

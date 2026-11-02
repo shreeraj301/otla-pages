@@ -2,7 +2,7 @@
 // older #/ hash links are still accepted: they are converted to the same path on load and on hashchange.
 // rooms, books and pieces opened by the visitor push an entry, so Back closes the book or piece first, then walks the rooms.
 const NAV={skip:0};
-const ROUTE_RE=/^\/(poetry|stories|writing|guestbook|privacy)((?:\/[a-z0-9-]+){0,2})\/?$/;
+const ROUTE_RE=/^\/(poetry|stories|writing|guestbook|privacy|about)((?:\/[a-z0-9-]+){0,2})\/?$/;
 function routeParts(){if(window.OTLA404)return [];return location.pathname.split('/').filter(Boolean)}
 // '#/poetry/x' (legacy form, still used inside the code) becomes '/poetry/x', keeping the query (?rm=1, ?welcome=0)
 function toPath(h){if(typeof h!='string')return h;if(h.startsWith('#/'))h='/'+h.slice(2);else if(h.startsWith('#'))return h;return h.split('?')[0]+location.search}
