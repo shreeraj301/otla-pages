@@ -37,7 +37,7 @@ async function openPiece(p,card,fromList){if(APP.busy)return;const opener=docume
   const lk=H('div',{marginTop:'8px'},body);
   lk.innerHTML='<a class="lnk keep" target="_blank" rel="noopener" href="'+LK[0]+'" style="font-family:\'EB Garamond\',serif;font-size:22px;font-weight:500">Keep reading on Substack</a>'}
  else ((DATA.texts&&DATA.texts[p.t])||[]).forEach(t=>H('p',{fontFamily:"'EB Garamond',serif",fontSize:FZ+'px',lineHeight:LH+'px',color:C.ink,margin:'0 0 '+PM+'px'},body,t).classList.add('case'));
- await sleep(30);const lc=body.lastElementChild,fits=(lc?lc.offsetTop+lc.offsetHeight:body.offsetHeight)+44<=VH;const SH=Math.max(body.offsetHeight,VH);if(fits){sc.style.overflowY='hidden';sc.dataset.fits='1'}cont.style.height=SH+'px';body.style.position='absolute';body.style.top=0;
+ await sleep(30);const lc=body.lastElementChild,fits=(lc?lc.offsetTop+lc.offsetHeight:body.offsetHeight)+92<=VH;const SH=Math.max(body.offsetHeight+64,VH);if(fits){sc.style.overflowY='hidden';sc.dataset.fits='1'}cont.style.height=SH+'px';body.style.position='absolute';body.style.top=0;
  seed(3);const sh=sheetSVG(Wd,SH);cont.insertBefore(sh,body);
  // E5 trinkets in the right margin (text column ends at x 430), seeded by piece id, always inside the sheet
  const spec=(TRK_OK?trinketPlan(p.id||DATA.slug(p.t),SH,110,SH-110):[]).map(t=>[t.n,t.x+TOX,t.y,t.sz,t.trig,t.fl,t.full]);
@@ -50,6 +50,8 @@ const Ts=spec.map(([n,x,y,sz,trig,fl,full],i)=>{const wrap=H('div',{position:'ab
   wrap.addEventListener('pointerleave',()=>{T.hov=false;A(wash,[{opacity:.42},{opacity:0}],{duration:900});wash.setAttribute('opacity',0);if(full)A(t.fill,[{opacity:getComputedStyle(t.fill).opacity},{opacity:0}],{duration:1100,easing:'ease-out'})});return T});
  const drawIn=async t=>{t.drawn=true;const n=t.ink.length,per=Math.max(260,1300/n);await Promise.all(t.ink.map((q,k)=>sleep(k*per*.55).then(()=>A(q,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:per,easing:'cubic-bezier(.45,.1,.3,1)'}))))};
  const near=e=>{const [mx,my]=toStage(e);Ts.forEach(t=>{if(t.drawn||t.trig!='near')return;const cx=X+t.x+t.sz/2,cy=TOP+16+t.y-sc.scrollTop+t.sz/2;if(Math.hypot(mx-cx,my-cy)<240)drawIn(t)})};root.addEventListener('pointermove',near);
+ // batch 8 fix: a soft parchment-toned fade above the bottom rod, plus 64px of extra tail, so no line of text ever sits under the rod
+ const fade=H('div',{position:'absolute',left:X+12+'px',top:BOT-29-58+'px',width:Wd-24+'px',height:58+31+'px',zIndex:4,pointerEvents:'none',background:'linear-gradient(rgba(230,206,150,0),#e6ce96 62%)'},root);fade.setAttribute('aria-hidden','true');
  const rollT=H('div',{position:'absolute',left:X-12+'px',top:TOP+'px',zIndex:5,pointerEvents:'none'},root),rollB=H('div',{position:'absolute',left:X-12+'px',top:BOT+'px',zIndex:5,pointerEvents:'none'},root);
  // batch 8 fix: the top rod sits lower (TOP 106, was 74) and grows downward from a fixed top edge, so it keeps a clear gap below the diya and its label
  const drawRoll=(e,dia,sd)=>{seed(sd);e.innerHTML='';e.appendChild(rollSVG(Wd+24,dia));e.style.transform=`translateY(${e===rollT?-9:-dia/2}px)`};
