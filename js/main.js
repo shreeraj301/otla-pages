@@ -28,7 +28,7 @@ async function start(){
  if(window.OTLA404&&location.hash.startsWith('#/')&&ROUTE_RE.test('/'+location.hash.slice(2))){window.OTLA404=0;legacyHash()}else if(!window.OTLA404)legacyHash();
  if(!window.OTLA404&&location.pathname.length>1&&location.pathname.endsWith('/'))history.replaceState(null,'',location.pathname.replace(/\/+$/,''));
  const bare=!window.OTLA404&&!routeParts().length;
- try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(isPhone()){if(routeParts()[0]=='say-hello'){location.replace(SAYHI.form+'viewform');return}await document.fonts.ready;return phonePage()}
+ try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(isPhone()){await document.fonts.ready;return phonePage()}
  buildStage();if(Q.get('rec')=='1')recCursor();buildChrome();
  const [first0,slug,spread]=routeParts();const first=first0||'poetry';const i=Math.max(0,ROOMS.findIndex(r=>r.id==first));
  APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);

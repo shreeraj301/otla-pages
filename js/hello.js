@@ -1,6 +1,7 @@
 // say hello (batch 8): the say-hello google form, rebuilt as a popup in the same sheet as the guestbook 'leave a note'.
-// answers post straight to the form's /formResponse, so they land in its linked sheet. /say-hello opens it over the shelf.
-const SAYHI={form:'https://docs.google.com/forms/d/e/1FAIpQLSeqh9mgmManylcyqXI-yE9yZqFEj8Qk8EDyIR_ZoOydz6dq6A/',
+// answers post to the guestbook apps script (action=hello), which adds a row to the sheet's 'say hello' tab and answers json.
+// 'it is sent' shows only when the script says ok. /say-hello opens it over the shelf.
+const SAYHI={
  opts:['just saying hi...','something i wrote stayed with you...','feedback on the site...','a question for me?'],open:false};
 function helloDots(scope){scope.querySelectorAll('.hl-opt .dot').forEach((d,i)=>{d.innerHTML='';const s=S('svg',{width:20,height:20,'aria-hidden':'true'},d);seed(200+i*13);
  inkPath(s,'M10 2C14.9 1.8 18.2 5.1 18 10.2 17.8 14.9 14.4 18.2 9.8 18 5.1 17.8 1.8 14.5 2 9.9 2.2 5.3 5.5 2.2 10 2Z',{'stroke-width':1.5,class:'ink'});
@@ -15,10 +16,11 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
  H('div',{position:'absolute',left:'52px',top:'34px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'34px',color:C.ink},c,'say hello');
  H('div',{position:'absolute',left:'52px',top:'80px',right:'52px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'21px',color:C.inkSoft},c,"hi, thanks for wandering into otla pages. this little form is for anything you'd like to tell me: a hello, a thought about something you read, a question, or a note about the site. i read every one.");
  const f=H('form',{position:'absolute',left:'44px',top:'164px',right:'36px',bottom:'28px',overflowY:'auto',padding:'4px 16px 4px 8px'},c);f.noValidate=true;f.className='hl-form';
- f.innerHTML=`<div class="hl-row"><div><label class="field" for="hl-name">your name (or what i should call you)</label><input id="hl-name" class="inp" name="entry.1630599147" maxlength="120" autocomplete="name"></div>
-<div><label class="field" for="hl-mail">your email <span class="hl-sub">(only if you'd like a reply)</span></label><input id="hl-mail" class="inp" name="entry.201000033" type="email" inputmode="email" maxlength="200" autocomplete="email" aria-describedby="hl-e-mail"><div class="err" id="hl-e-mail"></div></div></div>
-<fieldset class="hl-about" id="hl-about" aria-describedby="hl-e-about"><legend class="field">what's this about?</legend><div class="hl-opts">${SAYHI.opts.map(t=>`<label class="hl-opt"><input type="radio" name="entry.375707533" value="${t}"><span class="dot"></span><span class="ot">${t}</span></label>`).join('')}</div><div class="err" id="hl-e-about"></div></fieldset>
-<label class="field" for="hl-msg">your message</label><textarea id="hl-msg" class="inp" name="entry.698935702" rows="3" maxlength="4000" style="resize:none;height:100px" aria-describedby="hl-e-msg hl-count"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="hl-e-msg" style="flex:1"></div><div id="hl-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 4000</div></div>
+ f.innerHTML=`<div class="hl-row"><div><label class="field" for="hl-name">your name (or what i should call you)</label><input id="hl-name" class="inp" name="name" maxlength="120" autocomplete="name"></div>
+<div><label class="field" for="hl-mail">your email <span class="hl-sub">(only if you'd like a reply)</span></label><input id="hl-mail" class="inp" name="email" type="email" inputmode="email" maxlength="200" autocomplete="email" aria-describedby="hl-e-mail"><div class="err" id="hl-e-mail"></div></div></div>
+<fieldset class="hl-about" id="hl-about" aria-describedby="hl-e-about"><legend class="field">what's this about?</legend><div class="hl-opts">${SAYHI.opts.map(t=>`<label class="hl-opt"><input type="radio" name="topic" value="${t}"><span class="dot"></span><span class="ot">${t}</span></label>`).join('')}</div><div class="err" id="hl-e-about"></div></fieldset>
+<label class="field" for="hl-msg">your message</label><textarea id="hl-msg" class="inp" name="message" rows="3" maxlength="4000" style="resize:none;height:100px" aria-describedby="hl-e-msg hl-count"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="hl-e-msg" style="flex:1"></div><div id="hl-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 4000</div></div>
+<div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="hl-web">website</label><input id="hl-web" name="website" tabindex="-1" autocomplete="off"></div>
 <div class="hl-acts"><button class="btnp" type="submit">send it</button><div class="err" id="hl-e-send" role="status"></div></div>`;
  helloDots(f);
  const $=s=>f.querySelector(s),name=$('#hl-name'),mail=$('#hl-mail'),msg=$('#hl-msg'),cnt=$('#hl-count'),sub=$('button'),eS=$('#hl-e-send');
@@ -34,7 +36,7 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
  const mailOk=v=>!v||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
  f.addEventListener('change',e=>{if(e.target.type=='radio'){$('#hl-e-about').textContent='';$('#hl-about').classList.remove('bad')}});
  mail.addEventListener('blur',()=>{if(!mailOk(mail.value.trim()))setBad(mail,'#hl-e-mail','that email looks unfinished.')});
- const fallback=t=>{eS.textContent=t+' ';const a=document.createElement('a');a.href=SAYHI.form+'viewform';a.target='_blank';a.rel='noopener';a.className='lnk';a.style.fontSize='inherit';a.textContent='open the google form instead';eS.appendChild(a)};
+ const fail=t=>{eS.textContent=t};
  let sending=false;
  f.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;eS.textContent='';let first=null;
   const m=mail.value.trim(),v=msg.value.trim(),ab=f.querySelector('input[type=radio]:checked');
@@ -42,13 +44,18 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
   // nothing is required: any field can be left empty; only a typed email is checked
   if(first){first.focus();return}
   const r=helloRate();if(!r.ok){eS.textContent=`that is three messages in a few minutes. you can send another in about ${r.wait} minute${r.wait==1?'':'s'}. your words are kept here.`;return}
-  if(!navigator.onLine){fallback('you are offline. your words are kept here.');return}
+  if(!navigator.onLine){fail('you are offline. your words are kept here.');return}
   sending=true;sub.disabled=true;const lab=sub.querySelector('span')||sub;lab.textContent='sending...';
-  const body=new URLSearchParams();for(const [k,x] of new FormData(f))body.append(k,String(x).trim());
+  const body=new URLSearchParams();for(const [k,x] of new FormData(f))body.append(k,String(x).trim());body.append('action','hello');body.append('page',location.href.split('?')[0]);
+  // honeypot filled: a bot. drop it quietly and never send
+  if(body.get('website')){sending=false;sub.disabled=false;lab.textContent='send it';return}
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);let ok=false,why='';
-  try{await Promise.all([fetch(SAYHI.form+'formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body,signal:ac.signal}),sleep(700)]);ok=true}catch(err){why=err&&err.name=='AbortError'?'it took too long to send.':'it did not send.'}finally{clearTimeout(to)}
+  try{const [res]=await Promise.all([fetch(SHEET_URL,{method:'POST',credentials:'omit',body,signal:ac.signal}),sleep(700)]);
+   const j=await res.json().catch(()=>null);ok=!!(res.ok&&j&&j.ok===true);
+   if(!ok)why=j&&j.error=='busy'?'lots of messages are arriving right now. try again in a little while.':j&&j.error=='bad email'?'that email looks unfinished.':j&&j.error=='empty'?'write something first.':'it did not send.'}
+  catch(err){why=err&&err.name=='AbortError'?'it took too long to send.':'it did not send.'}finally{clearTimeout(to)}
   sending=false;sub.disabled=false;lab.textContent='send it';
-  if(!ok){fallback(why+' your words are kept here.');return}
+  if(!ok){fail(why+' your words are kept here.');return}
   r.ts.push(Date.now());localStorage.setItem('otla.hello.sent',JSON.stringify(r.ts));localStorage.removeItem(KEEP);
   f.remove();const d=H('div',{position:'absolute',left:'52px',top:'164px',right:'52px'},c);d.setAttribute('role','status');
   const ds=S('svg',{width:46,height:40,style:'display:block;margin-bottom:10px;overflow:visible','aria-hidden':'true'},d);seed(33);inkPath(ds,'M4 22c6 6 10 10 13 14M17 36c6-12 14-24 26-33',{'stroke-width':2.2,stroke:C.terraDeep});
