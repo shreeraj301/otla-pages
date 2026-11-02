@@ -9,7 +9,8 @@ body.resume-page{overflow-x:hidden;overflow-y:auto;color:#2e2a26;font-family:'EB
 #resume{position:relative;z-index:1;padding:96px 24px 90px}
 .rs-hint{text-align:center;font-size:16px;color:#5a534b;margin:0 0 18px}
 #rs-zoom{width:860px;max-width:calc(100vw - 200px);margin:0 auto}
-#sheet{position:relative;box-sizing:border-box;padding:54px 64px 50px;background:linear-gradient(rgba(251,246,234,.62),rgba(251,246,234,.62)),url(/img/resume-paper.webp) center/cover #f6eedb;cursor:zoom-in;transform-origin:0 0}
+#sheet{position:relative;box-sizing:border-box;padding:54px 64px 50px;background:#fcf8f0;isolation:isolate;cursor:zoom-in;transform-origin:0 0}
+#sheet::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:url(/img/resume-paper.webp) center/cover;opacity:.1;filter:grayscale(1) brightness(1.15);mix-blend-mode:normal}
 #sheet>*{position:relative;z-index:2}
 #sheet .rs-frame{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:1}
 body.zoomed #sheet{cursor:zoom-out}
@@ -35,7 +36,8 @@ body.zoomed{overflow-x:auto}
  #rs-wall,.rs-bar,.rs-hint,#sheet .rs-frame{display:none!important}
  #rs-zoom{width:auto;max-width:none}
  #rs-zoom{zoom:1!important;width:auto!important}
- #sheet{background:none!important;padding:0}
+ #sheet{background:#fff!important;padding:0}
+ #sheet::before{display:none!important}
  #sheet a{border-bottom:none}
  @page{size:A4;margin:14mm 14mm}
 }
