@@ -166,15 +166,15 @@
   },
   {
    "source": "/poetry/:book(the-universe-between-us|window-seat-facing-backward|learning-you-by-heart|two-time-zones-from-home)",
-   "destination": "/index.html"
+   "destination": "/pages/poetry/:book.html"
   },
   {
    "source": "/poetry/:book(the-universe-between-us|window-seat-facing-backward|learning-you-by-heart|two-time-zones-from-home)/:spread(\\d{1,3})",
-   "destination": "/index.html"
+   "destination": "/pages/poetry/:book.html"
   },
   {
    "source": "/writing/:slug(people-who-remember-me|three-days|becoming-strangers|does-love-live-here|allow-me-this-much|three-feet-away|no-bad-blood|laapata|khabar-banke-milo|almost-her|unlovable|not-violently|six-days-later|six-feet-under|khayali-roop|where-i-stayed|tanha-fasana|same-air|between-the-seconds|she-was-enough|when-the-night-holds-you|i-saw-dreams|unbound|a-love-returned|a-quiet-offering|rest-your-bones|straight-for-the-floor|someones-priority|good-man|yellow-hearts|tumhari-kami|the-psychology-of-my-gut-feeling|what-being-understood-actually-feels-like|the-gut-feeling-part-two|craft-is-what-you-delete)",
-   "destination": "/index.html"
+   "destination": "/pages/writing/:slug.html"
   }
  ],
  "trailingSlash": false,
@@ -192,6 +192,11 @@
   {
    "source": "/resume.html",
    "destination": "/resume",
+   "permanent": true
+  },
+  {
+   "source": "/pages/:sec(poetry|writing)/:slug.html",
+   "destination": "/:sec/:slug",
    "permanent": true
   }
  ]
