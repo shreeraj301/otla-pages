@@ -12,12 +12,12 @@ const base=seo.match(/base:'([^']+)'/)[1];const SEOsrc=seo.slice(seo.indexOf('co
 vm.runInContext(fns+'\n'+SEOsrc+';this.SEO=SEO;this.seoBookDesc=seoBookDesc;this.seoPieceDesc=seoPieceDesc',ctx);
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const tpl=rd('index.html');const PERSON={'@id':base+'#person'};
-function page(route,t,d,h1,ld){let h=tpl;
+function page(route,t,d,h1,ld,type='article'){let h=tpl;
  const rep=(re,v)=>{if(!re.test(h))throw new Error('template changed: '+re);h=h.replace(re,v)};
  rep(/<title>[^<]*<\/title>/,`<title>${esc(t)}</title>`);
  rep(/(<meta name="description" content=")[^"]*/,'$1'+esc(d));
  rep(/(<link rel="canonical" href=")[^"]*/,'$1'+base+route);
- rep(/(<meta property="og:type" content=")[^"]*/,'$1'+'article');
+ rep(/(<meta property="og:type" content=")[^"]*/,'$1'+type);
  rep(/(<meta property="og:title" content=")[^"]*/,'$1'+esc(t));rep(/(<meta property="og:description" content=")[^"]*/,'$1'+esc(d));
  rep(/(<meta property="og:url" content=")[^"]*/,'$1'+base+route);
  rep(/(<meta name="twitter:title" content=")[^"]*/,'$1'+esc(t));rep(/(<meta name="twitter:description" content=")[^"]*/,'$1'+esc(d));
@@ -33,4 +33,7 @@ for(const [name] of DATA.shelf.poetry){const route='poetry/'+DATA.slug(name),t=n
   hasPart:ps.map(p=>({'@type':'CreativeWork',name:p,genre:'poem'}))},crumbs('poetry','the poetry shelf',route,name.toLowerCase())]);n++}
 for(const p of DATA.pieces){const route='writing/'+DATA.slug(p.t),t=p.t.toLowerCase()+' | otla pages',d=ctx.seoPieceDesc(p),poem=p.k=='poem';
  page(route,t,d,t.split(' | ')[0],[{'@type':'CreativeWork','@id':base+route+'#work',name:p.t,url:base+route,description:d,author:PERSON,genre:poem?'poem':'essay',isPartOf:{'@id':base+'#website'}},crumbs('writing','the writing room',route,p.t.toLowerCase())]);n++}
+// /say-hello: the shelf with the say hello popup open
+{const [t,d]=ctx.SEO['say-hello'],route='say-hello';page(route,t,d,'say hello',[{'@type':'ContactPage','@id':base+route+'#page',name:t,url:base+route,description:d,about:PERSON,isPartOf:{'@id':base+'#website'}},
+ {'@type':'BreadcrumbList','@id':base+route+'#breadcrumb','itemListElement':[{'@type':'ListItem',position:1,name:'otla pages',item:base},{'@type':'ListItem',position:2,name:'say hello',item:base+route}]}],'website');n++}
 console.log('wrote',n,'route pages into pages/');

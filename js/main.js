@@ -28,17 +28,19 @@ async function start(){
  if(window.OTLA404&&location.hash.startsWith('#/')&&ROUTE_RE.test('/'+location.hash.slice(2))){window.OTLA404=0;legacyHash()}else if(!window.OTLA404)legacyHash();
  if(!window.OTLA404&&location.pathname.length>1&&location.pathname.endsWith('/'))history.replaceState(null,'',location.pathname.replace(/\/+$/,''));
  const bare=!window.OTLA404&&!routeParts().length;
- try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(isPhone()){await document.fonts.ready;return phonePage()}
+ try{await Promise.race([Promise.all([document.fonts.load('16px Kalam'),document.fonts.load("16px 'EB Garamond'")]),sleep(2500)])}catch(e){}if(Q.get('text')=='1'){await document.fonts.ready;return plainLayout()}if(isPhone()){if(routeParts()[0]=='say-hello'){location.replace(SAYHI.form+'viewform');return}await document.fonts.ready;return phonePage()}
  buildStage();if(Q.get('rec')=='1')recCursor();buildChrome();
  const [first0,slug,spread]=routeParts();const first=first0||'poetry';const i=Math.max(0,ROOMS.findIndex(r=>r.id==first));
  APP.room=i;APP.cur=renderRoom(i);setChrome(i,false);
  if(Q.get('fail')){APP.cur.root.innerHTML='';flicker()}
- else if(window.OTLA404||(ROOMS.findIndex(r=>r.id==first)<0&&first!='privacy'&&first!='about'))notFound();else if(first=='privacy')privacyPage();else if(first=='about')aboutPage();
+ else if(window.OTLA404||(ROOMS.findIndex(r=>r.id==first)<0&&first!='privacy'&&first!='about'&&first!='say-hello'))notFound();else if(first=='privacy')privacyPage();else if(first=='about')aboutPage();
  const r=await loader(Q.get('slow')=='1');if(r=='plain'){return plainLayout()}
  // the enter card is only for a first visit to the bare home address; deep links, refreshes and the 404 go straight in
  if(bare&&Q.get('welcome')!='0'&&!sessionStorage.getItem('otla.in')){await welcome(!!localStorage.getItem('otla.seen'))}sessionStorage.setItem('otla.in','1');
  addEventListener('popstate',route);addEventListener('hashchange',()=>{if(legacyHash())route()});
  if(slug&&!window.OTLA404&&ROOMS[i].id==first)openFromRoute(i,slug,spread);pageview();
+ // /say-hello: the shelf with the say hello popup open; closing it leaves you on the shelf at /
+ if(first=='say-hello'&&!window.OTLA404)openHello({onClose:()=>{history.replaceState(null,'','/');seoSync();pageview()}});
  document.addEventListener('keydown',e=>{if(APP.view!='room'||APP.indexOpen||e.target.closest('input,textarea,select'))return;if(e.key=='ArrowRight')walk(1);if(e.key=='ArrowLeft')walk(-1)});
  {let sx=null,sy=0,st=0;document.addEventListener('touchstart',e=>{if(e.touches.length!=1||APP.view!='room'||APP.indexOpen){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=performance.now()},{capture:true,passive:true});
  document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.6&&performance.now()-st<900)walk(dx<0?1:-1)},{capture:true,passive:true})}

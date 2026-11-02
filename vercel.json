@@ -5,7 +5,7 @@
    "headers": [
     {
      "key": "Content-Security-Policy",
-     "value": "default-src 'self'; script-src 'self' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://va.vercel-scripts.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+     "value": "default-src 'self'; script-src 'self' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://docs.google.com https://script.google.com https://script.googleusercontent.com https://va.vercel-scripts.com; form-action 'self' https://docs.google.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
     },
     {
      "key": "Strict-Transport-Security",
@@ -161,6 +161,10 @@
    "destination": "/resume.html"
   },
   {
+   "source": "/say-hello",
+   "destination": "/pages/say-hello.html"
+  },
+  {
    "source": "/(poetry|stories|writing|guestbook|privacy)",
    "destination": "/index.html"
   },
@@ -197,6 +201,11 @@
   {
    "source": "/pages/:sec(poetry|writing)/:slug.html",
    "destination": "/:sec/:slug",
+   "permanent": true
+  },
+  {
+   "source": "/pages/say-hello.html",
+   "destination": "/say-hello",
    "permanent": true
   }
  ]
