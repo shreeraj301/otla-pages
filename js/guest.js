@@ -45,7 +45,7 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
    e.setAttribute('aria-label','note from '+n.by);e.addEventListener('click',()=>openNote(n))}
   else for(let k=0;k<4;k++)inkPath(s,scrib(12,26+k*18,(k==3?.5:.8)*(w-24),1.2,7),{stroke:'#c9c0b3','stroke-width':1})});
  // pending notes of this visitor, shown only to them
- mine.slice(-1).forEach(m=>{const e=H('div',{position:'absolute',left:'1066px',top:'456px',width:'160px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'19px',color:C.mittiDeep},root,'your note is waiting for shreeraj to read it. only you can see this.')});
+ mine.slice(-1).forEach(m=>{const e=H('div',{position:'absolute',left:'1066px',top:'456px',width:'160px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'19px',color:C.mittiDeep},root,'your note is waiting for me to read it. only you can see it for now.')});
  // leave a note (approved v4): a pen writes 'hello' on the dotted line above 'write a note', one lamp wash behind everything
  writeNoteBtn(root,1052,150);return out}
 function overlayCard(w,h,label){const L=APP.layers.over;L.style.pointerEvents='auto';APP.view='overlay';chromeVisible(false,300);const root=H('div',{position:'absolute',inset:0},L);const relT=trapFocus(root);const dim=bleed(H('div',{position:'absolute',inset:0,background:'rgba(233,224,206,.6)'},root));
@@ -76,7 +76,7 @@ function openNoteForm(){const o=overlayCard(560,470,'leave a note');const c=o.ca
   if(SHEET_URL&&!(await sent)){sending=false;sub.disabled=false;sub.textContent='pin it to the wall';localStorage.setItem('otla.outbox',JSON.stringify({name:name.value,note:v}));e2.textContent='the note could not be sent just now. it is kept on this device; try again in a little while.';return}
   r.ts.push(Date.now());localStorage.setItem('otla.sent',JSON.stringify(r.ts));const mine=JSON.parse(localStorage.getItem('otla.mine')||'[]');mine.push({t:v,by:name.value||'a reader'});localStorage.setItem('otla.mine',JSON.stringify(mine));localStorage.removeItem('otla.draft');
   f.remove();const done=H('div',{position:'absolute',left:'40px',top:'96px',right:'40px'},c);H('div',{fontFamily:'Kalam,cursive',fontSize:'26px',color:C.ink,marginBottom:'12px'},done,'thank you. your note is in.');
-  H('div',{fontFamily:'Kalam,cursive',fontSize:'16px',lineHeight:'26px',color:C.inkSoft,marginBottom:'26px'},done,'shreeraj reads every note before it goes on the wall, so it may take a day or two to appear.');
+  H('div',{fontFamily:'Kalam,cursive',fontSize:'16px',lineHeight:'26px',color:C.inkSoft,marginBottom:'26px'},done,'i read every note before it goes on the wall, so it may take a day or two to show up.');
   const b=H('button',{},done,'back to the board');b.className='btnp';b.addEventListener('click',()=>{o.close();if(APP.cur&&APP.room==3){APP.cur.root.remove();APP.cur=renderRoom(3)}});b.focus()});
  addEventListener('online',async()=>{const ob=localStorage.getItem('otla.outbox');if(!ob)return;const o2=JSON.parse(ob);
   if(!SHEET_URL){toast('back online. your note is still kept on this device.');return}

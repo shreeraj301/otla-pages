@@ -123,3 +123,10 @@ body.kbd .hl-opt input:focus-visible~.ot{box-shadow:0 0 0 3px #fbf7ef,0 0 0 5px 
 .hl-acts{display:flex;align-items:center;gap:18px;margin:22px 0 8px}.hl-acts .err{margin:0;flex:1}
 
 .hl-form{scrollbar-width:thin;scrollbar-color:#a89a82 transparent;scrollbar-gutter:stable}
+
+/* autofill keeps the paper look: no browser yellow or blue, ink text. plain fields get an inset paper fill; drawn (roughed)
+   fields stay transparent (the long transition holds off the autofill colour) so the paper and ink outline drawn behind them show */
+.inp:-webkit-autofill,.inp:-webkit-autofill:hover,.inp:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fbf7ef inset;box-shadow:0 0 0 1000px #fbf7ef inset;-webkit-text-fill-color:#2e2a26;caret-color:#2e2a26;transition:background-color 600000s 0s,color 600000s 0s}
+.inp.roughed:-webkit-autofill,.inp.roughed:-webkit-autofill:hover,.inp.roughed:-webkit-autofill:focus{-webkit-box-shadow:none;box-shadow:none;background-color:transparent}
+/* the say hello form scrolls under a soft top edge, so no sliver of a field or ring peeks out under the intro */
+.hl-form{-webkit-mask-image:linear-gradient(transparent 0,#000 10px,#000 calc(100% - 6px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 10px,#000 calc(100% - 6px),transparent 100%)}

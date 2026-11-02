@@ -9,7 +9,7 @@ body.resume-page{overflow-x:hidden;overflow-y:auto;color:#2e2a26;font-family:'EB
 #resume{position:relative;z-index:1;padding:96px 24px 90px}
 .rs-hint{text-align:center;font-size:16px;color:#5a534b;margin:0 0 18px}
 #rs-zoom{width:860px;max-width:calc(100vw - 200px);margin:0 auto}
-#sheet{position:relative;box-sizing:border-box;padding:54px 64px 50px;background:url(/img/resume-paper.webp) center/cover #efe0bf;cursor:zoom-in;transform-origin:0 0}
+#sheet{position:relative;box-sizing:border-box;padding:54px 64px 50px;background:linear-gradient(rgba(251,246,234,.62),rgba(251,246,234,.62)),url(/img/resume-paper.webp) center/cover #f6eedb;cursor:zoom-in;transform-origin:0 0}
 #sheet>*{position:relative;z-index:2}
 #sheet .rs-frame{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:1}
 body.zoomed #sheet{cursor:zoom-out}
@@ -17,6 +17,7 @@ body.zoomed{overflow-x:auto}
 #sheet h1{font-family:'EB Garamond',serif;font-weight:500;font-size:34px;margin:0;letter-spacing:.01em}
 #sheet .role{font-family:Kalam,cursive;font-size:18px;color:#7a3a20;margin:2px 0 4px}
 #sheet .ct{font-size:14.5px;color:#4f4942}
+#sheet h2.plain{letter-spacing:normal}
 #sheet h2{font-family:Kalam,cursive;font-weight:400;font-size:19px;color:#6e4512;margin:18px 0 4px;letter-spacing:.06em;display:inline-block}
 #sheet p,#sheet li{font-size:14.6px;line-height:1.36;margin:0}
 #sheet .it{display:flex;justify-content:space-between;gap:16px;margin-top:8px;font-size:15px}

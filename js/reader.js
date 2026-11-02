@@ -27,7 +27,7 @@ async function openPiece(p,card,fromList){if(APP.busy)return;const opener=docume
  const cont=H('div',{position:'relative',left:'40px',width:Wd+'px'},sc);
  const body=H('div',{position:'relative',padding:'96px 190px 120px 70px',boxSizing:'border-box',width:Wd+'px'},cont);
  H('div',{fontFamily:"'EB Garamond',serif",fontSize:'36px',lineHeight:'42px',color:C.ink,marginBottom:'10px'},body,p.t);
- H('div',{fontFamily:'Kalam,cursive',fontSize:'18px',color:C.terraDeep,marginBottom:'34px'},body,(p.k=='essay'?'an essay':'a poem')+' by Shreeraj Narwade');
+ H('div',{fontFamily:'Kalam,cursive',fontSize:'18px',color:C.terraDeep,marginBottom:'34px'},body,(p.k=='essay'?'an essay i wrote':'a poem i wrote'));
  const LK={'The Psychology of My ‘Gut Feeling’':['https://shreeraj301.substack.com/p/the-psychology-of-my-gut-feeling',''],'the gut feeling, part two':['https://shreeraj301.substack.com/p/the-gut-feeling-part-two',''],'craft is what you delete':['https://shreeraj301.substack.com/p/craft-is-what-you-delete',''],'What Being Understood Actually Feels Like':['https://shreeraj301.substack.com/p/what-being-understood-actually-feels','']}[p.t]||['https://substack.com/@shreeraj301',''];
  if(p.k=='essay'){const tz=(DATA.teasers||{})[p.t]||'';
   if(tz)(Array.isArray(tz)?tz:[tz]).forEach(t=>H('p',{fontFamily:"'EB Garamond',serif",fontSize:FZ+'px',lineHeight:LH+'px',color:C.ink,margin:'0 0 '+PM+'px'},body,t).classList.add('case'));

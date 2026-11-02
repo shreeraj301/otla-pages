@@ -1,17 +1,17 @@
 // per-route title, description, canonical and the one h1 of each view (path routes; goRoom uses replaceState, so that is watched too)
 const SEO={base:'https://otla-pages-lofi.vercel.app/',
- poetry:['the poetry shelf | otla pages','poems by shreeraj narwade in hand-bound books on a quiet shelf. pull one down and read slowly.'],
- stories:['the story shelf | otla pages','longer tales by shreeraj narwade, bound and shelved for a quiet evening.'],
- writing:['the writing room | otla pages','poems and essays by shreeraj narwade, pinned to a hand-drawn wall.'],
+ poetry:['the poetry shelf | otla pages','my poems, in hand-bound books on a quiet shelf. pull one down and read slowly.'],
+ stories:['the story shelf | otla pages','my longer stories, bound and shelved for a quiet evening.'],
+ writing:['the writing room | otla pages','my poems and essays, pinned to a hand-drawn wall.'],
  guestbook:['the guestbook wall | otla pages','leave a note on the otla pages guestbook wall for whoever comes in after you.'],
  about:['about me | otla pages',"i'm an architect (b.arch 2026) moving into product design, and i write the poems and essays on otla pages."],
- 'say-hello':['say hello | otla pages','write to shreeraj narwade from otla pages: a hello, a thought about something you read, a question, or a note about the site.'],
+ 'say-hello':['say hello | otla pages','write to me: a hello, a thought about something you read, a question, or a note about the site. i read every one.'],
  privacy:['privacy | otla pages','otla pages privacy: no accounts, no tracking cookies, visits counted without knowing who you are.'],
  nf:['page not found | otla pages','this page wandered off. there is a gap on the shelf where it used to be.']};
 // one description per book and piece, from the data: a book lists its first poems, a poem quotes its opening lines, an essay its teaser
 function seoClip(t,n){t=t.replace(/<br\s*\/?>/g,' / ').replace(/<[^>]+>/g,'').replace(/\u2014|\u2013/g,', ').replace(/\s+/g,' ').trim().toLowerCase();if(t.length<=n)return t;t=t.slice(0,n);return t.slice(0,t.lastIndexOf(' ')).replace(/[\s,;:/.]+$/,'')+'...'}
-function seoBookDesc(name){const ps=(DATA.books||{})[name]||[];const first=ps.slice(0,3).map(x=>x.toLowerCase()).join(', ');return seoClip(name+', a hand-bound book of '+ps.length+' poems by shreeraj narwade on the otla pages shelf. it opens with '+first+'.',158)}
-function seoPieceDesc(p){if(p.k=='poem'){const tx=(DATA.poemTexts||{})[p.t]||'';return seoClip(p.t+', a poem by shreeraj narwade: '+tx,158)}const te=(DATA.teasers||{})[p.t]||'';return seoClip(p.t+', an essay by shreeraj narwade. '+te,158)}
+function seoBookDesc(name){const ps=(DATA.books||{})[name]||[];const first=ps.slice(0,3).map(x=>x.toLowerCase()).join(', ');return seoClip(name+', a hand-bound book of '+ps.length+' of my poems on the otla pages shelf. it opens with '+first+'.',158)}
+function seoPieceDesc(p){if(p.k=='poem'){const tx=(DATA.poemTexts||{})[p.t]||'';return seoClip(p.t+', a poem i wrote: '+tx,158)}const te=(DATA.teasers||{})[p.t]||'';return seoClip(p.t+', an essay i wrote. '+te,158)}
 function seoMeta(sel,v){const e=document.querySelector(sel);if(e)e.content=v}
 function seoSync(){const parts=routeParts();const k=window.OTLA404?'nf':(parts[0]||'poetry');const m=SEO[k]||SEO.nf;
  let t=m[0],d=m[1];
