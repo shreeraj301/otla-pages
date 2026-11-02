@@ -121,3 +121,5 @@ button svg,button svg *{pointer-events:none}
 body.kbd .hl-opt input:focus-visible~.ot{box-shadow:0 0 0 3px #fbf7ef,0 0 0 5px #2e2a26;border-radius:2px}
 .hl-about.bad .dot .ink{stroke:#a4543a}
 .hl-acts{display:flex;align-items:center;gap:18px;margin:22px 0 8px}.hl-acts .err{margin:0;flex:1}
+
+.hl-form{scrollbar-width:thin;scrollbar-color:#a89a82 transparent;scrollbar-gutter:stable}

@@ -9,17 +9,17 @@ function helloDots(scope){scope.querySelectorAll('.hl-opt .dot').forEach((d,i)=>
 // 3 messages per 10 minutes from this browser, counted apart from guestbook notes
 function helloRate(){const now=Date.now(),win=10*60*1000/TS;const ts=JSON.parse(localStorage.getItem('otla.hello.sent')||'[]').filter(t=>now-t<win);return {ok:ts.length<3,ts,wait:ts.length?Math.ceil((win-(now-ts[0]))/60000*TS):0}}
 function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;const prevView=APP.view;
- const W2=720,H2=720;const o=overlayCard(W2,H2,'say hello');const c=o.card;c.classList.add('hl-card');
+ const W2=720,H2=742;const o=overlayCard(W2,H2,'say hello');const c=o.card;c.classList.add('hl-card');
  const done=()=>{SAYHI.open=false;APP.view=prevView;if(opts.onClose)opts.onClose()};
  // overlayCard closes on esc, the dim and the back link; restore the view we came from whichever way it closes
  {const mo=new MutationObserver(()=>{if(!o.root.isConnected){mo.disconnect();done()}});mo.observe(o.root.parentNode,{childList:true})}
  H('div',{position:'absolute',left:'52px',top:'34px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'34px',color:C.ink},c,'say hello');
- H('div',{position:'absolute',left:'52px',top:'80px',right:'52px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'21px',color:C.inkSoft},c,"hi, thanks for wandering into otla pages. this little form is for anything you'd like to tell me: a hello, a thought about something you read, a question, or a note about the site. i read every one.");
- const f=H('form',{position:'absolute',left:'44px',top:'164px',right:'36px',bottom:'28px',overflowY:'auto',padding:'4px 16px 4px 8px'},c);f.noValidate=true;f.className='hl-form';
+ H('div',{position:'absolute',left:'52px',top:'102px',right:'52px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'21px',color:C.inkSoft},c,"hi, thanks for wandering into otla pages. this little form is for anything you'd like to tell me: a hello, a thought about something you read, a question, or a note about the site. i read every one.");
+ const f=H('form',{position:'absolute',left:'44px',top:'186px',right:'36px',bottom:'28px',overflowY:'auto',padding:'4px 16px 4px 8px'},c);f.noValidate=true;f.className='hl-form';
  f.innerHTML=`<div class="hl-row"><div><label class="field" for="hl-name">your name (or what i should call you)</label><input id="hl-name" class="inp" name="name" maxlength="120" autocomplete="name"></div>
 <div><label class="field" for="hl-mail">your email <span class="hl-sub">(only if you'd like a reply)</span></label><input id="hl-mail" class="inp" name="email" type="email" inputmode="email" maxlength="200" autocomplete="email" aria-describedby="hl-e-mail"><div class="err" id="hl-e-mail"></div></div></div>
 <fieldset class="hl-about" id="hl-about" aria-describedby="hl-e-about"><legend class="field">what's this about?</legend><div class="hl-opts">${SAYHI.opts.map(t=>`<label class="hl-opt"><input type="radio" name="topic" value="${t}"><span class="dot"></span><span class="ot">${t}</span></label>`).join('')}</div><div class="err" id="hl-e-about"></div></fieldset>
-<label class="field" for="hl-msg">your message</label><textarea id="hl-msg" class="inp" name="message" rows="3" maxlength="4000" style="resize:none;height:100px" aria-describedby="hl-e-msg hl-count"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="hl-e-msg" style="flex:1"></div><div id="hl-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 4000</div></div>
+<label class="field" for="hl-msg">your message</label><textarea id="hl-msg" class="inp" name="message" rows="3" maxlength="4000" style="resize:none;height:100px;overflow:hidden" aria-describedby="hl-e-msg hl-count"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="hl-e-msg" style="flex:1"></div><div id="hl-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 4000</div></div>
 <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="hl-web">website</label><input id="hl-web" name="website" tabindex="-1" autocomplete="off"></div>
 <div class="hl-acts"><button class="btnp" type="submit">send it</button><div class="err" id="hl-e-send" role="status"></div></div>`;
  helloDots(f);
@@ -29,6 +29,17 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
  if(draft.about){const r=[...f.querySelectorAll('input[type=radio]')].find(x=>x.value==draft.about);if(r)r.checked=true}
  if(opts.about){const r=[...f.querySelectorAll('input[type=radio]')].find(x=>x.value==opts.about);if(r)r.checked=true}
  const keep=()=>{const r=f.querySelector('input[type=radio]:checked');localStorage.setItem(KEEP,JSON.stringify({name:name.value,mail:mail.value,msg:msg.value,about:r?r.value:''}))};
+ // the message box starts at 100px and grows with what is typed or pasted, so it never scrolls inside; the form scrolls instead.
+ // its drawn outline is redrawn at the new height, the same way core.js roughen() draws it
+ const grow=()=>{const was=msg.offsetHeight;msg.style.height='100px';const h=Math.max(100,Math.ceil(msg.scrollHeight));msg.style.height=h+'px';
+  const sv=msg.parentNode.classList.contains('rough-wrap')&&msg.parentNode.querySelector('.rough-svg');if(!sv||+sv.getAttribute('height')==h)return;
+  const w=msg.offsetWidth;const keep=_s;seed(w*7+h*3+11);sv.setAttribute('height',h);sv.innerHTML='';const d=wobRect(1,1,w-2,h-2,[1.1,1.1,1.1,1.1],18);
+  S('path',{d,fill:'#fbf7ef'},sv);inkPath(sv,d,{'stroke-width':1.6,class:'rb-ink'});inkPath(sv,wobRect(2,1.5,w-3.5,h-3,[1.3,1.3,1.3,1.3],18),{'stroke-width':.9,opacity:.5,filter:'url(#rough2)',class:'rb-ink2'});seed(keep);
+  if(h>was&&document.activeElement==msg){const fr=f.getBoundingClientRect(),mr=msg.getBoundingClientRect();const k=fr.height/f.offsetHeight||1;if(mr.bottom>fr.bottom)f.scrollTop+=(mr.bottom-fr.bottom)/k+8}};
+ msg.addEventListener('input',()=>requestAnimationFrame(grow));
+ // keyboard focus always lands in view inside the scrolling form (the stage is scaled, so measure in form units)
+ f.addEventListener('focusin',e=>{const t=e.target;if(t==msg&&t.offsetHeight>f.clientHeight)return;const k=f.getBoundingClientRect().height/f.offsetHeight||1,fr=f.getBoundingClientRect(),r=t.getBoundingClientRect();
+  if(r.bottom>fr.bottom)f.scrollTop+=(r.bottom-fr.bottom)/k+12;else if(r.top<fr.top)f.scrollTop-=(fr.top-r.top)/k+12});setTimeout(grow,60);
  const upd=()=>{cnt.textContent=msg.value.length+' / 4000';keep()};upd();f.addEventListener('input',upd);f.addEventListener('change',upd);
  if(draft.msg)$('#hl-e-msg').textContent='we kept the message you started.';
  setTimeout(()=>(draft.msg?msg:name).focus(),RM?0:400);
@@ -57,7 +68,7 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
   sending=false;sub.disabled=false;lab.textContent='send it';
   if(!ok){fail(why+' your words are kept here.');return}
   r.ts.push(Date.now());localStorage.setItem('otla.hello.sent',JSON.stringify(r.ts));localStorage.removeItem(KEEP);
-  f.remove();const d=H('div',{position:'absolute',left:'52px',top:'164px',right:'52px'},c);d.setAttribute('role','status');
+  f.remove();const d=H('div',{position:'absolute',left:'52px',top:'186px',right:'52px'},c);d.setAttribute('role','status');
   const ds=S('svg',{width:46,height:40,style:'display:block;margin-bottom:10px;overflow:visible','aria-hidden':'true'},d);seed(33);inkPath(ds,'M4 22c6 6 10 10 13 14M17 36c6-12 14-24 26-33',{'stroke-width':2.2,stroke:C.terraDeep});
   H('div',{fontFamily:'Kalam,cursive',fontSize:'26px',color:C.ink,marginBottom:'12px'},d,'thank you. it is sent.');
   H('div',{fontFamily:'Kalam,cursive',fontSize:'16px',lineHeight:'26px',color:C.inkSoft,marginBottom:'26px'},d,"i read every one, and if you left an email i'll write back.");
