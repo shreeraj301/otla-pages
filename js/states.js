@@ -77,10 +77,9 @@ function aboutPage(){if(APP.view=='state'&&document.querySelector('[data-page=ab
  const r=s.root;const ln=r.querySelector('h1').nextElementSibling;ln.style.width='660px';
  // the faded shelf row of the state pages would sit under the link list here, so this page leaves it out
  {const fr=ln.nextElementSibling;if(fr&&fr.tagName.toLowerCase()=='svg')fr.remove()}
- // portrait: an empty, clearly marked frame until the photo arrives (no generated image)
- const pf=H('figure',{position:'absolute',left:'900px',top:'150px',width:'230px',height:'290px',margin:0},r);pf.className='portrait-slot';pf.dataset.portrait='empty';pf.setAttribute('aria-label','a portrait of me, photo coming soon');pf.setAttribute('role','img');
- {const ps=S('svg',{width:230,height:290,style:'position:absolute;left:0;top:0;overflow:visible'},pf);seed(611);const d=wobRect(2,2,226,286,[1.2,1.2,1.2,1.2],16);S('path',{d,fill:C.raised},ps);washPath(ps,d,C.wash,.18);inkPath(ps,d,{stroke:C.pencil,'stroke-width':1.4,'stroke-dasharray':'5 6'});
-  H('div',{position:'absolute',left:0,right:0,top:'118px',textAlign:'center',fontFamily:'Kalam,cursive',fontSize:'16px',lineHeight:'24px',color:C.inkFaint},pf,'portrait slot, empty for now<br>a photo is coming')}
+ // portrait: my sketch, sat straight on the page paper (its paper is matched to the page cream, so no frame or box)
+ const pf=H('figure',{position:'absolute',left:'900px',top:'150px',width:'230px',height:'290px',margin:0,display:'flex',justifyContent:'center'},r);pf.className='portrait-slot';pf.dataset.portrait='sketch';
+ {const im=H('img',{width:'218px',height:'290px',display:'block',mixBlendMode:'multiply'},pf);im.src='/img/portrait.webp?v=20261103a';im.srcset='/img/portrait.webp?v=20261103a 2x, /img/portrait@3x.webp?v=20261103a 3x';im.width=218;im.height=290;im.loading='lazy';im.decoding='async';im.alt='a sketch of me, smiling, in glasses and a jacket'}
  // where else the work lives
  H('h2',{position:'absolute',left:'162px',top:'388px',margin:0,fontFamily:"'EB Garamond',serif",fontWeight:'500',fontSize:'26px',color:C.ink},r,'find my work elsewhere');
  H('div',{position:'absolute',left:'163px',top:'421px',fontFamily:'Kalam,cursive',fontSize:'16px',color:C.inkSoft},r,'i do a lot of random stuff');
