@@ -4,7 +4,7 @@ const SEO={base:'https://otla-pages-lofi.vercel.app/',
  stories:['the story shelf | otla pages','longer tales by shreeraj narwade, bound and shelved for a quiet evening.'],
  writing:['the writing room | otla pages','poems and essays by shreeraj narwade, pinned to a hand-drawn wall.'],
  guestbook:['the guestbook wall | otla pages','leave a note on the otla pages guestbook wall for whoever comes in after you.'],
- about:['about shreeraj narwade | otla pages','shreeraj narwade is an architect (b.arch 2026) moving into product design, who writes the poems and essays on otla pages.'],
+ about:['about me | otla pages',"i'm an architect (b.arch 2026) moving into product design, and i write the poems and essays on otla pages."],
  privacy:['privacy | otla pages','otla pages privacy: no accounts, no tracking cookies, visits counted without knowing who you are.'],
  nf:['page not found | otla pages','this page wandered off. there is a gap on the shelf where it used to be.']};
 // one description per book and piece, from the data: a book lists its first poems, a poem quotes its opening lines, an essay its teaser

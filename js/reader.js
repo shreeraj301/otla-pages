@@ -22,7 +22,7 @@ async function openPiece(p,card,fromList){if(APP.busy)return;const opener=docume
  await loadTrinkets();const TRK_OK=typeof TRK!='undefined';
  // batch 7: reading type follows browser zoom and the reader's font size setting (never below 17 css px), column about 54ch wide
  const rem=(parseFloat(getComputedStyle(document.documentElement).fontSize)||16)/16,FZ=Math.round(Math.max(21,17*rem/(APP.scale||1))),LH=Math.round(FZ*1.62),PM=Math.round(FZ*1.24);
- const Wd=Math.round(Math.min(1040,Math.max(620,26*FZ+260))),X=Math.round(640-Wd/2),TOP=74,BOT=748,VH=BOT-TOP-14,TOX=Wd-620;
+ const Wd=Math.round(Math.min(1040,Math.max(620,26*FZ+260))),X=Math.round(640-Wd/2),TOP=106,BOT=748,VH=BOT-TOP-14,TOX=Wd-620;
  const sc=H('div',{left:X-40+'px',top:TOP+16+'px',width:Wd+80+'px',height:VH+'px'},root);sc.className='scroller';sc.tabIndex=0;sc.setAttribute('aria-label',p.t);root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',p.t);
  const cont=H('div',{position:'relative',left:'40px',width:Wd+'px'},sc);
  const body=H('div',{position:'relative',padding:'96px 190px 120px 70px',boxSizing:'border-box',width:Wd+'px'},cont);
@@ -51,7 +51,8 @@ const Ts=spec.map(([n,x,y,sz,trig,fl,full],i)=>{const wrap=H('div',{position:'ab
  const drawIn=async t=>{t.drawn=true;const n=t.ink.length,per=Math.max(260,1300/n);await Promise.all(t.ink.map((q,k)=>sleep(k*per*.55).then(()=>A(q,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:per,easing:'cubic-bezier(.45,.1,.3,1)'}))))};
  const near=e=>{const [mx,my]=toStage(e);Ts.forEach(t=>{if(t.drawn||t.trig!='near')return;const cx=X+t.x+t.sz/2,cy=TOP+16+t.y-sc.scrollTop+t.sz/2;if(Math.hypot(mx-cx,my-cy)<240)drawIn(t)})};root.addEventListener('pointermove',near);
  const rollT=H('div',{position:'absolute',left:X-12+'px',top:TOP+'px',zIndex:5,pointerEvents:'none'},root),rollB=H('div',{position:'absolute',left:X-12+'px',top:BOT+'px',zIndex:5,pointerEvents:'none'},root);
- const drawRoll=(e,dia,sd)=>{seed(sd);e.innerHTML='';e.appendChild(rollSVG(Wd+24,dia));e.style.transform=`translateY(${-dia/2}px)`};
+ // batch 8 fix: the top rod sits lower (TOP 106, was 74) and grows downward from a fixed top edge, so it keeps a clear gap below the diya and its label
+ const drawRoll=(e,dia,sd)=>{seed(sd);e.innerHTML='';e.appendChild(rollSVG(Wd+24,dia));e.style.transform=`translateY(${e===rollT?-9:-dia/2}px)`};
  const TX=X+Wd+24,TY=TOP+24,TL=BOT-TOP-48;const th=H('div',{left:TX-22+'px',top:TY-14+'px',width:'44px',height:TL+28+'px'},root);th.className='thread';
  th.setAttribute('role','scrollbar');th.setAttribute('aria-orientation','vertical');th.setAttribute('aria-valuemin',0);th.setAttribute('aria-valuemax',100);th.setAttribute('aria-valuenow',0);th.setAttribute('aria-label','reading progress');th.tabIndex=0;
  const ts=S('svg',{width:44,height:TL+28,style:'overflow:visible;display:block'},th);seed(12);inkPath(ts,wobRect(2,2,40,TL+24,[1.2,1.2,1.2,1.2],16),{stroke:C.lamp,'stroke-width':2,class:'ring'});

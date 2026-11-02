@@ -127,12 +127,38 @@
      "value": "public, max-age=3600, stale-while-revalidate=86400"
     }
    ]
+  },
+  {
+   "source": "/shreeraj-narwade-resume.pdf",
+   "headers": [
+    {
+     "key": "Content-Type",
+     "value": "application/pdf"
+    },
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=3600, stale-while-revalidate=86400"
+    }
+   ]
+  },
+  {
+   "source": "/css/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=3600, stale-while-revalidate=86400"
+    }
+   ]
   }
  ],
  "rewrites": [
   {
    "source": "/about",
    "destination": "/about.html"
+  },
+  {
+   "source": "/resume",
+   "destination": "/resume.html"
   },
   {
    "source": "/(poetry|stories|writing|guestbook|privacy)",
@@ -161,6 +187,11 @@
   {
    "source": "/about.html",
    "destination": "/about",
+   "permanent": true
+  },
+  {
+   "source": "/resume.html",
+   "destination": "/resume",
    "permanent": true
   }
  ]
