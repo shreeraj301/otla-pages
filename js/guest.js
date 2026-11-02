@@ -5,7 +5,7 @@ const SHEET_URL='https://script.google.com/macros/s/AKfycbztbmF-B-day1uuXX-Qwoj4
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function txt(e,t){e.textContent=t==null?'':String(t);return e}
 // send one note to the sheet; resolves true only when the request went out without a network error (no-cors cannot read the reply)
-async function sheetSend(name,note){if(!SHEET_URL)return false;try{const b=new URLSearchParams({name:name||'',note,time:new Date().toISOString(),page:location.href.split('?')[0]});await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:b});return true}catch(e){return false}}
+async function sheetSend(name,note){if(!SHEET_URL)return false;try{const b=new URLSearchParams({name:name||'',note,time:new Date().toISOString(),page:location.href.split('?')[0]});const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:b,signal:ac.signal})}finally{clearTimeout(to)}return true}catch(e){return false}}
 function gbNotes(){if(Q.get('empty')=='guestbook')return [];return DATA.notes}
 function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404);
  const ps=S('svg',{width:W,height:HH,style:'position:absolute;left:0;top:0;overflow:visible;pointer-events:none'},root);const d=wobRect(BX,BY,BW,BH,[1.4,1.4,1.4,1.4],40);S('path',{d,fill:C.shelfBack},ps);washPath(ps,d,C.mitti,.42);inkPath(ps,d,{'stroke-width':2});inkPath(ps,wobRect(BX+10,BY+10,BW-20,BH-20,[1,1,1,1],40),{'stroke-width':1,opacity:.5});
