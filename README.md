@@ -1,5 +1,7 @@
 # otla pages (lo-fi)
 
+live site: [https://otla-pages-lofi.vercel.app](https://otla-pages-lofi.vercel.app)
+
 a quiet, hand-drawn online library of shreeraj narwade's poetry and stories. you walk in, light the lamp, pick a book off the shelf and read.
 
 ## features
@@ -32,6 +34,10 @@ then open http://localhost:8000.
 ## deploy
 
 deploys on vercel as a static site (project otla-pages-lofi). pages are indexable; robots.txt points to sitemap.xml. unknown paths get 404.html.
+
+## checks
+
+github actions (`.github/workflows/ci.yml`) runs on pull requests and on every push. it checks that local files linked from the html, css and site js are in the repo, that each sitemap url maps to a page, that each html page has a doctype, a title and a utf-8 charset, and that no `.env` file, private key or similar secret is in git history. gitleaks scans that same history.
 
 ## licence
 
