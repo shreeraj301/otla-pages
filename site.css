@@ -107,15 +107,13 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 .pname-layer.is-long{justify-content:flex-start}
 .pname-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform}
 .pname-text,.pname-dup{flex:none;white-space:nowrap}
-.pname.is-scroll::before,.pname.is-scroll::after{content:'';position:absolute;top:0;bottom:0;width:16px;z-index:1;pointer-events:none}
-.pname.is-scroll::before{left:0;background:linear-gradient(to right,#f7f3ec,rgba(247,243,236,0))}
-.pname.is-scroll::after{right:0;background:linear-gradient(to left,#f7f3ec,rgba(247,243,236,0))}
+.pname-layer.is-long:not(.is-reduce){-webkit-mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .pname-layer.is-long.is-reduce .pname-track{max-width:100%;display:block;transform:none}
 .pname-layer.is-long.is-reduce .pname-text{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pname-layer.is-long.is-reduce .pname-dup{display:none}
 @media (prefers-reduced-motion: reduce){
  .pname-track{animation:none!important;transform:none!important}
- .pname.is-scroll::before,.pname.is-scroll::after{content:none;display:none}
+ .pname-layer{-webkit-mask-image:none!important;mask-image:none!important}
  .pname-layer.is-long{justify-content:flex-start}
  .pname-layer.is-long .pname-track{max-width:100%;display:block}
  .pname-layer.is-long .pname-text{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
