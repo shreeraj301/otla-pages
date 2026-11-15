@@ -31,6 +31,10 @@ plain static site, no build step. from this folder:
 
 then open http://localhost:8000.
 
+after changing the data or copy, rebuild the route pages and their plain text copies (the words of each view in the static html, for readers and crawlers without javascript, plus llms.txt):
+
+    node tools/build-routes.js && node tools/build-text.js
+
 ## deploy
 
 deploys on vercel as a static site (project otla-pages-lofi). pages are indexable; robots.txt points to sitemap.xml. unknown paths get 404.html.

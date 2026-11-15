@@ -131,3 +131,11 @@ body.kbd .hl-opt input:focus-visible~.ot{box-shadow:0 0 0 3px #fbf7ef,0 0 0 5px 
 .inp.roughed:-webkit-autofill,.inp.roughed:-webkit-autofill:hover,.inp.roughed:-webkit-autofill:focus{-webkit-box-shadow:none;box-shadow:none;background-color:transparent}
 /* the say hello form scrolls under a soft top edge, so no sliver of a field or ring peeks out under the intro */
 .hl-form{-webkit-mask-image:linear-gradient(transparent 0,#000 10px,#000 calc(100% - 6px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 10px,#000 calc(100% - 6px),transparent 100%)}
+/* the page's words as plain text, in the static html for readers and crawlers without javascript (tools/build-text.js).
+   with javascript on, boot.js adds html.js, so it is never on screen, and main.js removes it once the rooms start */
+html:not(.js) body{overflow:auto;height:auto}
+#txt{box-sizing:border-box;max-width:760px;margin:0 auto;padding:28px 24px 64px;font:20px/1.55 'EB Garamond',serif;color:#2e2a26}
+#txt nav ul{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font:17px Kalam,cursive}
+#txt h2{font-weight:500;font-size:34px;line-height:1.2;margin:28px 0 8px}#txt h3{font-weight:500;font-size:24px;margin:24px 0 6px}
+#txt a{color:#7a3a20}#txt blockquote{margin:14px 0;padding:10px 14px;border-left:2px solid #c9c0b3;font:17px/1.5 Kalam,cursive}#txt blockquote p{margin:0 0 4px}
+html.js #txt{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}

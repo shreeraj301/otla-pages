@@ -23,6 +23,8 @@ async function openFromRoute(i,slug,spread){for(let k=0;k<100&&(walking||APP.roo
 // phones: a coarse pointer on a small screen. a laptop zoomed to 200% keeps a fine pointer, so it still gets the rooms
 function isPhone(){const coarse=matchMedia('(pointer:coarse)').matches,small=Math.min(screen.width,screen.height)<600||innerWidth<768;return (coarse&&small)||innerWidth<600}
 async function start(){
+ // the drawn rooms take over from the static text copy of this page (it is only there for readers and crawlers without javascript)
+ {const t=document.getElementById('txt');if(t)t.remove()}
  // real path routes (/stories, /writing, /guestbook, /privacy, /poetry/<book>) are rewrites to this page: open that view
  // older #/ links are turned into the same real path; a path that is not a route (on the 404) is left alone
  if(window.OTLA404&&location.hash.startsWith('#/')&&ROUTE_RE.test('/'+location.hash.slice(2))){window.OTLA404=0;legacyHash()}else if(!window.OTLA404)legacyHash();

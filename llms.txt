@@ -1,0 +1,94 @@
+# Otla Pages
+
+> hi, i'm shreeraj. otla pages is my hand-drawn library of poems, stories and essays. take a book off the shelf and read slowly.
+
+Website: https://otlapages.vercel.app/
+Author: Shreeraj Narwade (https://otlapages.vercel.app/about)
+
+## Rooms
+
+- [the poetry shelf](https://otlapages.vercel.app/): poems in their own spines, waiting to be pulled down and read slowly.
+- [the story shelf](https://otlapages.vercel.app/stories): longer tales, bound and shelved for a quiet evening.
+- [the writing room](https://otlapages.vercel.app/writing): poems and essays, pinned where the light is good.
+- [the guestbook wall](https://otlapages.vercel.app/guestbook): leave a note for whoever comes in after you.
+- [about me](https://otlapages.vercel.app/about): i'm an architect (b.arch 2026) moving into product design, and i write the poems and essays on otla pages.
+- [resume](https://otlapages.vercel.app/resume): the resume page, with a pdf download at https://otlapages.vercel.app/shreeraj-narwade-resume.pdf
+- [say hello](https://otlapages.vercel.app/say-hello): write to me: a hello, a thought about something you read, a question, or a note about the site. i read every one.
+- [privacy](https://otlapages.vercel.app/privacy): how i treat your visit to otla pages: no accounts, no tracking cookies, and visits counted without knowing who you are.
+
+## Poetry books
+
+- [The Universe Between Us](https://otlapages.vercel.app/poetry/the-universe-between-us): the universe between us, a hand-bound book of 34 of my poems on the otla pages shelf. it opens with the first glimpse, the unspoken gravity, the almost.
+- [Window Seat, Facing Backward](https://otlapages.vercel.app/poetry/window-seat-facing-backward): window seat, facing backward, a hand-bound book of 60 of my poems on the otla pages shelf. it opens with last evening, packing, yellow.
+- [Learning You by Heart](https://otlapages.vercel.app/poetry/learning-you-by-heart): learning you by heart, a hand-bound book of 127 of my poems on the otla pages shelf. it opens with moving in, pehli raat, gas booking.
+- [Two Time Zones From Home](https://otlapages.vercel.app/poetry/two-time-zones-from-home): two time zones from home, a hand-bound book of 110 of my poems on the otla pages shelf. it opens with buy like you’re staying, special, 1108.
+
+## The writing room
+
+- [people who remember me](https://otlapages.vercel.app/writing/people-who-remember-me): poem
+- [three days](https://otlapages.vercel.app/writing/three-days): poem
+- [becoming strangers](https://otlapages.vercel.app/writing/becoming-strangers): poem
+- [does love live here?](https://otlapages.vercel.app/writing/does-love-live-here): poem
+- [allow me this much](https://otlapages.vercel.app/writing/allow-me-this-much): poem
+- [three feet away](https://otlapages.vercel.app/writing/three-feet-away): poem
+- [no bad blood](https://otlapages.vercel.app/writing/no-bad-blood): poem
+- [laapata](https://otlapages.vercel.app/writing/laapata): poem
+- [khabar banke milo](https://otlapages.vercel.app/writing/khabar-banke-milo): poem
+- [almost her](https://otlapages.vercel.app/writing/almost-her): poem
+- [unlovable](https://otlapages.vercel.app/writing/unlovable): poem
+- [not violently](https://otlapages.vercel.app/writing/not-violently): poem
+- [six days later](https://otlapages.vercel.app/writing/six-days-later): poem
+- [six feet under](https://otlapages.vercel.app/writing/six-feet-under): poem
+- [khayali roop](https://otlapages.vercel.app/writing/khayali-roop): poem
+- [where i stayed](https://otlapages.vercel.app/writing/where-i-stayed): poem
+- [tanha fasana](https://otlapages.vercel.app/writing/tanha-fasana): poem
+- [same air](https://otlapages.vercel.app/writing/same-air): poem
+- [between the seconds](https://otlapages.vercel.app/writing/between-the-seconds): poem
+- [she was enough](https://otlapages.vercel.app/writing/she-was-enough): poem
+- [when the night holds you](https://otlapages.vercel.app/writing/when-the-night-holds-you): poem
+- [i saw dreams](https://otlapages.vercel.app/writing/i-saw-dreams): poem
+- [unbound](https://otlapages.vercel.app/writing/unbound): poem
+- [a love returned](https://otlapages.vercel.app/writing/a-love-returned): poem
+- [a quiet offering](https://otlapages.vercel.app/writing/a-quiet-offering): poem
+- [rest your bones](https://otlapages.vercel.app/writing/rest-your-bones): poem
+- [straight for the floor](https://otlapages.vercel.app/writing/straight-for-the-floor): poem
+- [someone’s priority](https://otlapages.vercel.app/writing/someones-priority): poem
+- [good man](https://otlapages.vercel.app/writing/good-man): poem
+- [yellow hearts](https://otlapages.vercel.app/writing/yellow-hearts): poem
+- [tumhari kami](https://otlapages.vercel.app/writing/tumhari-kami): poem
+- [The Psychology of My ‘Gut Feeling’](https://otlapages.vercel.app/writing/the-psychology-of-my-gut-feeling): essay, keep reading on Substack: https://shreeraj301.substack.com/p/the-psychology-of-my-gut-feeling
+- [What Being Understood Actually Feels Like](https://otlapages.vercel.app/writing/what-being-understood-actually-feels-like): essay, keep reading on Substack: https://shreeraj301.substack.com/p/what-being-understood-actually-feels
+- [the gut feeling, part two](https://otlapages.vercel.app/writing/the-gut-feeling-part-two): essay, keep reading on Substack: https://shreeraj301.substack.com/p/the-gut-feeling-part-two
+- [craft is what you delete](https://otlapages.vercel.app/writing/craft-is-what-you-delete): essay, keep reading on Substack: https://shreeraj301.substack.com/p/craft-is-what-you-delete
+
+## The story shelf
+
+the stories are still being written. Story books will land on these shelves as they are finished. The poetry shelf is full in the meantime.
+
+## About me
+
+i trained as an architect and finished my b.arch in 2026. now i'm moving into product design, carrying the way buildings are planned into how screens and interfaces get made. i also write poems and essays, and otla pages is where they live: just a bunch of rooms for my words, drawn by me.
+
+- work: [portfolio](https://shreerajnarwade.vercel.app/)
+- work: [resume](https://otlapages.vercel.app/resume)
+- essays: [substack](https://substack.com/@shreeraj301)
+- essays: [medium](https://medium.com/@shreerajnarwade301)
+- design: [behance](https://www.behance.net/shreerajnarwade1)
+- design: [showreel 2026 on youtube](https://youtu.be/GGkTevFw6dA)
+- work: [linkedin](https://www.linkedin.com/in/shreerajnarwade301/)
+- daily: [instagram](https://www.instagram.com/_shreeraj__)
+- daily: [x](https://x.com/_shreeraj__)
+- all: [linktree](https://linktr.ee/shreeraj301)
+- architecture: [architecture portfolio 2026](https://drive.google.com/file/d/1GkhD5-IPe08Z_VPguGilvkyL2Guwmvc-/view?usp=drive_link)
+- architecture: [architecture thesis 2026](https://drive.google.com/drive/folders/1CIPEjaNldF4-NS2vODsrEsmIPL7d4_1N?usp=drive_link)
+
+## Say hello
+
+- Page: https://otlapages.vercel.app/say-hello
+- Form: https://forms.gle/b6qtMNXZrVwM4N6T7
+- Email: shreerajnarwade301@gmail.com
+
+## Machine files
+
+- Sitemap: https://otlapages.vercel.app/sitemap.xml
+- This file: https://otlapages.vercel.app/llms.txt
