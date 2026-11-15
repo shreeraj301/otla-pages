@@ -110,10 +110,33 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  const circ=(g,cx,cy,r,sd,w=1.6)=>{seed(sd);const c=[];for(let k=0;k<=16;k++){const a=k/16*Math.PI*2;c.push([cx+r*Math.cos(a)+jit(.6),cy+r*Math.sin(a)+jit(.6)])}return inkPath(g,smooth(c),{'stroke-width':w})};
  seed(101);inkPath(s,wobRect(1,1,PWd-2,PHt-2,[1,1,1,1],22),{'stroke-width':1.5});seed(102);inkPath(s,wobRect(12,8,248,30,[1,1,1,1],16),{'stroke-width':1.1});
  P.reels=[[32,23,103],[240,23,105]].map(([cx,cy,sd])=>{const g=S('g',{class:'reel',style:`transform-origin:${cx}px ${cy}px`},s);circ(g,cx,cy,8,sd,1.3);circ(g,cx,cy,2.5,sd+1,1);inkPath(g,`M${cx} ${cy-7} L${cx} ${cy-3.5} M${cx+6} ${cy+3.6} L${cx+3} ${cy+1.8} M${cx-6} ${cy+3.6} L${cx-3} ${cy+1.8}`,{'stroke-width':1});return g});
- {const nb=H('div',{position:'absolute',left:'46px',top:'11px',width:'180px',height:'18px'},box);nb.setAttribute('aria-live','polite');const mk=()=>H('div',{position:'absolute',left:0,top:0,width:'180px',textAlign:'center',fontFamily:'Kalam,cursive',fontSize:'14.5px',lineHeight:'18px',color:C.ink,whiteSpace:'nowrap',transition:'opacity 700ms cubic-bezier(.45,.05,.3,1)'},nb);
-  const ly=[mk(),mk()];let cur=0;ly[0].textContent='music, if you like';ly[1].style.opacity=0;
-  // setting textContent crossfades the old line out and the new one in
-  P.name={get textContent(){return ly[cur].textContent},set textContent(v){if(ly[cur].textContent==v)return;if(RM){ly[cur].textContent=v;return}const nx=1-cur;ly[nx].textContent=v;ly[nx].style.opacity=1;ly[cur].style.opacity=0;cur=nx}}}
+ // title sits in the tape window, clipped with padding so it never runs under the reels
+ {const nb=H('div',{},box);nb.className='pname';
+  const live=H('span',{},nb);live.className='sr';live.setAttribute('aria-live','polite');
+  const mk=()=>{const layer=H('div',{},nb);layer.className='pname-layer';layer.setAttribute('aria-hidden','true');
+   const track=H('div',{},layer);track.className='pname-track';
+   const a=H('span',{},track);a.className='pname-text';
+   const b=H('span',{},track);b.className='pname-dup';b.setAttribute('aria-hidden','true');
+   return {layer,track,a,b}};
+  const ly=[mk(),mk()];let cur=0;ly[0].a.textContent='music, if you like';live.textContent='music, if you like';ly[1].layer.style.opacity=0;
+  const GAP=48,SPEED=36,PAUSE=1.8,reduce=()=>RM||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const layout=slot=>{const {layer,track,a,b}=slot;track.getAnimations().forEach(an=>an.cancel());track.style.transform='';b.textContent='';b.hidden=true;layer.classList.remove('is-long','is-reduce');
+   const avail=layer.clientWidth,tw=a.scrollWidth;
+   if(tw<=avail+0.5){syncMask();return}
+   layer.classList.add('is-long');
+   if(reduce()){layer.classList.add('is-reduce');syncMask();return}
+   b.textContent=a.textContent;b.hidden=false;b.style.marginLeft=GAP+'px';
+   const dist=tw+GAP,dur=(PAUSE+dist/SPEED)*1000,hold=PAUSE/(PAUSE+dist/SPEED);
+   track.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(0)',offset:hold},{transform:`translateX(-${dist}px)`,offset:1}],{duration:dur,iterations:Infinity,easing:'linear'});
+   syncMask()};
+  const syncMask=()=>nb.classList.toggle('is-scroll',ly[cur].layer.classList.contains('is-long')&&!reduce());
+  const setName=v=>{if(ly[cur].a.textContent==v)return;live.textContent=v;
+   if(RM){ly[cur].a.textContent=v;layout(ly[cur]);return}
+   const nx=1-cur;ly[nx].a.textContent=v;layout(ly[nx]);ly[nx].layer.style.opacity=1;ly[cur].layer.style.opacity=0;cur=nx;syncMask()};
+  P.name={get textContent(){return ly[cur].a.textContent},set textContent(v){setName(v)}};
+  const refit=()=>{layout(ly[0]);layout(ly[1]);syncMask();return true};APP.fits.add(refit);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);else requestAnimationFrame(refit);
+  try{matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',refit)}catch(e){}}
  // progress line, x 44..228 at y 48; the hit strip is taller than the line
  const X0=44,X1=228,LY=48;seed(107);inkPath(s,`M${X0} ${LY} Q120 47.5 ${X1} ${LY}`,{'stroke-width':.9,opacity:.45});
  P.bar=S('path',{d:`M${X0} ${LY} L${X0} ${LY}`,fill:'none',stroke:GOLD,'stroke-width':2.2,'stroke-linecap':'round'},s);P.knob=circ(S('g',{},s),0,0,3,108,1.4).parentNode;P.knob.setAttribute('transform',`translate(${X0} ${LY})`);

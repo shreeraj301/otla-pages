@@ -101,6 +101,27 @@ body:not(.kbd) .lnk:focus-visible,body:not(.kbd) .btnp:focus-visible{box-shadow:
 .ctl.pctl::after{top:3px;width:min(max(100%,calc(44px / var(--s,1))),41px);height:min(max(calc(100% - 3px),calc(44px / var(--s,1))),46px);transform:translateX(-50%)}
 .lnk.tap::after{display:none}
 
+/* player title: clipped inside the tape window, with a pause-then-scroll marquee when the line is too long */
+.pname{position:absolute;left:46px;top:11px;width:180px;height:18px;box-sizing:border-box;padding:0 10px;overflow:hidden;pointer-events:none;color:#2e2a26}
+.pname-layer{position:absolute;left:10px;right:10px;top:0;height:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-family:Kalam,cursive;font-size:14.5px;line-height:18px;color:inherit;transition:opacity 700ms cubic-bezier(.45,.05,.3,1)}
+.pname-layer.is-long{justify-content:flex-start}
+.pname-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform}
+.pname-text,.pname-dup{flex:none;white-space:nowrap}
+.pname.is-scroll::before,.pname.is-scroll::after{content:'';position:absolute;top:0;bottom:0;width:16px;z-index:1;pointer-events:none}
+.pname.is-scroll::before{left:0;background:linear-gradient(to right,#f7f3ec,rgba(247,243,236,0))}
+.pname.is-scroll::after{right:0;background:linear-gradient(to left,#f7f3ec,rgba(247,243,236,0))}
+.pname-layer.is-long.is-reduce .pname-track{max-width:100%;display:block;transform:none}
+.pname-layer.is-long.is-reduce .pname-text{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pname-layer.is-long.is-reduce .pname-dup{display:none}
+@media (prefers-reduced-motion: reduce){
+ .pname-track{animation:none!important;transform:none!important}
+ .pname.is-scroll::before,.pname.is-scroll::after{content:none;display:none}
+ .pname-layer.is-long{justify-content:flex-start}
+ .pname-layer.is-long .pname-track{max-width:100%;display:block}
+ .pname-layer.is-long .pname-text{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .pname-dup{display:none!important}
+}
+
 /* QA fix batch: tap44 controls use the same centred 44px box as everything else, so hitcap.js can trim every box to half the gap to its neighbours */
 .hit44{position:relative}
 .hit44.hit44.hit44::after{display:block;content:'';position:absolute;left:50%;top:50%;width:max(100%,calc(44px / var(--s,1)));height:max(100%,calc(44px / var(--s,1)));transform:translate(-50%,-50%);background:transparent;clip-path:inset(var(--hct,0px) var(--hcr,0px) var(--hcb,0px) var(--hcl,0px))}
