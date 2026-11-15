@@ -4,7 +4,8 @@
 // it only appends rows; it never reads the sheet back, so nothing in the sheet is exposed.
 // guards: formula guard on every cell, page must be on the site, a hidden honeypot field (bots fill it),
 // and a server-side cap of MAX_PER_HOUR rows per clock hour (script properties counter).
-var SITE = 'https://otla-pages-lofi.vercel.app';
+// the live address moved to otlapages.vercel.app (15 nov 2026); the old lofi address still 307s there, so both are accepted
+var SITES = ['https://otlapages.vercel.app', 'https://otla-pages-lofi.vercel.app'];
 var MAX_PER_HOUR = 30;
 // say hello (2 nov 2026): posts with action=hello go to the 'say hello' tab instead; the guestbook path below is unchanged.
 var HELLO_TAB = 'say hello';
@@ -21,7 +22,7 @@ function doPost(e) {
   var note = clean(p.note, 280);
   if (!note.trim()) return out('empty');
   var page = clean(p.page, 200);
-  if (page.indexOf(SITE) !== 0 || (page.length > SITE.length && !/^[\/?#]/.test(page.charAt(SITE.length)))) return out('bad page');
+  if (!onSite_(page)) return out('bad page');
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -66,4 +67,11 @@ function sayHello_(p) {
     } finally { lock.releaseLock(); }
     return json({ ok: true });
   } catch (err) { return json({ ok: false, error: 'server' }); }
+}
+
+// true when the page url is one of the site addresses (exact, or followed by / ? #)
+function onSite_(page) {
+  return SITES.some(function (site) {
+    return page.indexOf(site) === 0 && (page.length === site.length || /^[\/?#]/.test(page.charAt(site.length)));
+  });
 }

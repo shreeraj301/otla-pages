@@ -95,7 +95,6 @@ function openIndex(){if(APP.indexOpen)return;APP.indexOpen=true;const L=APP.laye
  y+=10;H('div',{position:'absolute',left:'40px',top:y+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'17px',letterSpacing:'.12em',color:C.inkFaint},dr,'top works');y+=30; // hand-picked, in order
  DATA.topWorks.list.slice(0,5).forEach(w=>item(w.t.toLowerCase(),async()=>{if(going)return;going=true;await shut();await openWork(w)},17));
  y+=14;item('about',async()=>{if(going)return;going=true;await shut();navPush('#/about');route()},15);item('privacy',async()=>{if(going)return;going=true;await shut();navPush('#/privacy');route()},15);item('say hello',async()=>{if(going)return;going=true;await shut();openHello()},15);
- H('div',{position:'absolute',left:'40px',top:y-4+'px',fontFamily:'Kalam,cursive',fontSize:'15px',color:C.inkFaint},dr,'opens the contact form in a new tab');
  if(!RM){A(dr,[{transform:'translateX(-420px)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.72,.24,1)'});A(dim,[{opacity:0},{opacity:1}],{duration:500})}
  setTimeout(()=>first.focus({preventScroll:true}),RM?0:300);
  const key=e=>{if(e.key=='Escape'){e.stopPropagation();shut()}};document.addEventListener('keydown',key,true);dim.addEventListener('click',()=>shut());close.b.addEventListener('click',()=>shut());

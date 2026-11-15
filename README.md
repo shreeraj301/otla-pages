@@ -1,6 +1,6 @@
 # otla pages (lo-fi)
 
-live site: [https://otla-pages-lofi.vercel.app](https://otla-pages-lofi.vercel.app)
+live site: [https://otlapages.vercel.app](https://otlapages.vercel.app)
 
 a quiet, hand-drawn online library of shreeraj narwade's poetry and stories. you walk in, light the lamp, pick a book off the shelf and read.
 
