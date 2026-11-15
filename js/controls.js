@@ -29,7 +29,8 @@ function buildChrome(){const L=APP.layers.chrome;const ch=APP.chrome={};
   m.b.addEventListener('click',()=>goRoom(i));ch.marks.push({b:m.b,fill,bl,dot})});
  // music player, bottom right
  buildPlayer(L);
- ch.foot=H('footer',{position:'absolute',right:'40px',top:'776px',fontFamily:'Kalam,cursive',fontSize:'12px',color:C.inkFaint},L,'otla pages &middot; shreeraj narwade &middot; <a href="/privacy" class="tap44" style="color:inherit;pointer-events:auto">privacy</a>');tap44(ch.foot.querySelector('a'));
+ const footRight=W-(parseFloat(APP.player.box.style.left)+parseFloat(APP.player.box.style.width));
+ ch.foot=H('footer',{position:'absolute',right:footRight+'px',top:'776px',textAlign:'right',fontFamily:'Kalam,cursive',fontSize:'12px',color:C.inkFaint},L,'otla pages &middot; shreeraj narwade &middot; <a href="/privacy" class="tap44" style="color:inherit;pointer-events:auto">privacy</a>');tap44(ch.foot.querySelector('a'));
  buildDiya(APP.layers.top)}
 function setChrome(i,anim){const r=ROOMS[i],ch=APP.chrome;
  const swap=(e,txt)=>{if(!anim||RM){e.textContent=txt;return}A(e,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px)'}],{duration:260}).then(()=>{e.textContent=txt;e.getAnimations().forEach(a=>a.cancel());A(e,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'})})};
