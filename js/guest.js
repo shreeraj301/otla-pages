@@ -15,23 +15,36 @@ function tsKey(){return KEY_HOSTS.includes(location.hostname)?TURNSTILE_SITEKEY:
 // a random id for this browser, bound into the turnstile token so the sheet script can rate-limit per visitor (no ip is ever seen)
 function visitorId(){try{let v=localStorage.getItem('otla.vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/gi,'').slice(0,32);localStorage.setItem('otla.vid',v)}return v}catch(e){return ''}}
 let tsP=null;function tsLoad(){if(window.turnstile)return Promise.resolve(window.turnstile);return tsP||(tsP=new Promise(res=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>res(window.turnstile||null);s.onerror=()=>{tsP=null;res(null)};document.head.appendChild(s)}))}
-// mounts the check into box. nothing runs until the form is sent (execution: execute), so a token is always fresh.
-// it stays invisible unless cloudflare wants a click; then a small paper box shows until the click is done
-function tsMount(box,action,onShow,onHide){const key=tsKey();const st={tok:'',wait:[],id:null,inter:false,ran:false};const give=t=>{st.tok=t||'';st.wait.splice(0).forEach(f=>f(st.tok))};
- if(!key||!box)return {on:false,token:()=>Promise.resolve(''),reset(){}};
+// mounts the check into box (cloudflare turnstile, execution: execute). it starts as soon as the visitor begins to fill the form
+// (form: focusin), so a token is usually waiting by the time they press send. it stays invisible unless cloudflare wants a click;
+// then a small paper box shows until the click is done. tokens are single use: reset() after every send.
+// gate.why() is a short, non-secret note of what happened (ok, wait, error:<code>, timeout, no-api, ...); it rides along as 'tsr'
+// so the sheet script can say why a check failed.
+function tsMount(box,action,onShow,onHide,form){const key=tsKey();const st={tok:'',wait:[],id:null,inter:false,ran:false,why:'wait'};
+ const give=t=>{st.tok=t||'';if(st.tok)st.why='ok';st.wait.splice(0).forEach(f=>f(st.tok))};
+ if(!key||!box)return {on:false,token:()=>Promise.resolve(''),reset(){},why:()=>'no-key'};
  box.className='ts-box';box.hidden=true;box.innerHTML='<div class="ts-cap">a quick check, to keep spam off the wall</div><div class="ts-slot"></div>';
- const ready=tsLoad().then(T=>{if(!T||!box.isConnected)return null;
-  try{st.id=T.render(box.querySelector('.ts-slot'),{sitekey:key,action,cData:visitorId(),theme:'light',appearance:'interaction-only',size:'flexible',execution:'execute',
-   callback:t=>give(t),'error-callback':()=>{give('');return true},'expired-callback':()=>{st.tok='';st.ran=false},'timeout-callback':()=>{st.tok='';st.ran=false;give('')},
-   'before-interactive-callback':()=>{st.inter=true;box.hidden=false;onShow&&onShow()},'after-interactive-callback':()=>{st.inter=false;box.hidden=true;onHide&&onHide()}});return T}catch(e){return null}});
- return {on:true,
-  // resolves with a token, or '' when the check could not run (the sheet script decides what an empty token means)
-  async token(ms=9000){if(st.tok)return st.tok;const T=await ready;if(!T||st.id==null)return '';
-   const p=new Promise(r=>{st.wait.push(r);const tick=()=>{if(!st.wait.includes(r))return;if(st.inter&&box.isConnected){setTimeout(tick,1000);return}r(st.tok||'')};setTimeout(tick,ms)});
-   if(!st.ran){st.ran=true;try{T.execute(st.id)}catch(e){give('')}}return p},
-  reset(){st.tok='';st.ran=false;st.inter=false;box.hidden=true;try{if(window.turnstile&&st.id!=null)window.turnstile.reset(st.id)}catch(e){}}}}
-// send one note to the sheet; resolves with the script's answer: 'ok', or 'bad page', 'busy', 'empty', 'captcha', '' (timeout or network error)
-async function sheetSend(name,note,ts='',web=''){if(!SHEET_URL)return '';try{const b=new URLSearchParams({name:name||'',note,time:new Date().toISOString(),page:location.href.split('?')[0],website:web||'',ts:ts||'',vid:visitorId()});const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(SHEET_URL,{method:'POST',credentials:'omit',redirect:'follow',body:b,signal:ac.signal});const t=(await r.text()).trim().toLowerCase();return r.ok?t:''}finally{clearTimeout(to)}}catch(e){return ''}}
+ const ready=tsLoad().then(T=>{if(!T){st.why='no-api';return null}if(!box.isConnected)return null;
+  try{st.id=T.render(box.querySelector('.ts-slot'),{sitekey:key,action,cData:visitorId(),theme:'light',appearance:'interaction-only',size:'flexible',execution:'execute',retry:'auto','refresh-expired':'auto',
+   callback:t=>give(t),
+   // no return value: turnstile then retries on its own (returning true would stop the retry and we would send without a token)
+   'error-callback':c=>{st.why='error:'+String(c||'').replace(/[^0-9a-z]/gi,'').slice(0,12)},
+   'expired-callback':()=>{st.tok='';st.why='expired'},'timeout-callback':()=>{st.tok='';st.why='interactive-timeout';st.ran=false;try{T.reset(st.id)}catch(e){}},
+   'unsupported-callback':()=>{st.why='unsupported';give('')},
+   'before-interactive-callback':()=>{st.inter=true;box.hidden=false;onShow&&onShow()},
+   // the token arrives through callback right after this; do not stop waiting here
+   'after-interactive-callback':()=>{st.inter=false;box.hidden=true;onHide&&onHide()}});return T}catch(e){st.why='render';return null}});
+ const run=async()=>{const T=await ready;if(!T||st.id==null||st.ran||st.tok)return;st.ran=true;try{T.execute(st.id)}catch(e){st.why='execute';give('')}};
+ if(form)form.addEventListener('focusin',run,{once:true});
+ return {on:true,why:()=>st.why,
+  // resolves with a token, or '' when none came in time (about 25s, up to 90s while cloudflare waits for a click)
+  async token(ms=25000){if(st.tok)return st.tok;const T=await ready;if(!T||st.id==null)return '';run();if(st.tok)return st.tok;
+   return new Promise(r=>{st.wait.push(r);const t0=Date.now();const tick=()=>{if(!st.wait.includes(r))return;
+    if(box.isConnected&&(Date.now()-t0<ms||(st.inter&&Date.now()-t0<90000))){setTimeout(tick,500);return}
+    if(st.why=='wait')st.why=st.inter?'interactive-timeout':'timeout';const i=st.wait.indexOf(r);if(i>=0)st.wait.splice(i,1);r(st.tok||'')};setTimeout(tick,500)})},
+  reset(){st.tok='';st.ran=false;st.inter=false;st.why='wait';box.hidden=true;try{if(window.turnstile&&st.id!=null)window.turnstile.reset(st.id)}catch(e){}}}}
+// send one note to the sheet; resolves with the script's answer: 'ok', or 'bad page', 'busy', 'empty', 'captcha <reason>', '' (timeout or network error)
+async function sheetSend(name,note,ts='',web='',tsr=''){if(!SHEET_URL)return '';try{const b=new URLSearchParams({name:name||'',note,time:new Date().toISOString(),page:location.href.split('?')[0],website:web||'',ts:ts||'',tsr:tsr||'',vid:visitorId()});const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(SHEET_URL,{method:'POST',credentials:'omit',redirect:'follow',body:b,signal:ac.signal});const t=(await r.text()).trim().toLowerCase();if(r.ok&&t!='ok'&&window.console)console.info('otla guestbook reply:',t);return r.ok?t:''}finally{clearTimeout(to)}}catch(e){return ''}}
 function gbNotes(){if(Q.get('empty')=='guestbook')return [];return DATA.notes}
 function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404);
  const ps=S('svg',{width:W,height:HH,style:'position:absolute;left:0;top:0;overflow:visible;pointer-events:none'},root);const d=wobRect(BX,BY,BW,BH,[1.4,1.4,1.4,1.4],40);S('path',{d,fill:C.shelfBack},ps);washPath(ps,d,C.mitti,.42);inkPath(ps,d,{'stroke-width':2});inkPath(ps,wobRect(BX+10,BY+10,BW-20,BH-20,[1,1,1,1],40),{'stroke-width':1,opacity:.5});
@@ -89,7 +102,7 @@ function openNoteForm(){const o=overlayCard(560,470,'leave a note');const c=o.ca
  const f=H('form',{position:'absolute',left:'40px',top:'86px',right:'40px'},c);f.noValidate=true;
  f.innerHTML='<label class="field" for="gb-name">Your name, or initials (optional)</label><input id="gb-name" class="inp" maxlength="40" autocomplete="name"><div class="err" id="gb-e1"></div><label class="field" for="gb-note">Your note</label><textarea id="gb-note" class="inp" rows="4" style="resize:none;height:118px"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="gb-e2" style="flex:1"></div><div id="gb-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 280</div></div><div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="gb-web">website</label><input id="gb-web" name="website" tabindex="-1" autocomplete="off"></div><div id="gb-ts"></div><button class="btnp" type="submit">pin it to the wall</button>';
  const name=f.querySelector('#gb-name'),note=f.querySelector('#gb-note'),cnt=f.querySelector('#gb-count'),e2=f.querySelector('#gb-e2'),sub=f.querySelector('button');btnStates(sub,['pin it to the wall','pinning...']);name.value=draft.name||'';note.value=draft.note||'';
- const gbTs=f.querySelector('#gb-ts');const gate=tsMount(gbTs,'guestbook');gbTs.classList.add('slip');note.setAttribute('aria-describedby','gb-count');let band=0;const upd=()=>{cnt.textContent=note.value.length+' / 280';{const n=note.value.length,bd=n>=280?3:n>=270?2:n>=250?1:0;if(bd>band)liveSay(n>280?'over 280 characters':(280-n)+' characters left');band=bd}cnt.style.color=note.value.length>280?C.terraDeep:C.inkFaint;localStorage.setItem('otla.draft',JSON.stringify({name:name.value,note:note.value}))};upd();note.addEventListener('input',upd);name.addEventListener('input',upd);
+ const gbTs=f.querySelector('#gb-ts');const gate=tsMount(gbTs,'guestbook',null,null,f);gbTs.classList.add('slip');note.setAttribute('aria-describedby','gb-count');let band=0;const upd=()=>{cnt.textContent=note.value.length+' / 280';{const n=note.value.length,bd=n>=280?3:n>=270?2:n>=250?1:0;if(bd>band)liveSay(n>280?'over 280 characters':(280-n)+' characters left');band=bd}cnt.style.color=note.value.length>280?C.terraDeep:C.inkFaint;localStorage.setItem('otla.draft',JSON.stringify({name:name.value,note:note.value}))};upd();note.addEventListener('input',upd);name.addEventListener('input',upd);
  if(draft.note)e2.textContent='we kept the note you started.';
  setTimeout(()=>(draft.note?note:name).focus(),RM?0:400);let sending=false;
  f.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;const v=note.value.trim();note.classList.remove('bad');
@@ -99,9 +112,9 @@ function openNoteForm(){const o=overlayCard(560,470,'leave a note');const c=o.ca
   const r=rateOk();if(!r.ok){f.remove();H('div',{position:'absolute',left:'40px',top:'96px',right:'40px',fontFamily:'Kalam,cursive',fontSize:'16px',lineHeight:'26px',color:C.inkSoft},c,`<div class="hand" style="font-size:24px;color:#2e2a26;margin-bottom:10px">that is three notes in a few minutes.</div>rest your pen a little. you can leave another note in about ${r.wait} minute${r.wait==1?'':'s'}. your words are kept here until then.`);return}
   if(!navigator.onLine){e2.textContent='you are offline. the note is kept on this device and will be sent when you are back.';localStorage.setItem('otla.outbox',JSON.stringify({name:name.value,note:v}));return}
   const hp=f.querySelector('#gb-web');const bot=!!(hp&&hp.value.trim());// honeypot filled: a bot. drop it quietly, never send
-  const sent=bot?Promise.resolve('ok'):(async()=>sheetSend(name.value,v,await gate.token(),hp?hp.value:''))();
+  const sent=bot?Promise.resolve('ok'):(async()=>{const tk=await gate.token();return sheetSend(name.value,v,tk,hp?hp.value:'',gate.why())})();
   sending=true;sub.disabled=true;btnLabel(sub,'pinning...');await Promise.all([sleep(900),sent]);const res=await sent;
-  if(SHEET_URL&&res!=='ok'){sending=false;sub.disabled=false;btnLabel(sub,'pin it to the wall');gate.reset();localStorage.setItem('otla.outbox',JSON.stringify({name:name.value,note:v}));e2.textContent=res=='captcha'?'the spam check did not pass. try once more.':res=='busy'?'lots of notes right now. it is kept here; try soon.':'the note could not be sent just now. it is kept on this device; try again in a little while.';return}
+  if(SHEET_URL&&res!=='ok'){sending=false;sub.disabled=false;btnLabel(sub,'pin it to the wall');gate.reset();localStorage.setItem('otla.outbox',JSON.stringify({name:name.value,note:v}));e2.textContent=/^captcha/.test(res)?'the spam check did not pass. try once more.':res=='busy'?'lots of notes right now. it is kept here; try soon.':'the note could not be sent just now. it is kept on this device; try again in a little while.';return}
   r.ts.push(Date.now());localStorage.setItem('otla.sent',JSON.stringify(r.ts));const mine=JSON.parse(localStorage.getItem('otla.mine')||'[]');mine.push({t:v,by:name.value||'a reader'});localStorage.setItem('otla.mine',JSON.stringify(mine));localStorage.removeItem('otla.draft');
   f.remove();const done=H('div',{position:'absolute',left:'40px',top:'96px',right:'40px'},c);H('div',{fontFamily:'Kalam,cursive',fontSize:'26px',color:C.ink,marginBottom:'12px'},done,'thank you. your note is in.');
   H('div',{fontFamily:'Kalam,cursive',fontSize:'16px',lineHeight:'26px',color:C.inkSoft,marginBottom:'26px'},done,'i read every note before it goes on the wall, so it may take a day or two to show up.');

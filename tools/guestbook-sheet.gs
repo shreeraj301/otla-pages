@@ -50,7 +50,7 @@ function doPost(e) {
     var page = clean_(p.page, 200);
     if (!onSite_(page)) return out('bad page');
     var gate = gate_(p, 'guestbook');
-    if (!gate.ok) return out('captcha');
+    if (!gate.ok) return out('captcha ' + gate.reason);
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
@@ -77,7 +77,7 @@ function sayHello_(p, size) {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ ok: false, error: 'bad email' });
     if (!(name.trim() || email || topic.trim() || msg.trim())) return json({ ok: false, error: 'empty' });
     var gate = gate_(p, 'hello');
-    if (!gate.ok) return json({ ok: false, error: 'captcha' });
+    if (!gate.ok) return json({ ok: false, error: 'captcha', reason: gate.reason });
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
@@ -87,7 +87,7 @@ function sayHello_(p, size) {
       if (!sh) { sh = ss.insertSheet(HELLO_TAB); sh.appendRow(['timestamp', 'name', 'email', 'topic', 'message']); sh.setFrozenRows(1); }
       sh.appendRow([new Date().toISOString(), safe_(name), safe_(email), safe_(topic), safe_(msg)]);
     } finally { lock.releaseLock(); }
-    return json({ ok: true });
+    return json({ ok: true, check: gate.reason });
   } catch (err) { return json({ ok: false, error: 'server' }); }
 }
 
@@ -107,38 +107,46 @@ function onSite_(page) {
 }
 
 // turnstile gate. returns {ok, who}: who is the per-visitor key for the rate limit.
+// the turnstile gate. returns { ok, who, verified, reason }. reason is short and never secret, and is sent back to the browser
+// (guestbook: 'captcha <reason>', say hello: { error: 'captcha', reason }) so a failing check can be read in the network panel:
+//   no-secret                      TURNSTILE_SECRET is not set (or blank)
+//   no-token(<client note>)        the browser sent no token; the note says why (timeout, error:<code>, no-api, interactive-timeout, ...)
+//   verify-failed:<error-codes>    cloudflare said no (invalid-input-response, timeout-or-duplicate, invalid-input-secret, ...)
+//   siteverify-http:<status>       could not reach cloudflare
+//   hostname:<host>  action:<name> the token was made for another site or another form
 function gate_(p, action) {
   var props = PropertiesService.getScriptProperties();
-  var secret = props.getProperty('TURNSTILE_SECRET');
-  var required = props.getProperty('REQUIRE_TURNSTILE') === 'true';
-  var token = String(p.ts || '').slice(0, 2048);
+  var secret = String(props.getProperty('TURNSTILE_SECRET') || '').trim();
+  var required = String(props.getProperty('REQUIRE_TURNSTILE') || '').trim().toLowerCase() === 'true';
+  var token = String(p.ts || '').trim().slice(0, 2048);
+  var client = String(p.tsr || '').replace(/[^A-Za-z0-9:_-]/g, '').slice(0, 40);
   var posted = String(p.vid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
-  var unverified = { ok: !required, who: posted || 'anon', verified: false };
-  if (!token || !secret) return unverified;            // nothing to check (or cannot check yet)
-  var v = verify_(secret, token), why = '';
-  if (!v) why = 'siteverify unreachable';
-  else if (v.success !== true) why = 'failed: ' + (v['error-codes'] || []).join(',');
-  else if (v.hostname && HOSTS.indexOf(v.hostname) < 0) why = 'wrong hostname: ' + v.hostname;
-  else if (v.action && v.action !== action) why = 'wrong action: ' + v.action;
-  if (why) {
-    // transition mode (REQUIRE_TURNSTILE not 'true'): a token that fails is logged and the post is still accepted,
-    // treated exactly like a tokenless post (not verified). preview sites use cloudflare's test key, whose tokens
-    // always fail real siteverify, so they land here. with REQUIRE_TURNSTILE 'true' a failed token is rejected.
-    console.warn('turnstile ' + action + ' ' + why);
-    return unverified;
-  }
+  var unverified = function (reason) {
+    // transition mode (REQUIRE_TURNSTILE not 'true'): accepted, but not counted as verified. logged either way.
+    console.warn('turnstile ' + action + ' ' + reason + (required ? ' (rejected)' : ' (accepted unverified)'));
+    return { ok: !required, who: posted || 'anon', verified: false, reason: reason };
+  };
+  if (!secret) return unverified('no-secret');
+  if (!token) return unverified('no-token(' + (client || 'none') + ')');
+  var v = verify_(secret, token);
+  if (!v || v.http) return unverified('siteverify-http:' + (v ? v.http : 'error'));
+  if (v.success !== true) return unverified('verify-failed:' + ((v['error-codes'] || []).join(',') || 'unknown'));
+  if (v.hostname && HOSTS.indexOf(String(v.hostname).toLowerCase()) < 0) return unverified('hostname:' + String(v.hostname).slice(0, 60));
+  if (v.action && v.action !== action) return unverified('action:' + String(v.action).slice(0, 32));
   var cd = String(v.cdata || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
-  return { ok: true, who: cd || posted || 'anon', verified: true };
+  return { ok: true, who: cd || posted || 'anon', verified: true, reason: 'ok' };
 }
 
 function verify_(secret, token) {
   try {
+    // form-encoded post (an object payload is sent as application/x-www-form-urlencoded)
     var r = UrlFetchApp.fetch(VERIFY_URL, {
-      method: 'post', payload: { secret: secret, response: token }, muteHttpExceptions: true
+      method: 'post', payload: { secret: secret, response: token }, muteHttpExceptions: true, followRedirects: true
     });
-    if (r.getResponseCode() !== 200) return null;
+    var code = r.getResponseCode();
+    if (code !== 200) return { http: code };
     return JSON.parse(r.getContentText());
-  } catch (err) { return null; }
+  } catch (err) { return { http: 'fetch' }; }
 }
 
 // call inside the script lock. true when this visitor and everyone together are both under their caps (and counts them).

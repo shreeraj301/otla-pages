@@ -22,7 +22,7 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
 <label class="field" for="hl-msg">your message</label><textarea id="hl-msg" class="inp" name="message" rows="3" maxlength="4000" style="resize:none;height:100px;overflow:hidden" aria-describedby="hl-e-msg hl-count"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="hl-e-msg" style="flex:1"></div><div id="hl-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 4000</div></div>
 <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="hl-web">website</label><input id="hl-web" name="website" tabindex="-1" autocomplete="off"></div>
 <div id="hl-ts"></div><div class="hl-acts"><button class="btnp" type="submit">send it</button><div class="err" id="hl-e-send" role="status"></div></div>`;
- helloDots(f);const hlTs=f.querySelector('#hl-ts');const gate=tsMount(hlTs,'hello',()=>setTimeout(()=>hlTs.scrollIntoView({block:'nearest'}),60));
+ helloDots(f);const hlTs=f.querySelector('#hl-ts');const gate=tsMount(hlTs,'hello',()=>setTimeout(()=>hlTs.scrollIntoView({block:'nearest'}),60),null,f);
  const $=s=>f.querySelector(s),name=$('#hl-name'),mail=$('#hl-mail'),msg=$('#hl-msg'),cnt=$('#hl-count'),sub=$('button'),eS=$('#hl-e-send');btnStates(sub,['send it','sending...']);
  // what was typed is kept on this device until it is sent, so a timeout or a closed popup never loses it
  const KEEP='otla.hello';const draft=JSON.parse(localStorage.getItem(KEEP)||'{}');name.value=draft.name||'';mail.value=draft.mail||'';msg.value=draft.msg||'';
@@ -60,10 +60,10 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
   const body=new URLSearchParams();for(const [k,x] of new FormData(f))body.append(k,String(x).trim());body.append('action','hello');body.append('page',location.href.split('?')[0]);body.delete('cf-turnstile-response');body.append('vid',visitorId());
   // honeypot filled: a bot. drop it quietly and never send
   if(body.get('website')){sending=false;sub.disabled=false;btnLabel(sub,'send it');return}
-  body.append('ts',await gate.token());
+  body.append('ts',await gate.token());body.append('tsr',gate.why());
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);let ok=false,why='';
   try{const [res]=await Promise.all([fetch(SHEET_URL,{method:'POST',credentials:'omit',body,signal:ac.signal}),sleep(700)]);
-   const j=await res.json().catch(()=>null);ok=!!(res.ok&&j&&j.ok===true);
+   const j=await res.json().catch(()=>null);ok=!!(res.ok&&j&&j.ok===true);if(j&&(j.reason||j.check))console.info('otla say hello reply:',j);
    if(!ok)why=j&&j.error=='busy'?'lots of messages are arriving right now. try again in a little while.':j&&j.error=='bad email'?'that email looks unfinished.':j&&j.error=='empty'?'write something first.':j&&j.error=='captcha'?'the spam check did not pass. try once more in a moment.':'it did not send.'}
   catch(err){why=err&&err.name=='AbortError'?'it took too long to send.':'it did not send.'}finally{clearTimeout(to)}
   sending=false;sub.disabled=false;btnLabel(sub,'send it');
