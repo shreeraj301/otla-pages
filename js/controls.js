@@ -102,7 +102,7 @@ function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.cla
  if(!APP.sound)off(true);APP.diya=btn}
 // opt-in music player, option C cassette card: tape window with two reels, gold progress line (click or drag to seek), prev / play-pause / next, gold off
 // audio: two or more decks through Web Audio gains; every change is an equal-power crossfade that starts from wherever the gains are right now
-const TRACKS=[{name:'the night yard',where:"you're in the night yard",src:'music/night-yard.mp3'},{name:'the overnight flight',where:"you're on the overnight flight",src:'music/overnight-flight.mp3'}];
+const TRACKS=[{name:'the night yard',where:"you're in the night yard",src:'music/night-yard.mp3'},{name:'the overnight flight',where:"you're on the overnight flight",src:'music/overnight-flight.mp3'},{name:'cherry blossom',where:"you're under the cherry blossoms",src:'music/cherry-blossom.mp3',opus:'music/cherry-blossom.opus'},{name:'space',where:"you're in space",src:'music/space.mp3',opus:'music/space.opus'},{name:'minecraft',where:"you're in a minecraft world",src:'music/minecraft.mp3',opus:'music/minecraft.opus'},{name:'eren and mikasa',where:"you're with eren and mikasa",src:'music/eren-and-mikasa.mp3',opus:'music/eren-and-mikasa.opus'}];function canPlayOpus(){if(canPlayOpus.v==null){try{canPlayOpus.v=/probably|maybe/.test((document.createElement('audio').canPlayType('audio/ogg; codecs=opus')||''))}catch(e){canPlayOpus.v=false}}return canPlayOpus.v}function trackSrc(t){return (t.opus&&canPlayOpus())?t.opus:t.src}
 const GOLD='#83531a',XF=3,MVOL=.32;
 function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=958,PY=680,PWd=272,PHt=88;
  const box=H('div',{position:'absolute',left:PX+'px',top:PY+'px',width:PWd+'px',height:PHt+'px',pointerEvents:'auto'},L);P.box=box;
@@ -136,7 +136,7 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  const off=H('button',{position:'absolute',left:'204px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,pointerEvents:'auto'},box,'<span style="border-bottom:1px solid '+GOLD+'">music off</span>');off.className='lnk hit tap';tap44(off,{down:true});off.style.color=GOLD;P.off=off;
  [pb.b,P.prevB,P.nextB].forEach(b=>b.classList.add('pctl'));pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
  // track lengths are read up front (metadata only), so the time shows even before anything plays
- TRACKS.forEach((t,k)=>{const a=new Audio();a.preload='metadata';a.addEventListener('loadedmetadata',()=>{t.dur=a.duration;if(P.i==k&&P.state!='playing'&&P.state!='paused')P.t1.textContent=fmt(t.dur)});a.src=t.src});off.addEventListener('click',()=>musicStop());
+ TRACKS.forEach((t,k)=>{const a=new Audio();a.preload='metadata';a.addEventListener('loadedmetadata',()=>{t.dur=a.duration;if(P.i==k&&P.state!='playing'&&P.state!='paused')P.t1.textContent=fmt(t.dur)});a.src=trackSrc(t)});off.addEventListener('click',()=>musicStop());
  const tick=()=>{requestAnimationFrame(tick);const d=musicDeck();if(!d||P.dragging())return;const du=d.a.duration;if(isFinite(du)&&du>0){drawProg(d.a.currentTime/du);
    if(P.state=='playing'&&!d.out&&!d.looping&&d.a.currentTime>du-XF-.2){d.looping=true;musicTry(P.i,0,true,true)}}};requestAnimationFrame(tick)}
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -152,7 +152,7 @@ function fade(d,to,dur){const ctx=APP.player.ctx,from=gNow(d),t=ctx.currentTime+
 dur=Math.max(.05,dur);
  const f=to>from?p=>from+(to-from)*Math.sin(p*Math.PI/2):p=>to+(from-to)*Math.cos(p*Math.PI/2);const N=64,curve=new Float32Array(N);for(let i=0;i<N;i++)curve[i]=f(i/(N-1));
  try{g.setValueCurveAtTime(curve,t,dur)}catch(e){g.linearRampToValueAtTime(to,t+dur)}d.env={t,d:dur,f};return dur}
-function newDeck(i){const P=APP.player,ctx=musicCtx();const a=new Audio();a.crossOrigin='anonymous';a.preload='auto';a.src=TRACKS[i].src;const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(P.master);const d={a,g,src,i,env:null};P.decks.push(d);return d}
+function newDeck(i){const P=APP.player,ctx=musicCtx();const a=new Audio();a.crossOrigin='anonymous';a.preload='auto';a.src=trackSrc(TRACKS[i]);const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(P.master);const d={a,g,src,i,env:null};P.decks.push(d);return d}
 function retire(d,dur){d.out=true;fade(d,0,dur);clearTimeout(d.kt);d.kt=setTimeout(()=>{d.a.pause();d.a.removeAttribute('src');try{d.g.disconnect()}catch(e){}const P=APP.player;P.decks=P.decks.filter(x=>x!==d)},dur*1000+200)}
 async function musicTry(i,failed=0,xf=false,loop=false){const P=APP.player;if(!APP.sound&&APP.diya)APP.diya.click();i=((i%TRACKS.length)+TRACKS.length)%TRACKS.length;
  const cur=musicDeck();
