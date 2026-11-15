@@ -122,19 +122,17 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
   const GAP=48,SPEED=36,PAUSE=1.8,reduce=()=>RM||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const layout=slot=>{const {layer,track,a,b}=slot;track.getAnimations().forEach(an=>an.cancel());track.style.transform='';b.textContent='';b.hidden=true;layer.classList.remove('is-long','is-reduce');
    const avail=layer.clientWidth,tw=a.scrollWidth;
-   if(tw<=avail+0.5){syncMask();return}
+   if(tw<=avail+0.5)return
    layer.classList.add('is-long');
-   if(reduce()){layer.classList.add('is-reduce');syncMask();return}
+   if(reduce()){layer.classList.add('is-reduce');return}
    b.textContent=a.textContent;b.hidden=false;b.style.marginLeft=GAP+'px';
    const dist=tw+GAP,dur=(PAUSE+dist/SPEED)*1000,hold=PAUSE/(PAUSE+dist/SPEED);
-   track.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(0)',offset:hold},{transform:`translateX(-${dist}px)`,offset:1}],{duration:dur,iterations:Infinity,easing:'linear'});
-   syncMask()};
-  const syncMask=()=>nb.classList.toggle('is-scroll',ly[cur].layer.classList.contains('is-long')&&!reduce());
+   track.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(0)',offset:hold},{transform:`translateX(-${dist}px)`,offset:1}],{duration:dur,iterations:Infinity,easing:'linear'})};
   const setName=v=>{if(ly[cur].a.textContent==v)return;live.textContent=v;
    if(RM){ly[cur].a.textContent=v;layout(ly[cur]);return}
-   const nx=1-cur;ly[nx].a.textContent=v;layout(ly[nx]);ly[nx].layer.style.opacity=1;ly[cur].layer.style.opacity=0;cur=nx;syncMask()};
+   const nx=1-cur;ly[nx].a.textContent=v;layout(ly[nx]);ly[nx].layer.style.opacity=1;ly[cur].layer.style.opacity=0;cur=nx};
   P.name={get textContent(){return ly[cur].a.textContent},set textContent(v){setName(v)}};
-  const refit=()=>{layout(ly[0]);layout(ly[1]);syncMask();return true};APP.fits.add(refit);
+  const refit=()=>{layout(ly[0]);layout(ly[1]);return true};APP.fits.add(refit);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);else requestAnimationFrame(refit);
   try{matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',refit)}catch(e){}}
  // progress line, x 44..228 at y 48; the hit strip is taller than the line
