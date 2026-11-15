@@ -23,7 +23,7 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
 <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="hl-web">website</label><input id="hl-web" name="website" tabindex="-1" autocomplete="off"></div>
 <div id="hl-ts"></div><div class="hl-acts"><button class="btnp" type="submit">send it</button><div class="err" id="hl-e-send" role="status"></div></div>`;
  helloDots(f);const hlTs=f.querySelector('#hl-ts');const gate=tsMount(hlTs,'hello',()=>setTimeout(()=>hlTs.scrollIntoView({block:'nearest'}),60));
- const $=s=>f.querySelector(s),name=$('#hl-name'),mail=$('#hl-mail'),msg=$('#hl-msg'),cnt=$('#hl-count'),sub=$('button'),eS=$('#hl-e-send');
+ const $=s=>f.querySelector(s),name=$('#hl-name'),mail=$('#hl-mail'),msg=$('#hl-msg'),cnt=$('#hl-count'),sub=$('button'),eS=$('#hl-e-send');btnStates(sub,['send it','sending...']);
  // what was typed is kept on this device until it is sent, so a timeout or a closed popup never loses it
  const KEEP='otla.hello';const draft=JSON.parse(localStorage.getItem(KEEP)||'{}');name.value=draft.name||'';mail.value=draft.mail||'';msg.value=draft.msg||'';
  if(draft.about){const r=[...f.querySelectorAll('input[type=radio]')].find(x=>x.value==draft.about);if(r)r.checked=true}
@@ -56,17 +56,17 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
   if(first){first.focus();return}
   const r=helloRate();if(!r.ok){eS.textContent=`that is three messages in a few minutes. you can send another in about ${r.wait} minute${r.wait==1?'':'s'}. your words are kept here.`;return}
   if(!navigator.onLine){fail('you are offline. your words are kept here.');return}
-  sending=true;sub.disabled=true;const lab=sub.querySelector('span')||sub;lab.textContent='sending...';
+  sending=true;sub.disabled=true;btnLabel(sub,'sending...');
   const body=new URLSearchParams();for(const [k,x] of new FormData(f))body.append(k,String(x).trim());body.append('action','hello');body.append('page',location.href.split('?')[0]);body.delete('cf-turnstile-response');body.append('vid',visitorId());
   // honeypot filled: a bot. drop it quietly and never send
-  if(body.get('website')){sending=false;sub.disabled=false;lab.textContent='send it';return}
+  if(body.get('website')){sending=false;sub.disabled=false;btnLabel(sub,'send it');return}
   body.append('ts',await gate.token());
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);let ok=false,why='';
   try{const [res]=await Promise.all([fetch(SHEET_URL,{method:'POST',credentials:'omit',body,signal:ac.signal}),sleep(700)]);
    const j=await res.json().catch(()=>null);ok=!!(res.ok&&j&&j.ok===true);
    if(!ok)why=j&&j.error=='busy'?'lots of messages are arriving right now. try again in a little while.':j&&j.error=='bad email'?'that email looks unfinished.':j&&j.error=='empty'?'write something first.':j&&j.error=='captcha'?'the spam check did not pass. try once more in a moment.':'it did not send.'}
   catch(err){why=err&&err.name=='AbortError'?'it took too long to send.':'it did not send.'}finally{clearTimeout(to)}
-  sending=false;sub.disabled=false;lab.textContent='send it';
+  sending=false;sub.disabled=false;btnLabel(sub,'send it');
   if(!ok){gate.reset();fail(why+' your words are kept here.');return}
   r.ts.push(Date.now());localStorage.setItem('otla.hello.sent',JSON.stringify(r.ts));localStorage.removeItem(KEEP);
   f.remove();const d=H('div',{position:'absolute',left:'52px',top:'186px',right:'52px'},c);d.setAttribute('role','status');

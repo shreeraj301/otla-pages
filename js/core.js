@@ -92,5 +92,11 @@ function roughen(el){if(el._rough||!el.isConnected)return;const w=el.offsetWidth
  inkPath(svg,d,{'stroke-width':1.6,class:'rb-ink'});inkPath(svg,wobRect(2,1.5,w-3.5,h-3,[1.3,1.3,1.3,1.3],18),{'stroke-width':.9,opacity:.5,filter:'url(#rough2)',class:'rb-ink2'});seed(keep);
  if(isInp){host.insertBefore(svg,el);el.style.position='relative';el.style.zIndex=1}else{el.insertBefore(svg,el.firstChild);[...el.childNodes].forEach(n=>{if(n!==svg&&n.nodeType==3){const sp=document.createElement('span');sp.style.cssText='position:relative;z-index:1';n.replaceWith(sp);sp.appendChild(n)}})}
  el.classList.add('roughed')}
+// form buttons that change their words (send it / sending...): one label span, a width that fits the longest state so the
+// drawn paper never has to change size, and the words centred in it (flex), whatever the state
+function btnStates(b,labels){const cs=getComputedStyle(b),cv=btnStates.cv||(btnStates.cv=document.createElement('canvas').getContext('2d'));cv.font=cs.fontSize+' '+cs.fontFamily;
+ const tw=Math.max(...labels.map(t=>cv.measureText(t).width));b.style.minWidth=Math.ceil(tw+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+8)+'px';
+ b.style.display='inline-flex';b.style.alignItems='center';b.style.justifyContent='center';b.style.whiteSpace='nowrap';b.style.boxSizing='border-box'}
+function btnLabel(b,t){let sp=[...b.children].find(c=>c.tagName=='SPAN');if(!sp){b.textContent='';sp=document.createElement('span');sp.style.cssText='position:relative;z-index:1';b.appendChild(sp)}sp.textContent=t}
 const roughScan=()=>document.querySelectorAll('.btnp:not(.roughed),.inp:not(.roughed)').forEach(e=>requestAnimationFrame(()=>roughen(e)));
 new MutationObserver(roughScan).observe(document.documentElement,{childList:true,subtree:true});
