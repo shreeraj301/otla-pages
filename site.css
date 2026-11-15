@@ -139,3 +139,7 @@ html:not(.js) body{overflow:auto;height:auto}
 #txt h2{font-weight:500;font-size:34px;line-height:1.2;margin:28px 0 8px}#txt h3{font-weight:500;font-size:24px;margin:24px 0 6px}
 #txt a{color:#7a3a20}#txt blockquote{margin:14px 0;padding:10px 14px;border-left:2px solid #c9c0b3;font:17px/1.5 Kalam,cursive}#txt blockquote p{margin:0 0 4px}
 html.js #txt{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+/* cloudflare turnstile on the forms: invisible unless a click is needed, then a quiet paper box */
+.ts-box{margin:2px 0 12px;padding:8px 10px 6px;background:#fbf7ef;border:1.3px dashed #b9ad9c;border-radius:6px 3px 7px 4px}.ts-box[hidden]{display:none}.ts-cap{font:14px Kalam,cursive;color:#5a534b;margin:0 0 6px}/* in the small note card the check floats as a paper slip just above the button, only while cloudflare needs a click */
+.ts-box.slip{position:absolute;left:0;right:0;bottom:54px;z-index:5;margin:0;border-style:solid;box-shadow:0 6px 18px rgba(46,42,38,.18)}

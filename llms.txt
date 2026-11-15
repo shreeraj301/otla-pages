@@ -14,7 +14,7 @@ Author: Shreeraj Narwade (https://otlapages.vercel.app/about)
 - [about me](https://otlapages.vercel.app/about): i'm an architect (b.arch 2026) moving into product design, and i write the poems and essays on otla pages.
 - [resume](https://otlapages.vercel.app/resume): the resume page, with a pdf download at https://otlapages.vercel.app/shreeraj-narwade-resume.pdf
 - [say hello](https://otlapages.vercel.app/say-hello): write to me: a hello, a thought about something you read, a question, or a note about the site. i read every one.
-- [privacy](https://otlapages.vercel.app/privacy): how i treat your visit to otla pages: no accounts, no tracking cookies, and visits counted without knowing who you are.
+- [privacy](https://otlapages.vercel.app/privacy): how i treat your visit to otla pages: no accounts, no tracking cookies, visits counted without knowing who you are, and form notes kept in a private sheet.
 
 ## Poetry books
 

@@ -37,7 +37,8 @@ function buildStage(){const st=setup('','');st.lastElementChild.remove();// drop
   if(APP.layers)Object.values(APP.layers).forEach(l=>{l.style.left=APP.ox+'px';l.style.top=APP.oy+'px'});
   APP.fits.forEach(f=>{if(f()===false)APP.fits.delete(f)})};
  fit();addEventListener('resize',fit);APP.refit=fit;
- APP.layers={};['room','chrome','over','book','top'].forEach((n,i)=>{APP.layers[n]=H('div',{position:'absolute',left:0,top:0,width:W+'px',height:HH+'px',zIndex:10+i*20,pointerEvents:n=='room'?'auto':'none'},st)});if(APP.wide)fit();
+ APP.layers={};const ZL=['room','chrome','over','book','top'];// stacking stays room, chrome, over, book, top; the dom (tab) order puts the sound toggle and the room chrome before the room
+ ['top','chrome','room','over','book'].forEach(n=>{APP.layers[n]=H('div',{position:'absolute',left:0,top:0,width:W+'px',height:HH+'px',zIndex:10+ZL.indexOf(n)*20,pointerEvents:n=='room'?'auto':'none'},st)});if(APP.wide)fit();
  wallLayer(st);APP.tint=H('div',{position:'absolute',inset:0,opacity:0,pointerEvents:'none',zIndex:5},st);
  return st}
 // viewport rect of the 1280x800 design frame (equals the stage rect on 16:10 screens)
@@ -70,6 +71,14 @@ function trapFocus(scope){const opener=document.activeElement;const get=typeof s
  return (restore=true)=>{window.removeEventListener('keydown',k,true);const j=TRAPS.indexOf(t);if(j>=0)TRAPS.splice(j,1);if(restore&&opener&&opener.isConnected&&opener!==document.body)opener.focus({preventScroll:true})}}
 
 // one polite live region for room changes and page turns (audit A22); visually hidden
+// one tab stop for a wall of cards (writing, guestbook): tab lands on one card, arrow keys, home and end move between them
+function rove(items,hint){items=items.filter(Boolean);if(!items.length)return;let cur=0;const set=k=>{cur=(k+items.length)%items.length;items.forEach((e,i)=>e.tabIndex=i==cur?0:-1)};set(0);
+ if(hint){const h=document.createElement('span');h.className='sr';h.id='rove-'+Math.random().toString(36).slice(2,8);h.textContent=hint;items[0].parentNode.appendChild(h);items.forEach(e=>e.setAttribute('aria-describedby',h.id))}
+ items.forEach((e,i)=>{e.addEventListener('focus',()=>set(i));e.addEventListener('keydown',ev=>{const k=ev.key=='ArrowRight'||ev.key=='ArrowDown'?cur+1:ev.key=='ArrowLeft'||ev.key=='ArrowUp'?cur-1:ev.key=='Home'?0:ev.key=='End'?items.length-1:null;
+  if(k==null)return;ev.preventDefault();ev.stopPropagation();set(k);items[cur].focus()})})}
+// short plain words of a piece for its card's accessible name: a poem's first line, or an essay's opening words
+function pieceGist(t){let g='';try{const x=DATA.texts&&DATA.texts[t];if(Array.isArray(x)&&x[0])g=String(x[0]).split(/<br\s*\/?>/i)[0];else if(DATA.teasers&&DATA.teasers[t])g=String(DATA.teasers[t])}catch(e){}
+ g=g.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();if(g.length>110){g=g.slice(0,110);g=g.slice(0,g.lastIndexOf(' '))+'…'}return g}
 function liveSay(t){let r=document.getElementById('live');if(!r){r=document.createElement('div');r.id='live';r.className='sr';r.setAttribute('aria-live','polite');document.body.appendChild(r)}r.textContent=t}
 
 // rough ink on every primary button and text field: a double-pass wobbly border and a painted wash, drawn in SVG instead of a CSS border

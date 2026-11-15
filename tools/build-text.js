@@ -24,7 +24,7 @@ const HOME_D=grab('index.html',/<meta name="description" content="([^"]*)"/,'hom
 const FORM='https://forms.gle/b6qtMNXZrVwM4N6T7';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const R=k=>ROOMS.find(r=>r.id==k);const url=r=>'/'+r;
-const nav=`<nav aria-label="otla pages"><ul>${ROOMS.map(r=>`<li><a href="${r.id=='poetry'?'/':url(r.id)}">${r.name}</a></li>`).join('')}<li><a href="/about">about</a></li><li><a href="/resume">resume</a></li><li><a href="/say-hello">say hello</a></li><li><a href="/privacy">privacy</a></li></ul></nav>`;
+const nav=`<nav id="txt-nav" aria-label="otla pages"><ul>${ROOMS.map(r=>`<li><a href="${r.id=='poetry'?'/':url(r.id)}">${r.name}</a></li>`).join('')}<li><a href="/about">about</a></li><li><a href="/resume">resume</a></li><li><a href="/say-hello">say hello</a></li><li><a href="/privacy">privacy</a></li></ul></nav>`;
 const room=(k,body='')=>`<h2>${R(k).title}</h2><p>${R(k).help}</p>${body}`;
 const books=()=>`<ul>${DATA.shelf.poetry.map(([n])=>`<li><a href="/poetry/${DATA.slug(n)}">${esc(n)}</a>, ${(DATA.books[n]||[]).length} poems</li>`).join('')}</ul>`;
 const pieceLink=p=>`<a href="/writing/${DATA.slug(p.t)}">${esc(p.t)}</a>`;
@@ -34,7 +34,9 @@ V['']=()=>`<p>${esc(HOME_D)}</p>`+room('poetry',books());
 V.stories=()=>room('stories',`<p>${esc(STORY[0])}</p><p>${esc(STORY[1])}</p>`);
 V.writing=()=>room('writing',`<ul>${DATA.pieces.map(p=>`<li>${pieceLink(p)}, ${p.k}</li>`).join('')}</ul>`);
 V.guestbook=()=>room('guestbook',DATA.notes.map(n=>`<blockquote><p>${esc(n.t)}</p><p>${esc(n.by)}</p></blockquote>`).join(''));
-V.privacy=()=>`<h2>privacy</h2><p>${esc(PRIVACY).replace('say hello','<a href="/say-hello">say hello</a>')}</p>`;
+// the privacy line carries one link (cloudflare's privacy policy): it is kept as a link, everything else is escaped text
+const PRIV_LINK=(PRIVACY.match(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/)||[]);const PRIV_TXT=PRIVACY.replace(/<a [^>]*>([^<]*)<\/a>/g,'$1');
+V.privacy=()=>`<h2>privacy</h2><p>${esc(PRIV_TXT).replace('say hello','<a href="/say-hello">say hello</a>').replace(PRIV_LINK[2]?esc(PRIV_LINK[2]):'\u0000',m=>`<a href="${esc(PRIV_LINK[1])}" rel="noopener">${m}</a>`)}</p>`;
 V.about=()=>`<h2>about me</h2><p>${esc(ABOUT.bio)}</p><ul>${ABOUT.links.map(([k,t,u])=>`<li>${esc(k)}: <a href="${esc(u)}"${u[0]=='/'?'':' rel="noopener me"'}>${esc(t)}</a></li>`).join('')}</ul>${mailLine}`;
 V['say-hello']=()=>`<h2>say hello</h2><p>${esc(HELLO)}</p>${mailLine}`;
 for(const [n] of DATA.shelf.poetry)V['poetry/'+DATA.slug(n)]=()=>`<article><h2>${esc(n)}</h2><p>${esc(ctx.seoBookDesc(n))}</p><h3>contents</h3><ol>${(DATA.books[n]||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol></article><p>back to <a href="/">${R('poetry').title}</a></p>`;

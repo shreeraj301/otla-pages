@@ -185,6 +185,6 @@ function bookFit(){const Wv=APP.Wx||W,Hv=Math.max(APP.Hx||HH,HH);const vt=(HH-Hv
  // portrait tablets (taller than wide, not a phone): one page at a time, sized so the printed type reads at about 17px
  if(innerHeight>innerWidth*1.15&&innerWidth>=600){const px=Math.min(innerWidth*.9,640,(innerHeight-170)*300/480),k=px/(300*sc);const top=Math.round(HH/2-240*k-10/sc);return {k,top,portrait:true}}
  // batch 7: a band at the top is kept clear for 'back to shelf', so the link never sits on the pages
- const band=Math.max(74,58/sc),yTop=vt+band,yBot=vb-6;let k=Math.min((yBot-yTop)/496,(Wv/2-150)/318,2.4);k=Math.max(1,k);
+ const band=Math.max(74,58/sc),yTop=vt+band,yBot=vb-Math.max(28,20/sc);let k=Math.min((yBot-yTop)/528,(Wv/2-150)/318,2.4);k=Math.max(.9,k);
  const top=Math.round((yTop+yBot)/2-240*k);return {k,top}}
 const sstep=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};

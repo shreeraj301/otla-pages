@@ -46,7 +46,7 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
  const rows=[];{let i=0;const per=[7,7,7,7,7];per.forEach(n=>{rows.push(pieces.slice(i,i+n));i+=n});if(i<pieces.length)rows[rows.length-1]=rows[rows.length-1].concat(pieces.slice(i))}
  let zi=1;rows.forEach((row,r)=>{const n=row.length,w=112,h=118,x0=BX+16+(r%2?22:0),x1=BX+BW-16-w-(r%2?0:22),step=n>1?(x1-x0)/(n-1):0;
   row.forEach((p,j)=>{const i=pieces.indexOf(p);const x=Math.round(x0+j*step+jit(12)),y=Math.round(BY+12+r*98+jit(7)),rot=jit(6.5),z=zi++;
-  const c=H('button',{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',padding:0,border:'none',background:'transparent',cursor:'pointer',outline:'none',transform:`rotate(${rot}deg)`,transformOrigin:'50% 8px',zIndex:z},root);c.className='ctl card';c.style.position='absolute';c.setAttribute('aria-label',p.t+', '+p.k);
+  const c=H('button',{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',padding:0,border:'none',background:'transparent',cursor:'pointer',outline:'none',transform:`rotate(${rot}deg)`,transformOrigin:'50% 8px',zIndex:z},root);c.className='ctl card';c.style.position='absolute';
   ring(c,w,h,400+i);const s=S('svg',{width:w,height:h,style:'position:absolute;left:0;top:0;overflow:visible'},c);seed(410+i);const cd=wobRect(0,0,w,h,[1,1,1,1],18);
   const tint=[C.raised,C.raised,C.parchLight||C.raised,'#f6ead2','#f3e3cf'][i%5];
   S('path',{d:cd,fill:tint},s);washPath(s,wobRect(-4,-4,w+8,h+8,[3,3,3,3],14),C.wash,.55,{class:'wash'});S('path',{d:cd,fill:tint,'fill-opacity':.55},s);inkPath(s,cd,{'stroke-width':1.3});
@@ -56,12 +56,12 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
   if(rnd()<.3){const tp=S('rect',{x:px-17,y:-6,width:34,height:12,fill:'rgba(233,201,120,.62)',transform:`rotate(${jit(9)} ${px} 0)`},s)}
   else{S('circle',{cx:px,cy:7,r:4.4,fill:rnd()<.8?C.terra:C.lamp},s);S('circle',{cx:px-1.3,cy:5.7,r:1.3,fill:'#fff',opacity:.45},s)}
   H('div',{position:'absolute',left:'11px',top:'15px',width:w-24+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'10.5px',letterSpacing:'.16em',color:C.gold},c,p.k);
-  H('div',{position:'absolute',left:'11px',top:'31px',width:w-24+'px',maxHeight:'40px',overflow:'hidden',display:'-webkit-box',webkitLineClamp:'2',webkitBoxOrient:'vertical',fontFamily:'Kalam,cursive',fontSize:(p.t.length>30?'13px':p.t.length>22?'14px':'15px'),lineHeight:'20px',color:C.ink},c,p.t);
+  H('div',{position:'absolute',left:'11px',top:'31px',width:w-24+'px',maxHeight:'40px',overflow:'hidden',display:'-webkit-box',webkitLineClamp:'2',webkitBoxOrient:'vertical',fontFamily:'Kalam,cursive',fontSize:(p.t.length>30?'13px':p.t.length>22?'14px':'15px'),lineHeight:'20px',color:C.ink},c,p.t);{const g=pieceGist(p.t);if(g)H('span',{},c,', '+g).className='sr'}
   const lifted=`rotate(${rot*.4}deg) translateY(-6px) scale(1.04)`;
   c.addEventListener('pointerenter',()=>{if(APP.busy)return;c.style.zIndex=200;A(c,[{transform:`rotate(${rot}deg)`},{transform:lifted}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'})});
   c.addEventListener('pointerleave',()=>{if(APP.busy)return;A(c,[{transform:lifted},{transform:`rotate(${rot}deg)`}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'}).then(()=>{if(!c.matches(':hover'))c.style.zIndex=z})});
   c.addEventListener('focus',()=>c.style.zIndex=200);c.addEventListener('blur',()=>c.style.zIndex=z);
-  c.addEventListener('click',()=>openPiece(p,c));out.cards.push(c)})});
+  c.addEventListener('click',()=>openPiece(p,c));out.cards.push(c)})});rove(out.cards,'arrow keys move between the pieces');
  const all=H('button',{position:'absolute',left:'1064px',top:'122px',pointerEvents:'auto'},root,'see all '+pieces.length);all.className='lnk hand seeall';all.style.fontSize='19px';all.style.fontFamily='Kalam,cursive';all.addEventListener('click',()=>openAllPieces());
  return out}
 function emptyWall(root,head,line){const card=H('div',{position:'absolute',left:'440px',top:'300px',width:'400px',height:'130px'},root);const s=S('svg',{width:400,height:130,style:'position:absolute;overflow:visible'},card);seed(56);const d=wobRect(0,0,400,130,[1.2,1.2,1.2,1.2],18);S('path',{d,fill:C.raised},s);washPath(s,d,C.wash,.28);inkPath(s,d);

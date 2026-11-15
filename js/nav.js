@@ -35,6 +35,18 @@ let lastPV='';function pageview(){const path=routePath();if(path==lastPV)return;
 // the background made inert whenever an overlay (index, piece, form, state page) or a book is open, and the live region cleared when it closes
 (function a11yInit(){if(typeof APP=='undefined'||!APP.layers){return setTimeout(a11yInit,50)}
  APP.layers.room.setAttribute('role','main');APP.layers.room.setAttribute('aria-label','otla pages');
+ // the two skip links: to the open page's own content, and to its menu (the index, or a page's back tab)
+ {const FOC=':is(a[href],button:not([disabled]),input,textarea,select,[tabindex]):not([tabindex="-1"])';
+  const vis=e=>e&&!e.closest('[inert],[hidden],[aria-hidden="true"]')&&e.getClientRects().length&&getComputedStyle(e).visibility!='hidden';
+  const live=()=>[APP.layers.top,APP.layers.over,APP.layers.book].find(l=>l.querySelector('[role=dialog]')&&l==APP.layers.top)||[APP.layers.over,APP.layers.book].find(l=>l.children.length)||APP.layers.room;
+  const first=l=>[...l.querySelectorAll(FOC)].find(vis);
+  const menu=()=>{const l=live();if(l!=APP.layers.room){const m=[...l.querySelectorAll(FOC)].find(e=>vis(e)&&/^(index|back)/i.test((e.getAttribute('aria-label')||e.textContent||'').trim()));if(m)return m}return vis(APP.chrome&&APP.chrome.index)?APP.chrome.index:first(live())};
+  // the page's own content: its first control that is not the menu (a state page's index sits first in the tab order)
+  const page=()=>{const l=live(),mm=menu();return [...l.querySelectorAll(FOC)].find(e=>vis(e)&&e!==mm&&!/^(index)$/i.test((e.getAttribute('aria-label')||'').trim()))||first(l)||(l.setAttribute('tabindex','-1'),l.style.outline='none',l)};
+  const go=(e,t)=>{e.preventDefault();const el=t();if(el){document.body.classList.add('kbd');el.focus({preventScroll:true})}};
+  // without javascript the links go to the text copy (#txt, #txt-nav); here that copy is gone, so they point at the stage's own regions
+  APP.layers.room.id='pg-main';APP.layers.chrome.id='pg-menu';
+  document.querySelectorAll('a.skip').forEach(a=>{const m=/nav|menu/.test(a.getAttribute('href'));a.setAttribute('href',m?'#pg-menu':'#pg-main');a.addEventListener('click',e=>go(e,m?menu:page))})}
  // the room chrome (index, titles, arrows, player, footer) and the top layer (sound toggle, loader) are labelled regions, so nothing sits outside a landmark
  APP.layers.chrome.setAttribute('role','region');APP.layers.chrome.setAttribute('aria-label','room controls');APP.layers.top.setAttribute('role','region');APP.layers.top.setAttribute('aria-label','page sounds');APP.layers.book.setAttribute('role','region');APP.layers.book.setAttribute('aria-label','open book');
  {const f=APP.layers.chrome.querySelector('footer');if(f){f.setAttribute('role','group');f.setAttribute('aria-label','site credits')}}

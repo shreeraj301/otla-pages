@@ -6,7 +6,7 @@ const SEO={base:'https://otlapages.vercel.app/',
  guestbook:['the guestbook wall | otla pages','leave a note on my guestbook wall for whoever comes in after you. i read every one before it goes up.'],
  about:['about me | otla pages',"i'm an architect (b.arch 2026) moving into product design, and i write the poems and essays on otla pages."],
  'say-hello':['say hello | otla pages','write to me: a hello, a thought about something you read, a question, or a note about the site. i read every one.'],
- privacy:['privacy | otla pages','how i treat your visit to otla pages: no accounts, no tracking cookies, and visits counted without knowing who you are.'],
+ privacy:['privacy | otla pages','how i treat your visit to otla pages: no accounts, no tracking cookies, visits counted without knowing who you are, and form notes kept in a private sheet.'],
  nf:['page not found | otla pages','this page wandered off. there is a gap on my shelf where it used to be. head back to the shelf and pick another book.']};
 // one description per book and piece, from the data: a book lists its first poems, a poem quotes its opening lines, an essay its teaser
 function seoClip(t,n){t=t.replace(/<br\s*\/?>/g,' / ').replace(/<[^>]+>/g,'').replace(/\u2014|\u2013/g,', ').replace(/\s+/g,' ').trim().toLowerCase();if(t.length<=n)return t;t=t.slice(0,n);return t.slice(0,t.lastIndexOf(' ')).replace(/[\s,;:/.]+$/,'')+'...'}

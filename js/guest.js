@@ -4,8 +4,34 @@ const SHEET_URL='https://script.google.com/macros/s/AKfycbztbmF-B-day1uuXX-Qwoj4
 // note names and words are visitor text: always set as text, never as html
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function txt(e,t){e.textContent=t==null?'':String(t);return e}
-// send one note to the sheet; resolves true only when the script replies 'ok' (bad page, busy, empty, timeout or network error all resolve false)
-async function sheetSend(name,note){if(!SHEET_URL)return false;try{const b=new URLSearchParams({name:name||'',note,time:new Date().toISOString(),page:location.href.split('?')[0]});const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(SHEET_URL,{method:'POST',credentials:'omit',redirect:'follow',body:b,signal:ac.signal});const t=(await r.text()).trim().toLowerCase();return r.ok&&t==='ok'}finally{clearTimeout(to)}}catch(e){return false}}
+// cloudflare turnstile, the spam check on both forms (leave a note, say hello).
+// >>> THE ONE PLACE FOR THE SITE KEY (public, safe to commit). its allowed hostnames in cloudflare: KEY_HOSTS below. <<<
+const TURNSTILE_SITEKEY='0x4AAAAAAGB-R-5GXAFkUaWo';
+const KEY_HOSTS=['otlapages.vercel.app','otla-pages-lofi.vercel.app','localhost'];
+// every other host (vercel branch previews, 127.0.0.1) uses cloudflare's always-pass test key, so previews still work;
+// its tokens fail real siteverify, which the sheet script accepts as unverified only while REQUIRE_TURNSTILE is not 'true'
+const TURNSTILE_TEST_KEY='1x00000000000000000000AA';
+function tsKey(){return KEY_HOSTS.includes(location.hostname)?TURNSTILE_SITEKEY:TURNSTILE_TEST_KEY}
+// a random id for this browser, bound into the turnstile token so the sheet script can rate-limit per visitor (no ip is ever seen)
+function visitorId(){try{let v=localStorage.getItem('otla.vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/gi,'').slice(0,32);localStorage.setItem('otla.vid',v)}return v}catch(e){return ''}}
+let tsP=null;function tsLoad(){if(window.turnstile)return Promise.resolve(window.turnstile);return tsP||(tsP=new Promise(res=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>res(window.turnstile||null);s.onerror=()=>{tsP=null;res(null)};document.head.appendChild(s)}))}
+// mounts the check into box. nothing runs until the form is sent (execution: execute), so a token is always fresh.
+// it stays invisible unless cloudflare wants a click; then a small paper box shows until the click is done
+function tsMount(box,action,onShow,onHide){const key=tsKey();const st={tok:'',wait:[],id:null,inter:false,ran:false};const give=t=>{st.tok=t||'';st.wait.splice(0).forEach(f=>f(st.tok))};
+ if(!key||!box)return {on:false,token:()=>Promise.resolve(''),reset(){}};
+ box.className='ts-box';box.hidden=true;box.innerHTML='<div class="ts-cap">a quick check, to keep spam off the wall</div><div class="ts-slot"></div>';
+ const ready=tsLoad().then(T=>{if(!T||!box.isConnected)return null;
+  try{st.id=T.render(box.querySelector('.ts-slot'),{sitekey:key,action,cData:visitorId(),theme:'light',appearance:'interaction-only',size:'flexible',execution:'execute',
+   callback:t=>give(t),'error-callback':()=>{give('');return true},'expired-callback':()=>{st.tok='';st.ran=false},'timeout-callback':()=>{st.tok='';st.ran=false;give('')},
+   'before-interactive-callback':()=>{st.inter=true;box.hidden=false;onShow&&onShow()},'after-interactive-callback':()=>{st.inter=false;box.hidden=true;onHide&&onHide()}});return T}catch(e){return null}});
+ return {on:true,
+  // resolves with a token, or '' when the check could not run (the sheet script decides what an empty token means)
+  async token(ms=9000){if(st.tok)return st.tok;const T=await ready;if(!T||st.id==null)return '';
+   const p=new Promise(r=>{st.wait.push(r);const tick=()=>{if(!st.wait.includes(r))return;if(st.inter&&box.isConnected){setTimeout(tick,1000);return}r(st.tok||'')};setTimeout(tick,ms)});
+   if(!st.ran){st.ran=true;try{T.execute(st.id)}catch(e){give('')}}return p},
+  reset(){st.tok='';st.ran=false;st.inter=false;box.hidden=true;try{if(window.turnstile&&st.id!=null)window.turnstile.reset(st.id)}catch(e){}}}}
+// send one note to the sheet; resolves with the script's answer: 'ok', or 'bad page', 'busy', 'empty', 'captcha', '' (timeout or network error)
+async function sheetSend(name,note,ts='',web=''){if(!SHEET_URL)return '';try{const b=new URLSearchParams({name:name||'',note,time:new Date().toISOString(),page:location.href.split('?')[0],website:web||'',ts:ts||'',vid:visitorId()});const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(SHEET_URL,{method:'POST',credentials:'omit',redirect:'follow',body:b,signal:ac.signal});const t=(await r.text()).trim().toLowerCase();return r.ok?t:''}finally{clearTimeout(to)}}catch(e){return ''}}
 function gbNotes(){if(Q.get('empty')=='guestbook')return [];return DATA.notes}
 function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404);
  const ps=S('svg',{width:W,height:HH,style:'position:absolute;left:0;top:0;overflow:visible;pointer-events:none'},root);const d=wobRect(BX,BY,BW,BH,[1.4,1.4,1.4,1.4],40);S('path',{d,fill:C.shelfBack},ps);washPath(ps,d,C.mitti,.42);inkPath(ps,d,{'stroke-width':2});inkPath(ps,wobRect(BX+10,BY+10,BW-20,BH-20,[1,1,1,1],40),{'stroke-width':1,opacity:.5});
@@ -25,7 +51,7 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
  const items=FILL.map((f,i)=>({f,n:extraAt(i),i}));
  items.push({f:REAL[0],n:extraAt(19),i:19});rest.slice(0,REAL.length-1).forEach((n,j)=>items.push({f:REAL[j+1],n,i:21+j}));
  if(pin)items.push({f:[30,150,150,184,-3],n:pin,i:40,tape:1});
- items.forEach(({f,n,i,tape:tp})=>{const [x,y,w,h]=f,rot=f[4];
+ const NOTES=[];items.forEach(({f,n,i,tape:tp})=>{const [x,y,w,h]=f,rot=f[4];
   const e=H(n?'button':'div',{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',padding:0,border:'none',background:'transparent',transform:`rotate(${rot}deg)`,cursor:n?'pointer':'default',outline:'none',pointerEvents:n?'auto':'none',zIndex:n?(LIFT[i]&&extraAt(i)?LIFT[i]:10+i):1+i},root);e.className=n?'ctl note':'';e.style.position='absolute';
   if(n)ring(e,w,h,600+i);const s=S('svg',{width:w,height:h,style:'position:absolute;left:0;top:0;overflow:visible'},e);seed(610+i);const nd=wobRect(0,0,w,h,[1,1,1,1],16);
   S('path',{d:`M3 ${h+1} Q${w/2} ${h+6} ${w-3} ${h+1}`,fill:'none',stroke:'rgba(46,42,38,.16)','stroke-width':4},s);
@@ -42,8 +68,10 @@ function guestRoom(root){const out={};const BX=200,BY=118,BW=840,BH=540;seed(404
    const z=e.style.zIndex;const lifted=`rotate(${rot*.4}deg) translateY(-6px) scale(1.04)`,EZ={duration:420,easing:'cubic-bezier(.2,.72,.24,1)'};
    e.addEventListener('pointerenter',()=>{if(APP.busy)return;e.style.zIndex=200;A(e,[{transform:`rotate(${rot}deg)`},{transform:lifted}],EZ)});
    e.addEventListener('pointerleave',()=>{if(APP.busy)return;A(e,[{transform:lifted},{transform:`rotate(${rot}deg)`}],EZ).then(()=>{if(!e.matches(':hover'))e.style.zIndex=z})});e.addEventListener('focus',()=>e.style.zIndex=200);e.addEventListener('blur',()=>e.style.zIndex=z);
-   e.setAttribute('aria-label','note from '+n.by);e.addEventListener('click',()=>openNote(n))}
+   col.setAttribute('aria-hidden','true');e.lastElementChild.setAttribute('aria-hidden','true');H('span',{},e,n.t+', a note from '+n.by+(n.pinned?', open to read':'')).className='sr';NOTES.push({e,x,y});e.addEventListener('click',()=>openNote(n))}
   else for(let k=0;k<4;k++)inkPath(s,scrib(12,26+k*18,(k==3?.5:.8)*(w-24),1.2,7),{stroke:'#c9c0b3','stroke-width':1})});
+ // one tab stop for the whole wall; arrows go left to right, row by row, as the notes are seen
+ const band=y=>y<250?0:y<420?1:2;NOTES.sort((a,b)=>band(a.y)-band(b.y)||a.x-b.x);rove(NOTES.map(o=>o.e),'arrow keys move between the notes');
  // pending notes of this visitor, shown only to them
  mine.slice(-1).forEach(m=>{const e=H('div',{position:'absolute',left:'1066px',top:'456px',width:'160px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'19px',color:C.mittiDeep},root,'your note is waiting for me to read it. only you can see it for now.')});
  // leave a note (approved v4): a pen writes 'hello' on the dotted line above 'write a note', one lamp wash behind everything
@@ -59,9 +87,9 @@ function rateOk(){const now=Date.now(),win=10*60*1000/TS;const ts=JSON.parse(loc
 function openNoteForm(){const o=overlayCard(560,470,'leave a note');const c=o.card;const draft=JSON.parse(localStorage.getItem('otla.draft')||'{}');
  H('div',{position:'absolute',left:'40px',top:'30px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'34px',color:C.ink},c,'leave a note');
  const f=H('form',{position:'absolute',left:'40px',top:'86px',right:'40px'},c);f.noValidate=true;
- f.innerHTML='<label class="field" for="gb-name">Your name, or initials (optional)</label><input id="gb-name" class="inp" maxlength="40" autocomplete="name"><div class="err" id="gb-e1"></div><label class="field" for="gb-note">Your note</label><textarea id="gb-note" class="inp" rows="4" style="resize:none;height:118px"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="gb-e2" style="flex:1"></div><div id="gb-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 280</div></div><div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="gb-web">website</label><input id="gb-web" name="website" tabindex="-1" autocomplete="off"></div><button class="btnp" type="submit">pin it to the wall</button>';
+ f.innerHTML='<label class="field" for="gb-name">Your name, or initials (optional)</label><input id="gb-name" class="inp" maxlength="40" autocomplete="name"><div class="err" id="gb-e1"></div><label class="field" for="gb-note">Your note</label><textarea id="gb-note" class="inp" rows="4" style="resize:none;height:118px"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="gb-e2" style="flex:1"></div><div id="gb-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 280</div></div><div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="gb-web">website</label><input id="gb-web" name="website" tabindex="-1" autocomplete="off"></div><div id="gb-ts"></div><button class="btnp" type="submit">pin it to the wall</button>';
  const name=f.querySelector('#gb-name'),note=f.querySelector('#gb-note'),cnt=f.querySelector('#gb-count'),e2=f.querySelector('#gb-e2'),sub=f.querySelector('button');name.value=draft.name||'';note.value=draft.note||'';
- note.setAttribute('aria-describedby','gb-count');let band=0;const upd=()=>{cnt.textContent=note.value.length+' / 280';{const n=note.value.length,bd=n>=280?3:n>=270?2:n>=250?1:0;if(bd>band)liveSay(n>280?'over 280 characters':(280-n)+' characters left');band=bd}cnt.style.color=note.value.length>280?C.terraDeep:C.inkFaint;localStorage.setItem('otla.draft',JSON.stringify({name:name.value,note:note.value}))};upd();note.addEventListener('input',upd);name.addEventListener('input',upd);
+ const gbTs=f.querySelector('#gb-ts');const gate=tsMount(gbTs,'guestbook');gbTs.classList.add('slip');note.setAttribute('aria-describedby','gb-count');let band=0;const upd=()=>{cnt.textContent=note.value.length+' / 280';{const n=note.value.length,bd=n>=280?3:n>=270?2:n>=250?1:0;if(bd>band)liveSay(n>280?'over 280 characters':(280-n)+' characters left');band=bd}cnt.style.color=note.value.length>280?C.terraDeep:C.inkFaint;localStorage.setItem('otla.draft',JSON.stringify({name:name.value,note:note.value}))};upd();note.addEventListener('input',upd);name.addEventListener('input',upd);
  if(draft.note)e2.textContent='we kept the note you started.';
  setTimeout(()=>(draft.note?note:name).focus(),RM?0:400);let sending=false;
  f.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;const v=note.value.trim();note.classList.remove('bad');
@@ -71,16 +99,16 @@ function openNoteForm(){const o=overlayCard(560,470,'leave a note');const c=o.ca
   const r=rateOk();if(!r.ok){f.remove();H('div',{position:'absolute',left:'40px',top:'96px',right:'40px',fontFamily:'Kalam,cursive',fontSize:'16px',lineHeight:'26px',color:C.inkSoft},c,`<div class="hand" style="font-size:24px;color:#2e2a26;margin-bottom:10px">that is three notes in a few minutes.</div>rest your pen a little. you can leave another note in about ${r.wait} minute${r.wait==1?'':'s'}. your words are kept here until then.`);return}
   if(!navigator.onLine){e2.textContent='you are offline. the note is kept on this device and will be sent when you are back.';localStorage.setItem('otla.outbox',JSON.stringify({name:name.value,note:v}));return}
   const hp=f.querySelector('#gb-web');const bot=!!(hp&&hp.value.trim());// honeypot filled: a bot. drop it quietly, never send
-  const sent=bot?Promise.resolve(true):sheetSend(name.value,v);
-  sending=true;sub.disabled=true;sub.textContent='pinning...';await Promise.all([sleep(900),sent]);
-  if(SHEET_URL&&!(await sent)){sending=false;sub.disabled=false;sub.textContent='pin it to the wall';localStorage.setItem('otla.outbox',JSON.stringify({name:name.value,note:v}));e2.textContent='the note could not be sent just now. it is kept on this device; try again in a little while.';return}
+  const sent=bot?Promise.resolve('ok'):(async()=>sheetSend(name.value,v,await gate.token(),hp?hp.value:''))();
+  sending=true;sub.disabled=true;sub.textContent='pinning...';await Promise.all([sleep(900),sent]);const res=await sent;
+  if(SHEET_URL&&res!=='ok'){sending=false;sub.disabled=false;sub.textContent='pin it to the wall';gate.reset();localStorage.setItem('otla.outbox',JSON.stringify({name:name.value,note:v}));e2.textContent=res=='captcha'?'the spam check did not pass. try once more.':res=='busy'?'lots of notes right now. it is kept here; try soon.':'the note could not be sent just now. it is kept on this device; try again in a little while.';return}
   r.ts.push(Date.now());localStorage.setItem('otla.sent',JSON.stringify(r.ts));const mine=JSON.parse(localStorage.getItem('otla.mine')||'[]');mine.push({t:v,by:name.value||'a reader'});localStorage.setItem('otla.mine',JSON.stringify(mine));localStorage.removeItem('otla.draft');
   f.remove();const done=H('div',{position:'absolute',left:'40px',top:'96px',right:'40px'},c);H('div',{fontFamily:'Kalam,cursive',fontSize:'26px',color:C.ink,marginBottom:'12px'},done,'thank you. your note is in.');
   H('div',{fontFamily:'Kalam,cursive',fontSize:'16px',lineHeight:'26px',color:C.inkSoft,marginBottom:'26px'},done,'i read every note before it goes on the wall, so it may take a day or two to show up.');
   const b=H('button',{},done,'back to the board');b.className='btnp';b.addEventListener('click',()=>{o.close();if(APP.cur&&APP.room==3){APP.cur.root.remove();APP.cur=renderRoom(3)}});b.focus()});
  addEventListener('online',async()=>{const ob=localStorage.getItem('otla.outbox');if(!ob)return;const o2=JSON.parse(ob);
   if(!SHEET_URL){toast('back online. your note is still kept on this device.');return}
-  const ok=await sheetSend(o2.name,o2.note);if(ok){localStorage.removeItem('otla.outbox');toast('back online. your note was sent, once.')}else toast('back online, but the note could not be sent yet. it is still kept here.')},{once:true})}
+  const ok=(await sheetSend(o2.name,o2.note))==='ok';if(ok){localStorage.removeItem('otla.outbox');toast('back online. your note was sent, once.')}else toast('back online, but the note could not be sent yet. it is still kept here.')},{once:true})}
 function toast(t,ms=3800){const e=H('div',{position:'absolute',left:'40px',top:'728px',padding:'10px 20px',background:C.raised,border:`1.5px solid ${C.ink}`,borderRadius:'6px 3px 7px 4px',fontFamily:'Kalam,cursive',fontSize:'18px',color:C.ink,zIndex:1500,whiteSpace:'nowrap'},stage,t);e.setAttribute('role','status');if(!RM)A(e,[{opacity:0},{opacity:1}],{duration:300});setTimeout(()=>{A(e,[{opacity:1},{opacity:0}],{duration:400}).then(()=>e.remove())},ms)}
 
 // word-safe clamp: keeps whole words, adds an ellipsis only when cut
@@ -92,7 +120,7 @@ function clampWords(t,maxW,font,lines){const cv=clampWords.cv||(clampWords.cv=do
 // sharing a left edge with 'write a note'; one site lamp wash at 0.7 fades in over 420ms behind everything; 0.3s fade on leave
 const HELLO=[[0,0],[3,-2],[6,-8],[9,-16],[8,-19.5],[6,-17],[5,-10],[4,0],[5,-5],[8,-8],[10,-6],[10,-2],[11,0],[13,-1],[16,-4],[18,-7],[16,-8.5],[14,-6],[14,-2],[16,0],[19,-1],[22,-7],[25,-16],[24,-19.5],[22,-17],[21,-9],[21,-2],[23,0],[25,-1],[28,-7],[31,-16],[30,-19.5],[28,-17],[27,-9],[27,-2],[29,0],[31,-1],[33,-4],[35,-7],[37.5,-7],[38.5,-4],[37,-1],[35,0],[33,-2],[34,-5.5],[37,-7],[40,-7],[43,-6.5]];
 function writeNoteBtn(root,x,y){const w=150,h=112,X0=16,Y0=70,K=1.6,NIB=[19,73],OFF=[-6,-5];
- const c=ctl(root,x,y,w,h,'leave a note',650);const b=c.b,s=c.s;b.classList.add('nb');b.style.pointerEvents='auto';
+ const c=ctl(root,x,y,w,h,'leave a note',650);const b=c.b,s=c.s;b.classList.add('nb');b.setAttribute('aria-label','write a note');b.style.pointerEvents='auto';
  lampWash(s,2,-6,146,114,.7,5);
  S('path',{d:'M16 70 C50 71 90 69 130 70',fill:'none',stroke:'#8a8178','stroke-width':1.4,'stroke-dasharray':'1 5','stroke-linecap':'round',filter:'url(#rough)'},s);
  seed(29);const d=smooth(HELLO.map(([a,c2])=>[X0+a*K+jit(.35),Y0+c2*1.3+jit(.35)]),false);

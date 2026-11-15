@@ -1,5 +1,5 @@
 // Plain layout below 1024px: the same rooms as a calm single column
-function plainLayout(){const sk=document.querySelector('.skip');if(sk)sk.remove();document.body.style.overflow='auto';const st=document.getElementById('stage');if(st)st.style.display='none';
+function plainLayout(){document.querySelectorAll('.skip').forEach(e=>e.remove());document.body.style.overflow='auto';const st=document.getElementById('stage');if(st)st.style.display='none';
  const css=H('style',{},document.head,`#plain{font-family:'EB Garamond',serif;color:#2e2a26;max-width:680px;margin:0 auto;padding:24px 22px 60px}
  #plain h2{font-family:'EB Garamond',serif;font-weight:500;font-weight:400;font-size:36px;margin:28px 0 4px}#plain .help{font:16px Kalam,cursive;color:#5a534b;margin:0 0 16px}
  #plain .top{display:flex;justify-content:space-between;align-items:center}#plain .wm{display:block;width:212px;max-width:55%;height:auto}
@@ -14,7 +14,7 @@ function plainLayout(){const sk=document.querySelector('.skip');if(sk)sk.remove(
  <h2>the guestbook wall</h2>${DATA.notes.map(n=>`<div class="note case">${escHtml(n.t)}<div style="text-align:right;color:#7a3a20">${escHtml(n.by)}</div></div>`).join('')}
  <h2>about me</h2><img src="/img/portrait.webp?v=20261103a" srcset="/img/portrait.webp?v=20261103a 2x, /img/portrait@3x.webp?v=20261103a 3x" width="150" height="200" loading="lazy" decoding="async" alt="a sketch of me, smiling, in glasses and a jacket" style="display:block;margin:4px 0 10px;mix-blend-mode:multiply"><div class="help" id="plain-about">${ABOUT.bio}</div>${ABOUT.links.map(([k,t,u])=>`<div class="row"><span class="k" style="width:96px;flex:none">${k}</span><a href="${u}"${u[0]=='/'?'':' target="_blank" rel="noopener me"'} style="color:#2e2a26">${t}</a></div>`).join('')}<div class="help" style="margin-top:14px">write to <a href="mailto:${ABOUT.mail}" style="color:#7a3a20">${ABOUT.mail}</a>. the full page: <a href="/about" style="color:#7a3a20">about me</a>. my resume: <a href="/resume" style="color:#7a3a20">resume</a>. or <a href="/say-hello" style="color:#7a3a20">say hello</a></div>`}
 // phones: the rooms are drawn for bigger screens, so a short note instead of the rooms (no plain-text link here)
-function phonePage(){const sk=document.querySelector('.skip');if(sk)sk.remove();document.body.style.overflow='auto';const st=document.getElementById('stage');if(st)st.style.display='none';
+function phonePage(){document.querySelectorAll('.skip').forEach(e=>e.remove());document.body.style.overflow='auto';const st=document.getElementById('stage');if(st)st.style.display='none';
  H('style',{},document.head,`#phone{box-sizing:border-box;min-height:100vh;max-width:520px;margin:0 auto;padding:22vh 28px 60px;color:#2e2a26}
  #phone .wm{display:block;width:211px;max-width:70%;height:auto;margin:0 0 28px}#phone h1{font-family:'EB Garamond',serif;font-weight:500;font-size:34px;line-height:40px;margin:0 0 18px}
  #phone p{font:19px/30px Kalam,cursive;color:#5a534b;margin:0}`);
