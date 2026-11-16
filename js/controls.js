@@ -99,7 +99,7 @@ function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.cla
  const on=()=>{btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','page sounds on');setLbl('on',RM?0:260);dimDiya(0);if(RM){mode='lit';L=1;still();fl.style.opacity=1;return}
   emitting=false;emberA=0;spark.style.transformOrigin='30px 34.5px';spark.setAttribute('opacity',1);A(spark,[{opacity:1,transform:'scale(.4)'},{opacity:1,transform:'scale(1.6)',offset:.4},{opacity:0,transform:'scale(.6)'}],{duration:200,easing:'ease-out'}).then(()=>spark.setAttribute('opacity',0));
   setTimeout(()=>{mode='in';t0=performance.now();vel=6},110)};
- btn.addEventListener('click',()=>{APP.sound=!APP.sound;localStorage.setItem('otla.sound',APP.sound?'on':'off');APP.sfx.push({name:APP.sound?'sound-on':'sound-off',t:performance.now()});APP.sound?on():off();if(!APP.sound&&APP.player&&APP.player.state=='playing')musicPause()});
+ btn.addEventListener('click',()=>{APP.sound=!APP.sound;localStorage.setItem('otla.sound',APP.sound?'on':'off');APP.sfx.push({name:APP.sound?'sound-on':'sound-off',t:performance.now()});APP.sound?on():off();if(!APP.sound&&APP.player)musicQuiet()});
  if(!APP.sound)off(true);APP.diya=btn}
 // opt-in music player, option C cassette card: tape window with two reels, gold progress line (click or drag to seek), prev / play-pause / next, gold off
 // audio: two or more decks through Web Audio gains; every change is an equal-power crossfade that starts from wherever the gains are right now
@@ -143,10 +143,10 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  P.t1=H('div',{position:'absolute',left:'230px',top:'40px',width:'32px',textAlign:'right',fontFamily:'Kalam,cursive',fontSize:'11px',lineHeight:'14px',color:C.inkSoft},box,'0:00');
  /* QA fix: the seek box sits 3px higher so it ends where the player buttons begin *//* audit fix (16 nov): the hit strip is 28px tall (target size). it grows upward into the lower edge of the tape window, where nothing is clickable, and stops where the player buttons begin; the drawn line stays thin */const hit=H('div',{position:'absolute',left:X0-6+'px',top:LY-22+'px',width:X1-X0+12+'px',height:'28px',cursor:'pointer',touchAction:'none'},box);hit.setAttribute('role','slider');hit.setAttribute('aria-label','seek');hit.tabIndex=0;P.seek=hit;seekAria(0,0);
  const frac=e=>{const r=hit.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left-6*r.width/(X1-X0+12))/(r.width*(X1-X0)/(X1-X0+12))))};let drag=null;
- hit.addEventListener('pointerdown',e=>{const d=musicDeck();if(!d||!isFinite(d.a.duration))return;e.preventDefault();hit.setPointerCapture(e.pointerId);drag=frac(e);drawProg(drag)});
+ hit.addEventListener('pointerdown',e=>{e.preventDefault();hit.setPointerCapture(e.pointerId);drag=frac(e);drawProg(drag)});
  hit.addEventListener('pointermove',e=>{if(drag==null)return;drag=frac(e);drawProg(drag)});
  const upd=e=>{if(drag==null)return;const f=drag;drag=null;musicSeek(f)};hit.addEventListener('pointerup',upd);hit.addEventListener('pointercancel',upd);
- hit.addEventListener('keydown',e=>{const d=musicDeck();if(!d||!isFinite(d.a.duration))return;const st=e.key=='ArrowRight'?10:e.key=='ArrowLeft'?-10:0;if(st){e.preventDefault();musicSeek(Math.max(0,Math.min(1,(d.a.currentTime+st)/d.a.duration)))}});
+ hit.addEventListener('keydown',e=>{const st=e.key=='ArrowRight'?10:e.key=='ArrowLeft'?-10:0;if(!st)return;e.preventDefault();const du=musicDur(),d=musicLive(),now=d?d.a.currentTime:(APP.player.pend&&APP.player.pend.i==APP.player.i?APP.player.pend.f*du:0);if(du>0)musicSeek(Math.max(0,Math.min(1,(now+st)/du)))});
  P.dragging=()=>drag!=null;
  // controls row
  const y=54,z=30;const icon=(x,lab,sd,draw)=>{const c=ctl(box,x,y,z,z,lab,sd);lampWash(c.s,0,0,z,z,.6,sd+1);draw(c.s);return c.b};
@@ -164,8 +164,11 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
    if(P.state=='playing'&&!d.out&&!d.looping&&d.a.currentTime>du-XF-.2){d.looping=true;musicTry(P.i,0,true,true)}}};requestAnimationFrame(tick)}
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function seekAria(cur,dur){const h=APP.player&&APP.player.seek;if(!h)return;dur=isFinite(dur)?Math.round(dur):0;cur=Math.round(Math.min(cur||0,dur));h.setAttribute('aria-valuemin','0');h.setAttribute('aria-valuemax',String(dur));h.setAttribute('aria-valuenow',String(cur));h.setAttribute('aria-valuetext',fmt(cur)+' of '+fmt(dur))}
-function drawProg(f){const P=APP.player,d=musicDeck();const x=44+184*f;P.bar.setAttribute('d',`M44 48 L${x.toFixed(1)} 48`);P.knob.setAttribute('transform',`translate(${x.toFixed(1)} 48)`);if(d&&isFinite(d.a.duration)){P.t0.textContent=fmt(f*d.a.duration);P.t1.textContent=fmt(d.a.duration);seekAria(f*d.a.duration,d.a.duration)}}
+function drawProg(f){const P=APP.player,du=musicDur();const x=44+184*f;P.bar.setAttribute('d',`M44 48 L${x.toFixed(1)} 48`);P.knob.setAttribute('transform',`translate(${x.toFixed(1)} 48)`);if(du>0){P.t0.textContent=fmt(f*du);P.t1.textContent=fmt(du);seekAria(f*du,du)}}
 function musicDeck(){const P=APP.player;return P&&P.decks.filter(d=>!d.out).slice(-1)[0]}
+// bug fix (16 nov): the deck of the track the player is on (P.i) once its length is known, and that length (the file's own, else the one in TRACKS)
+function musicLive(){const P=APP.player,d=musicDeck();return d&&d.i==P.i&&isFinite(d.a.duration)?d:null}
+function musicDur(){const P=APP.player,d=musicLive();return d?d.a.duration:(TRACKS[P.i].dur||0)}
 function musicCtx(){const P=APP.player;if(!P.ctx){const AC=window.AudioContext||window.webkitAudioContext;P.ctx=new AC();P.master=P.ctx.createGain();P.master.gain.value=MVOL;P.master.connect(P.ctx.destination)}if(P.ctx.state=='suspended')P.ctx.resume().catch(()=>{});return P.ctx}
 // gain envelope bookkeeping so a new fade always starts from the exact current level (no dip, no jump on rapid presses)
 function gNow(d){const c=APP.player.ctx.currentTime,e=d.env;if(!e)return d.g.gain.value;const p=Math.max(0,Math.min(1,(c-e.t)/e.d));return e.f(p)}
@@ -175,29 +178,45 @@ function fade(d,to,dur){const ctx=APP.player.ctx,from=gNow(d),t=ctx.currentTime+
 dur=Math.max(.05,dur);
  const f=to>from?p=>from+(to-from)*Math.sin(p*Math.PI/2):p=>to+(from-to)*Math.cos(p*Math.PI/2);const N=64,curve=new Float32Array(N);for(let i=0;i<N;i++)curve[i]=f(i/(N-1));
  try{g.setValueCurveAtTime(curve,t,dur)}catch(e){g.linearRampToValueAtTime(to,t+dur)}d.env={t,d:dur,f};return dur}
-function newDeck(i){const P=APP.player,ctx=musicCtx();const a=new Audio();a.crossOrigin='anonymous';a.preload='auto';a.src=trackSrc(TRACKS[i]);const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(P.master);const d={a,g,src,i,env:null};P.decks.push(d);return d}
+function newDeck(i){const P=APP.player,ctx=musicCtx();const a=new Audio();a.crossOrigin='anonymous';a.preload='auto';a.src=trackSrc(TRACKS[i]);const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(P.master);const d={a,g,src,i,env:null};P.decks.push(d);
+ // a seek made while nothing was playing (or while this track was loading) starts the track there
+ if(P.pend&&P.pend.i==i){const at=P.pend.f*(TRACKS[i].dur||0);P.pend=null;try{a.currentTime=at}catch(e){}a.addEventListener('loadedmetadata',()=>{if(Math.abs(a.currentTime-at)>1)a.currentTime=at},{once:true})}
+ return d}
 function retire(d,dur){d.out=true;fade(d,0,dur);clearTimeout(d.kt);d.kt=setTimeout(()=>{d.a.pause();d.a.removeAttribute('src');try{d.g.disconnect()}catch(e){}const P=APP.player;P.decks=P.decks.filter(x=>x!==d)},dur*1000+200)}
 async function musicTry(i,failed=0,xf=false,loop=false){const P=APP.player;if(!APP.sound&&APP.diya)APP.diya.click();i=((i%TRACKS.length)+TRACKS.length)%TRACKS.length;
  const cur=musicDeck();
  // resume a paused deck of the same track instead of restarting it
  if(!xf&&cur&&cur.i==i&&P.state=='paused'){P.state='playing';try{await cur.a.play()}catch(e){}fade(cur,1,.6);musicUI();return}
  P.i=i;const tr=TRACKS[i];if(P.state!='playing'&&!xf)P.name.textContent='finding '+tr.name+'...';
+ // bug fix (16 nov): a track that finishes loading after a newer request (next, previous, another play) must not take over;
+ // before, a slow first track could retire the newer one and keep playing under the new track's name
+ const my=P.req=(P.req||0)+1;
  const g0=P.gen||0;const d=newDeck(i);let ok=true;try{await d.a.play()}catch(e){ok=false}
+ if(P.req!==my){retire(d,.05);return}
+ // pause or sound off pressed while this track was loading can abort its play(): not a failure. keep it paused (so play resumes it), or drop it after a stop
+ if(!ok&&(P.gen||0)!=g0&&!d.out){if(P.state=='paused'){P.decks.filter(x=>x!==d&&!x.out).forEach(x=>retire(x,.3));d.a.pause();musicUI()}else retire(d,.05);return}
  // pause or music off pressed while this track was still loading: respect it instead of starting anyway
  if(ok&&(P.gen||0)!=g0&&!d.out){P.decks.filter(x=>x!==d&&!x.out).forEach(x=>retire(x,.3));if(P.state=='paused'){fade(d,0,.05);d.a.pause();musicUI()}else retire(d,.05);return}
  if(!ok||!musicDeck()||d.out){if(d.out)return;retire(d,.05);if(failed+1<TRACKS.length&&!xf)return musicTry(i+1,failed+1);P.state='failed';P.name.textContent='the music is resting';P.setIcon(false);musicReels();return showMusicFail()}
  const wasPlaying=P.state=='playing';P.decks.filter(x=>x!==d&&!x.out).forEach(x=>retire(x,wasPlaying?XF:.3));
  fade(d,1,wasPlaying||loop?XF:1.2);P.state='playing';musicUI()}
 // next and previous work in every state: the line and the time switch at once, then the track starts (or crossfades if one is playing)
-function musicSkip(dir){const P=APP.player;const i=((P.i+dir)%TRACKS.length+TRACKS.length)%TRACKS.length;P.i=i;P.name.textContent=TRACKS[i].where;
+function musicSkip(dir){const P=APP.player;const i=((P.i+dir)%TRACKS.length+TRACKS.length)%TRACKS.length;P.i=i;P.req=(P.req||0)+1;P.pend=null;P.name.textContent=TRACKS[i].where;
  const du=TRACKS[i].dur;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';P.t1.textContent=isFinite(du)?fmt(du):'0:00';
  // QA fix: rapid presses only move the line; the track starts 220ms after the last press, so no pile of half-loaded decks
  clearTimeout(P.skt);P.skt=setTimeout(()=>musicTry(P.i,0,true),220)}
-function musicSeek(f){f=Math.max(0,Math.min(.995,+f||0));const d=musicDeck();if(!d||!isFinite(d.a.duration))return;const P=APP.player;if(P.state!='playing'){d.a.currentTime=f*d.a.duration;drawProg(f);return}
+function musicSeek(f){f=Math.max(0,Math.min(.995,+f||0));const P=APP.player,d=musicLive();
+ // nothing of this track is playing yet: remember the spot, and the track starts there when it plays
+ if(!d){P.pend={i:P.i,f};drawProg(f);return}
+if(P.state!='playing'){d.a.currentTime=f*d.a.duration;drawProg(f);return}
  // short gentle dip around the jump
  fade(d,0,.18);clearTimeout(P.st);P.st=setTimeout(()=>{d.a.currentTime=f*d.a.duration;d.looping=false;fade(d,1,.35)},200)}
-function musicPause(){const P=APP.player,d=musicDeck();if(!d)return;P.gen=(P.gen||0)+1;P.state='paused';fade(d,0,.5);clearTimeout(P.pt);P.pt=setTimeout(()=>{if(P.state=='paused')d.a.pause()},560);musicUI()}
-function musicStop(){const P=APP.player;if(!P)return;P.gen=(P.gen||0)+1;P.decks.forEach(d=>{if(!d.out)retire(d,P.ctx?.8:.05)});P.state='idle';P.name.textContent='music, if you like';P.setIcon(false);musicReels();setTimeout(()=>{if(P.state=='idle'){drawProgIdle()}},900)}
+// bug fix (16 nov): pause every live deck (an older track still sounding while the next one loads used to keep playing)
+function musicPause(){const P=APP.player,d=musicDeck();if(!d)return;P.gen=(P.gen||0)+1;P.state='paused';const live=P.decks.filter(x=>!x.out);live.forEach(x=>fade(x,0,.5));clearTimeout(P.pt);P.pt=setTimeout(()=>{if(P.state=='paused')live.forEach(x=>x.a.pause())},560);musicUI()}
+// sound off (the diya): music stops sounding in every state. a skip waiting to start is cancelled, a playing track pauses,
+// and a first track that is still loading is dropped (before, those two cases started playing with the sound off)
+function musicQuiet(){const P=APP.player;clearTimeout(P.skt);if(P.state=='playing')musicPause();else if(P.state!='paused'&&P.decks.some(d=>!d.out)){P.req=(P.req||0)+1;musicStop()}}
+function musicStop(){const P=APP.player;if(!P)return;P.gen=(P.gen||0)+1;P.pend=null;P.decks.forEach(d=>{if(!d.out)retire(d,P.ctx?.8:.05)});P.state='idle';P.name.textContent='music, if you like';P.setIcon(false);musicReels();setTimeout(()=>{if(P.state=='idle'){drawProgIdle()}},900)}
 function drawProgIdle(){const P=APP.player;P.bar.setAttribute('d','M44 48 L44 48');P.knob.setAttribute('transform','translate(44 48)');P.t0.textContent='0:00';const du=TRACKS[P.i].dur;P.t1.textContent=isFinite(du)?fmt(du):'0:00';seekAria(0,du)}
 function musicUI(){const P=APP.player;P.name.textContent=TRACKS[P.i].where;P.setIcon(P.state=='playing');musicReels()}
 function musicReels(){const P=APP.player;P.reels.forEach(r=>r.classList.toggle('spin',P.state=='playing'&&!RM))}
