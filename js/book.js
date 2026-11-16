@@ -48,6 +48,9 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  // hint line under the book
  const hint=H('div',{position:'absolute',left:pw+B+12+'px',top:ph-4+'px',transformOrigin:'0 0',transform:`scale(${(1/k).toFixed(4)})`,width:'0',textAlign:'left',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'19px',color:C.mittiDeep,whiteSpace:'normal'},sp);const hintIn=H('div',{position:'absolute',left:'0',bottom:'0',width:'118px'},hint,'click a page or use the arrow keys');
  const say=t=>{hintIn.textContent=t;A(hintIn,[{opacity:.2},{opacity:1}],{duration:400})};
+ // audit fix (16 nov): the 'contents' link sits above the hint with a clear gap. the hint grows upward from ph-4, so room is kept
+ // for its tallest text (3 lines) plus the link's own height; both are scaled by z/k, so the gap is measured in their units
+ const cntTop=(z=1)=>ph-4-(Math.max(hintIn.offsetHeight||0,57)+12+((cnt&&cnt.offsetHeight)||27))*z/k;
  // D4 curl, anchored at the gutter; forward and back
  let turning=false,closing=false;const rect=[[0,0],[pw,0],[pw,ph],[0,ph]],Cn=[pw,ph];
  // prep(dir) builds the opaque D1 curl leaf; set(t) places the fold, end(commit) settles or reverts
@@ -85,7 +88,7 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  // contents: index links turn straight to their poem; a small 'contents' link beside the page controls turns back to the index
  const idx0=pages.real&&(LINKS[pages.real.key]||[]).length?spreadOf(Math.min(...LINKS[pages.real.key].map(l=>l[0]))):null;
  const goto=async to=>{if(closing||turning||to==null||to==at)return;await turn(to>at?1:-1,to);if(single())setPan(hasL(at)?-1:1)};sp.addEventListener('otla-goto',e=>goto(e.detail));
- let cnt=null;if(idx0!=null){cnt=H('button',{position:'absolute',left:pw+B+12+'px',top:ph-64+'px',transformOrigin:'0 0',transform:`scale(${(1/k).toFixed(4)})`,pointerEvents:'auto',fontSize:'15px',zIndex:9},sp,'contents');cnt.className='lnk contentslnk';cnt.setAttribute('aria-label','back to contents');cnt.addEventListener('click',e=>{e.stopPropagation();goto(idx0)})}
+ let cnt=null;if(idx0!=null){cnt=H('button',{position:'absolute',left:pw+B+12+'px',top:cntTop()+'px',transformOrigin:'0 0',transform:`scale(${(1/k).toFixed(4)})`,pointerEvents:'auto',fontSize:'15px',zIndex:9},sp,'contents');cnt.className='lnk contentslnk';cnt.setAttribute('aria-label','back to contents');cnt.addEventListener('click',e=>{e.stopPropagation();goto(idx0)})}
  // pointer: outside the real book rect closes, a tap on a page turns it, a drag curls the page under the pointer
  sp.style.touchAction='none';hs.R.style.cursor='grab';hs.L.style.cursor='grab';
  const where=e=>{let [x,y]=toStage(e);x=cx+(x-(cx-(APP.bookPan||0)*pw/2*k))/k;y=top+(y-top)/k;const inB=x>=cx-pw-B&&x<=cx+pw+B&&y>=top-B&&y<=top+ph+B;const pg=y>=top&&y<=top+ph?(x>=cx&&x<=cx+pw?1:x>=cx-pw&&x<cx?-1:0):0;return {x,y,inB,pg}};
@@ -123,7 +126,7 @@ async function openBook(b,room){if(APP.busy)return;APP.busy=true;APP.view='book'
  btn.addEventListener('click',close);
  placeAux=()=>{const sg=single(),z=sg?Math.max(1,14/(15*(APP.scale||1))):1,pl=sg&&(APP.bookPan||1)<0?-pw:0;
   if(sg){hint.style.left=pl+8+'px';hint.style.top=ph+B+8+'px';hintIn.style.bottom='auto';hintIn.style.top='0';hintIn.style.width='260px';if(cnt){cnt.style.left=pl+pw-8-cnt.offsetWidth*z/k+'px';cnt.style.top=ph+B+8+'px'}}
-  else{hint.style.left=pw+B+12+'px';hint.style.top=ph-4+'px';hintIn.style.bottom='0';hintIn.style.top='';hintIn.style.width='118px';if(cnt){cnt.style.left=pw+B+12+'px';cnt.style.top=ph-64+'px'}}
+  else{hint.style.left=pw+B+12+'px';hint.style.top=ph-4+'px';hintIn.style.bottom='0';hintIn.style.top='';hintIn.style.width='118px';if(cnt){cnt.style.left=pw+B+12+'px';cnt.style.top=cntTop(z)+'px'}}
   hint.style.transform=`scale(${(z/k).toFixed(4)})`;if(cnt)cnt.style.transform=`scale(${(z/k).toFixed(4)})`;
   // QA fix: upright tablets show only the page being read; the neighbour page (and its contents links) is clipped away until it is turned to
   {const f=bookFit(),pan=APP.bookPan||0;if(!f.portrait||!pan||noClip||closing)fly.fl.style.clipPath='';else{const kk=f.k,half=pw/2*kk,x0=cx-half-(pan<0?B*kk:0)-2,x1=cx+half+(pan>0?B*kk:0)+2;fly.fl.style.clipPath=`inset(-400px ${Math.max(0,W-x1).toFixed(1)}px -400px ${Math.max(0,x0).toFixed(1)}px)`}}};

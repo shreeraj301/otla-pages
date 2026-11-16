@@ -35,6 +35,10 @@ var MAX_PER_HOUR = 120;             // guestbook, everyone together (safety cap)
 var HELLO_TAB = 'say hello';
 var HELLO_MAX_PER_HOUR = 120;       // say hello, everyone together (safety cap)
 var VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+// audit fixes (16 nov 2026): cheap guards in front of siteverify, so junk posts cannot spend the daily UrlFetch quota
+var TOKEN_RE = /^[A-Za-z0-9._\-+\/=:]{20,2048}$/;   // a turnstile token is at most 2048 characters of url-safe text
+var FAILS_PER_VISITOR_PER_HOUR = 5;  // failed checks (malformed or refused by cloudflare) before we stop asking cloudflare for this visitor
+var FAILS_PER_HOUR = 300;            // failed checks from everyone together before we stop asking cloudflare for the rest of the window
 
 function doPost(e) {
   var p = (e && e.parameter) || {};
@@ -114,11 +118,14 @@ function onSite_(page) {
 //   verify-failed:<error-codes>    cloudflare said no (invalid-input-response, timeout-or-duplicate, invalid-input-secret, ...)
 //   siteverify-http:<status>       could not reach cloudflare
 //   hostname:<host>  action:<name> the token was made for another site or another form
+//   malformed-token                the token is not shaped like a turnstile token; cloudflare is not asked
+//   too-many-fails                 this visitor already failed FAILS_PER_VISITOR_PER_HOUR checks this hour; cloudflare is not asked
+//   too-many-fails:all             everyone together failed FAILS_PER_HOUR checks this hour; cloudflare is not asked
 function gate_(p, action) {
   var props = PropertiesService.getScriptProperties();
   var secret = String(props.getProperty('TURNSTILE_SECRET') || '').trim();
   var required = String(props.getProperty('REQUIRE_TURNSTILE') || '').trim().toLowerCase() === 'true';
-  var token = String(p.ts || '').trim().slice(0, 2048);
+  var token = String(p.ts || '').trim();
   var client = String(p.tsr || '').replace(/[^A-Za-z0-9:_-]/g, '').slice(0, 40);
   var posted = String(p.vid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   var unverified = function (reason) {
@@ -128,11 +135,15 @@ function gate_(p, action) {
   };
   if (!secret) return unverified('no-secret');
   if (!token) return unverified('no-token(' + (client || 'none') + ')');
+  // checks that refuse without calling cloudflare: too many recent fails, or a token that cannot be real
+  var tooMany = failsOver_(posted);
+  if (tooMany) return unverified(tooMany);
+  if (!TOKEN_RE.test(token)) { noteFail_(posted); return unverified('malformed-token'); }
   var v = verify_(secret, token);
   if (!v || v.http) return unverified('siteverify-http:' + (v ? v.http : 'error'));
-  if (v.success !== true) return unverified('verify-failed:' + ((v['error-codes'] || []).join(',') || 'unknown'));
-  if (v.hostname && HOSTS.indexOf(String(v.hostname).toLowerCase()) < 0) return unverified('hostname:' + String(v.hostname).slice(0, 60));
-  if (v.action && v.action !== action) return unverified('action:' + String(v.action).slice(0, 32));
+  if (v.success !== true) { noteFail_(posted); return unverified('verify-failed:' + ((v['error-codes'] || []).join(',') || 'unknown')); }
+  if (v.hostname && HOSTS.indexOf(String(v.hostname).toLowerCase()) < 0) { noteFail_(posted); return unverified('hostname:' + String(v.hostname).slice(0, 60)); }
+  if (v.action && v.action !== action) { noteFail_(posted); return unverified('action:' + String(v.action).slice(0, 32)); }
   var cd = String(v.cdata || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   return { ok: true, who: cd || posted || 'anon', verified: true, reason: 'ok' };
 }
@@ -147,6 +158,23 @@ function verify_(secret, token) {
     if (code !== 200) return { http: code };
     return JSON.parse(r.getContentText());
   } catch (err) { return { http: 'fetch' }; }
+}
+
+// failed-check counters (CacheService; each count lasts an hour after the latest fail). keyed by the posted visitor id, since a failed
+// token carries no signed cdata; a network problem reaching cloudflare (siteverify-http) is never counted against anyone.
+function failKey_(who) { return 'tf_' + hash_(who || 'anon'); }
+function failsOver_(who) {
+  var cache = CacheService.getScriptCache();
+  if (Number(cache.get('tf_all') || 0) >= FAILS_PER_HOUR) return 'too-many-fails:all';
+  if (Number(cache.get(failKey_(who)) || 0) >= FAILS_PER_VISITOR_PER_HOUR) return 'too-many-fails';
+  return '';
+}
+function noteFail_(who) {
+  try {
+    var cache = CacheService.getScriptCache(), k = failKey_(who);
+    cache.put(k, String(Number(cache.get(k) || 0) + 1), 3600);
+    cache.put('tf_all', String(Number(cache.get('tf_all') || 0) + 1), 3600);
+  } catch (err) {}
 }
 
 // call inside the script lock. true when this visitor and everyone together are both under their caps (and counts them).

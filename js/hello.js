@@ -14,15 +14,21 @@ function openHello(opts={}){if(SAYHI.open||!APP.layers)return;SAYHI.open=true;co
  // overlayCard closes on esc, the dim and the back link; restore the view we came from whichever way it closes
  {const mo=new MutationObserver(()=>{if(!o.root.isConnected){mo.disconnect();done()}});mo.observe(o.root.parentNode,{childList:true})}
  H('div',{position:'absolute',left:'52px',top:'34px',fontFamily:"'EB Garamond',serif",fontWeight:'500',filter:'url(#trough)',fontSize:'34px',color:C.ink},c,'say hello');
- H('div',{position:'absolute',left:'52px',top:'102px',right:'52px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'21px',color:C.inkSoft},c,"hi, thanks for wandering into otla pages. this little form is for anything you'd like to tell me: a hello, a thought about something you read, a question, or a note about the site. i read every one.");
+ const intro=H('div',{position:'absolute',left:'52px',top:'102px',right:'52px',fontFamily:'Kalam,cursive',fontSize:'15px',lineHeight:'21px',color:C.inkSoft},c,"hi, thanks for wandering into otla pages. this little form is for anything you'd like to tell me: a hello, a thought about something you read, a question, or a note about the site. i read every one.");intro.className='hl-intro';
  const f=H('form',{position:'absolute',left:'44px',top:'180px',right:'36px',bottom:'28px',overflowY:'auto',padding:'10px 16px 8px 8px'},c);f.noValidate=true;f.className='hl-form';
  f.innerHTML=`<div class="hl-row"><div><label class="field" for="hl-name">your name (or what i should call you)</label><input id="hl-name" class="inp" name="name" maxlength="120" autocomplete="name"></div>
 <div><label class="field" for="hl-mail">your email <span class="hl-sub">(only if you'd like a reply)</span></label><input id="hl-mail" class="inp" name="email" type="email" inputmode="email" maxlength="200" autocomplete="email" aria-describedby="hl-e-mail"><div class="err" id="hl-e-mail"></div></div></div>
 <fieldset class="hl-about" id="hl-about" aria-describedby="hl-e-about"><legend class="field">what's this about?</legend><div class="hl-opts">${SAYHI.opts.map(t=>`<label class="hl-opt"><input type="radio" name="topic" value="${t}"><span class="dot"></span><span class="ot">${t}</span></label>`).join('')}</div><div class="err" id="hl-e-about"></div></fieldset>
 <label class="field" for="hl-msg">your message</label><textarea id="hl-msg" class="inp" name="message" rows="3" maxlength="4000" style="resize:none;height:100px;overflow:hidden" aria-describedby="hl-e-msg hl-count"></textarea><div style="display:flex;justify-content:space-between"><div class="err" id="hl-e-msg" style="flex:1"></div><div id="hl-count" style="font:14px Kalam,cursive;color:#675f55;margin-top:6px">0 / 4000</div></div>
 <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="hl-web">website</label><input id="hl-web" name="website" tabindex="-1" autocomplete="off"></div>
-<div id="hl-ts"></div><div class="hl-acts"><button class="btnp" type="submit">send it</button><div class="err" id="hl-e-send" role="status"></div></div>`;
- helloDots(f);const hlTs=f.querySelector('#hl-ts');const gate=tsMount(hlTs,'hello',()=>setTimeout(()=>hlTs.scrollIntoView({block:'nearest'}),60),null,f);
+<div class="hl-acts"><button class="btnp" type="submit">send it</button><div id="hl-ts"></div><div class="err" id="hl-e-send" role="status"></div></div>`;
+ helloDots(f);const hlTs=f.querySelector('#hl-ts');
+ // audit fix (16 nov): when cloudflare asks for a click, the check sits beside 'send it' and the intro line steps aside
+ // (the form moves up into its place), so the labels and the send button all stay in view without scrolling the form
+ const tsOn=on=>{c.classList.toggle('ts-on',on);f.style.top=on?'92px':'180px';if(on)intro.setAttribute('aria-hidden','true');else intro.removeAttribute('aria-hidden');
+  if(on){f.scrollTop=0;requestAnimationFrame(()=>{if(f.scrollHeight>f.clientHeight+1)hlTs.scrollIntoView({block:'nearest'})})}};
+ const gate=tsMount(hlTs,'hello',null,null,f,'a quick check to keep spam out');
+ {const mo=new MutationObserver(()=>{const on=!hlTs.hidden;if(on!=c.classList.contains('ts-on'))tsOn(on)});mo.observe(hlTs,{attributes:true,attributeFilter:['hidden']})}
  const $=s=>f.querySelector(s),name=$('#hl-name'),mail=$('#hl-mail'),msg=$('#hl-msg'),cnt=$('#hl-count'),sub=$('button'),eS=$('#hl-e-send');btnStates(sub,['send it','sending...']);
  // what was typed is kept on this device until it is sent, so a timeout or a closed popup never loses it
  const KEEP='otla.hello';const draft=JSON.parse(localStorage.getItem(KEEP)||'{}');name.value=draft.name||'';mail.value=draft.mail||'';msg.value=draft.msg||'';

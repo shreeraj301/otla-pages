@@ -140,6 +140,13 @@ button svg,button svg *{pointer-events:none}
 body.kbd .hl-opt input:focus-visible~.ot{box-shadow:0 0 0 3px #fbf7ef,0 0 0 5px #2e2a26;border-radius:2px}
 .hl-about.bad .dot .ink{stroke:#a4543a}
 .hl-acts{display:flex;align-items:center;gap:18px;margin:22px 0 8px}.hl-acts .err{margin:0;flex:1}
+/* audit fix (16 nov): when cloudflare asks for a click on say hello, the check sits beside the send button and the intro steps aside */
+.hl-acts{flex-wrap:wrap}
+.hl-acts .ts-box{flex:1 1 300px;min-width:0;margin:0}
+.hl-acts:has(.ts-box:not([hidden])){align-items:flex-end;row-gap:6px}
+.hl-acts:has(.ts-box:not([hidden])) .err{flex-basis:100%}
+.hl-acts .err:empty{min-height:0}
+.hl-card.ts-on .hl-intro{visibility:hidden}
 
 .hl-form{scrollbar-width:thin;scrollbar-color:#a89a82 transparent;scrollbar-gutter:stable}
 

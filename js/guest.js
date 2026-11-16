@@ -20,10 +20,11 @@ let tsP=null;function tsLoad(){if(window.turnstile)return Promise.resolve(window
 // then a small paper box shows until the click is done. tokens are single use: reset() after every send.
 // gate.why() is a short, non-secret note of what happened (ok, wait, error:<code>, timeout, no-api, ...); it rides along as 'tsr'
 // so the sheet script can say why a check failed.
-function tsMount(box,action,onShow,onHide,form){const key=tsKey();const st={tok:'',wait:[],id:null,inter:false,ran:false,why:'wait'};
+// cap: the caption over the check (each form words its own; the guestbook keeps the wall line)
+function tsMount(box,action,onShow,onHide,form,cap){const key=tsKey();const st={tok:'',wait:[],id:null,inter:false,ran:false,why:'wait'};
  const give=t=>{st.tok=t||'';if(st.tok)st.why='ok';st.wait.splice(0).forEach(f=>f(st.tok))};
  if(!key||!box)return {on:false,token:()=>Promise.resolve(''),reset(){},why:()=>'no-key'};
- box.className='ts-box';box.hidden=true;box.innerHTML='<div class="ts-cap">a quick check, to keep spam off the wall</div><div class="ts-slot"></div>';
+ box.className='ts-box';box.hidden=true;box.innerHTML='<div class="ts-cap"></div><div class="ts-slot"></div>';box.querySelector('.ts-cap').textContent=cap||'a quick check, to keep spam off the wall';
  const ready=tsLoad().then(T=>{if(!T){st.why='no-api';return null}if(!box.isConnected)return null;
   try{st.id=T.render(box.querySelector('.ts-slot'),{sitekey:key,action,cData:visitorId(),theme:'light',appearance:'interaction-only',size:'flexible',execution:'execute',retry:'auto','refresh-expired':'auto',
    callback:t=>give(t),
