@@ -26,9 +26,10 @@
 // note: apps script never sees the visitor's ip, and siteverify does not return one. the per-visitor key is the
 // visitor id the site binds into the turnstile token as cdata (cloudflare signs it), or, without a token, the posted id.
 
-// the live address moved to otlapages.vercel.app (15 nov 2026); the old lofi address 308s there, so both are accepted
-var SITES = ['https://otlapages.vercel.app', 'https://otla-pages-lofi.vercel.app'];
-var HOSTS = ['otlapages.vercel.app', 'otla-pages-lofi.vercel.app'];
+// the live address moved to otlapages.com on cloudflare (23 nov 2026). the vercel addresses stay accepted while they still
+// serve (otlapages.vercel.app, and the old lofi address that 308s there), and the workers.dev address is the cloudflare fallback
+var SITES = ['https://otlapages.com', 'https://otla-pages.shreerajnarwade301.workers.dev', 'https://otlapages.vercel.app', 'https://otla-pages-lofi.vercel.app'];
+var HOSTS = ['otlapages.com', 'otla-pages.shreerajnarwade301.workers.dev', 'otlapages.vercel.app', 'otla-pages-lofi.vercel.app'];
 var MAX_BODY = 50000;               // characters in the whole url-encoded body (a 4000 character message in hindi script encodes to about 36000)
 var PER_VISITOR_PER_HOUR = 6;       // per form, per visitor
 var MAX_PER_HOUR = 120;             // guestbook, everyone together (safety cap)

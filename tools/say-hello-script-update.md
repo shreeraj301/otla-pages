@@ -15,4 +15,4 @@ Nothing is lost, and nothing lands in the guestbook.
 7. Done. On the first say-hello send, the script creates a tab called "say hello" with the headers timestamp, name, email, topic and message.
 
 To check: open the preview, send a say hello marked "test from garu", and look for the new row in the "say hello" tab.
-Sends are accepted only from the live site or its otla-pages*.vercel.app previews. There is a cap of 30 per hour, counted separately from the guestbook.
+Sends are accepted only from the live site (otlapages.com, plus its workers.dev and old vercel.app addresses). There is a cap of 30 per hour, counted separately from the guestbook.

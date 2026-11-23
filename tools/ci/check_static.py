@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-HOST = "https://otlapages.vercel.app"
-SKIP_PREFIXES = ("tools/", ".git/", ".github/")
+HOST = "https://otlapages.com"
+SKIP_PREFIXES = ("tools/", ".git/", ".github/", "worker/", "node_modules/", ".wrangler/")
 
 ATTR_URL = re.compile(
     r"""\b(?:href|src|poster)\s*=\s*(["'])(.*?)\1""",
