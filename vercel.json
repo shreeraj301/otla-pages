@@ -5,7 +5,7 @@
    "headers": [
     {
      "key": "Content-Security-Policy",
-     "value": "default-src 'self'; script-src 'self' https://va.vercel-scripts.com https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://va.vercel-scripts.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+     "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cloudflareinsights.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
     },
     {
      "key": "Strict-Transport-Security",
@@ -209,6 +209,18 @@
  ],
  "trailingSlash": false,
  "redirects": [
+  {
+   "source": "/:path(.*)",
+   "has": [{ "type": "host", "value": "otlapages.vercel.app" }],
+   "destination": "https://otlapages.com/:path",
+   "permanent": true
+  },
+  {
+   "source": "/:path(.*)",
+   "has": [{ "type": "host", "value": "otla-pages-lofi.vercel.app" }],
+   "destination": "https://otlapages.com/:path",
+   "permanent": true
+  },
   {
    "source": "/index.html",
    "destination": "/",

@@ -3,7 +3,7 @@
 // static assets, with their headers from _headers (keep the two in step). music comes through here for byte ranges,
 // which cloudflare's static assets do not serve on their own (the player needs them to seek).
 
-const CSP = "default-src 'self'; script-src 'self' https://va.vercel-scripts.com https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://va.vercel-scripts.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
+const CSP = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cloudflareinsights.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
 const SECURITY = {
   'Content-Security-Policy': CSP,
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
@@ -106,10 +106,6 @@ export default {
     if (to) {
       url.pathname = to;
       return Response.redirect(url.toString(), 301);
-    }
-    // the vercel analytics scripts the pages still name: nothing to load off vercel, so an empty script instead of a 404
-    if (path.startsWith('/_vercel/')) {
-      return finish(new Response('', { headers: { 'Content-Type': 'text/javascript; charset=utf-8' } }), path);
     }
     const asset = find(REWRITES, path) || (path === '/' ? '/index.html' : path);
     const res = await env.ASSETS.fetch(new Request(new URL(asset, url), request));

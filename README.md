@@ -22,7 +22,7 @@ a quiet, hand-drawn online library of shreeraj narwade's poetry and stories. you
 - `music/`, `sound/`, `fonts/`: media
 - `tools/`: local helper scripts for recording and qa (not deployed)
 - `wrangler.jsonc`, `worker/index.js`, `_headers`, `.assetsignore`: cloudflare hosting config (routes, redirects, headers)
-- `vercel.json`, `robots.txt`: old vercel hosting config (kept while the vercel address still serves), crawler rules
+- `vercel.json`, `robots.txt`: old vercel hosting config: its first redirects send the old vercel.app addresses to https://otlapages.com with a 301, crawler rules
 
 ## run locally
 
@@ -38,7 +38,7 @@ after changing the data or copy, rebuild the route pages and their plain text co
 
 ## deploy
 
-deploys on cloudflare workers (worker otla-pages, https://otlapages.com): every push to main builds and runs `npx wrangler deploy` (workers builds). the old vercel project (otla-pages-lofi) still builds from main too. pages are indexable; robots.txt points to sitemap.xml. unknown paths get 404.html.
+deploys on cloudflare workers (worker otla-pages, https://otlapages.com): every push to main builds and runs `npx wrangler deploy` (workers builds). the old vercel project (otla-pages-lofi) still builds from main, but only to send its vercel.app addresses to https://otlapages.com. pages are indexable; robots.txt points to sitemap.xml. unknown paths get 404.html.
 
 ## checks
 
