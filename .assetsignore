@@ -1,0 +1,18 @@
+# not part of the public site: wrangler skips these when it uploads the static assets
+.git
+.github
+.gitignore
+.vercelignore
+.assetsignore
+.wrangler
+.dev.vars*
+node_modules
+tools
+worker
+README.md
+cover.html
+vercel.json
+wrangler.jsonc
+wrangler.toml
+package.json
+package-lock.json

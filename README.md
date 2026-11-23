@@ -1,6 +1,6 @@
 # otla pages (lo-fi)
 
-live site: [https://otlapages.vercel.app](https://otlapages.vercel.app)
+live site: [https://otlapages.com](https://otlapages.com)
 
 a quiet, hand-drawn online library of shreeraj narwade's poetry and stories. you walk in, light the lamp, pick a book off the shelf and read.
 
@@ -21,7 +21,8 @@ a quiet, hand-drawn online library of shreeraj narwade's poetry and stories. you
 - `books/`: book pages rendered from the pdfs, 8 pages per webp sheet
 - `music/`, `sound/`, `fonts/`: media
 - `tools/`: local helper scripts for recording and qa (not deployed)
-- `vercel.json`, `robots.txt`: hosting config
+- `wrangler.jsonc`, `worker/index.js`, `_headers`, `.assetsignore`: cloudflare hosting config (routes, redirects, headers)
+- `vercel.json`, `robots.txt`: old vercel hosting config (kept while the vercel address still serves), crawler rules
 
 ## run locally
 
@@ -37,7 +38,7 @@ after changing the data or copy, rebuild the route pages and their plain text co
 
 ## deploy
 
-deploys on vercel as a static site (project otla-pages-lofi). pages are indexable; robots.txt points to sitemap.xml. unknown paths get 404.html.
+deploys on cloudflare workers (worker otla-pages, https://otlapages.com): every push to main builds and runs `npx wrangler deploy` (workers builds). the old vercel project (otla-pages-lofi) still builds from main too. pages are indexable; robots.txt points to sitemap.xml. unknown paths get 404.html.
 
 ## checks
 
