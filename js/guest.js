@@ -7,8 +7,8 @@ function txt(e,t){e.textContent=t==null?'':String(t);return e}
 // cloudflare turnstile, the spam check on both forms (leave a note, say hello).
 // >>> THE ONE PLACE FOR THE SITE KEY (public, safe to commit). its allowed hostnames in cloudflare: KEY_HOSTS below. <<<
 const TURNSTILE_SITEKEY='0x4AAAAAAGB-R-5GXAFkUaWo';
-const KEY_HOSTS=['otlapages.vercel.app','otla-pages-lofi.vercel.app','localhost'];
-// every other host (vercel branch previews, 127.0.0.1) uses cloudflare's always-pass test key, so previews still work;
+const KEY_HOSTS=['otlapages.com','otla-pages.shreerajnarwade301.workers.dev','otlapages.vercel.app','otla-pages-lofi.vercel.app','localhost'];
+// every other host (branch previews, 127.0.0.1) uses cloudflare's always-pass test key, so previews still work;
 // its tokens fail real siteverify, which the sheet script accepts as unverified only while REQUIRE_TURNSTILE is not 'true'
 const TURNSTILE_TEST_KEY='1x00000000000000000000AA';
 function tsKey(){return KEY_HOSTS.includes(location.hostname)?TURNSTILE_SITEKEY:TURNSTILE_TEST_KEY}
