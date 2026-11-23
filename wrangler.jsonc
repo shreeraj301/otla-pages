@@ -1,0 +1,29 @@
+// cloudflare workers config for otla pages (https://otlapages.com). workers builds runs `npx wrangler deploy` on every push to main.
+// the static site is this folder (minus .assetsignore); worker/index.js handles the pages, redirects, music byte ranges and 404s,
+// and everything listed with a ! below is served straight from the static assets, with headers from _headers.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "otla-pages",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-19",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/*",
+      "!/books/*",
+      "!/js/*",
+      "!/css/*",
+      "!/fonts/*",
+      "!/img/*",
+      "!/og/*",
+      "!/sound/*",
+      "!/vendor/*",
+      "!/site.css",
+      "!/favicon.svg"
+    ]
+  }
+}
