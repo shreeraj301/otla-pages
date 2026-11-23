@@ -17,6 +17,7 @@ const BOOKS = 'the-universe-between-us|window-seat-facing-backward|learning-you-
 const WRITING = 'people-who-remember-me|three-days|becoming-strangers|does-love-live-here|allow-me-this-much|three-feet-away|no-bad-blood|laapata|khabar-banke-milo|almost-her|unlovable|not-violently|six-days-later|six-feet-under|khayali-roop|where-i-stayed|tanha-fasana|same-air|between-the-seconds|she-was-enough|when-the-night-holds-you|i-saw-dreams|unbound|a-love-returned|a-quiet-offering|rest-your-bones|straight-for-the-floor|someones-priority|good-man|yellow-hearts|tumhari-kami|the-psychology-of-my-gut-feeling|what-being-understood-actually-feels-like|the-gut-feeling-part-two|craft-is-what-you-delete';
 
 const REDIRECTS = [
+  [/^\/security\.txt$/, () => '/.well-known/security.txt'],
   [/^\/index\.html$/, () => '/'],
   [/^\/about\.html$/, () => '/about'],
   [/^\/resume\.html$/, () => '/resume'],
@@ -55,7 +56,7 @@ function finish(res, path) {
   out.headers.set('Cache-Control', cacheFor(path));
   if (path.endsWith('.opus')) out.headers.set('Content-Type', 'audio/ogg');
   if (path === '/shreeraj-narwade-resume.pdf') out.headers.set('Content-Type', 'application/pdf');
-  if (path === '/llms.txt') out.headers.set('Content-Type', 'text/plain; charset=utf-8');
+  if (path === '/llms.txt' || path === '/.well-known/security.txt') out.headers.set('Content-Type', 'text/plain; charset=utf-8');
   return out;
 }
 
