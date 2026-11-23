@@ -1,5 +1,5 @@
 // per-route title, description, canonical and the one h1 of each view (path routes; goRoom uses replaceState, so that is watched too)
-const SEO={base:'https://otlapages.vercel.app/',
+const SEO={base:'https://otlapages.com/',
  poetry:['the poetry shelf | otla pages','my poems, in hand-bound books on a quiet shelf. pull one down and read slowly.'],
  stories:['the story shelf | otla pages','my longer stories, bound and shelved for a quiet evening.'],
  writing:['the writing room | otla pages','my poems and essays, pinned to a hand-drawn wall.'],

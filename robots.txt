@@ -38,6 +38,6 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://otlapages.vercel.app/sitemap.xml
+Sitemap: https://otlapages.com/sitemap.xml
 
-# a plain guide to the site: https://otlapages.vercel.app/llms.txt
+# a plain guide to the site: https://otlapages.com/llms.txt

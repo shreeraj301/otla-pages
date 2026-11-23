@@ -1,3 +1,7 @@
 tools/
 README.md
 cover.html
+worker/
+wrangler.jsonc
+_headers
+.assetsignore
