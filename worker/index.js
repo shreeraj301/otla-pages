@@ -56,7 +56,8 @@ function finish(res, path) {
   out.headers.set('Cache-Control', cacheFor(path));
   if (path.endsWith('.opus')) out.headers.set('Content-Type', 'audio/ogg');
   if (path === '/shreeraj-narwade-resume.pdf') out.headers.set('Content-Type', 'application/pdf');
-  if (path === '/llms.txt' || path === '/.well-known/security.txt') out.headers.set('Content-Type', 'text/plain; charset=utf-8');
+  // the indexnow key file (/<32 hex>.txt) is plain text too
+  if (path === '/llms.txt' || path === '/.well-known/security.txt' || /^\/[0-9a-f]{32}\.txt$/.test(path)) out.headers.set('Content-Type', 'text/plain; charset=utf-8');
   return out;
 }
 

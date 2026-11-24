@@ -34,7 +34,13 @@ then open http://localhost:8000.
 
 after changing the data or copy, rebuild the route pages and their plain text copies (the words of each view in the static html, for readers and crawlers without javascript, plus llms.txt):
 
-    node tools/build-routes.js && node tools/build-text.js
+    node tools/build-routes.js && node tools/build-text.js && node tools/build-sitemap.js
+
+`build-sitemap.js` sets each sitemap url's lastmod from the last git commit of the file behind it, so commit your changes first and run it again before pushing.
+
+after a merge to main has deployed, tell indexnow the urls changed (the key is the public `<key>.txt` at the root; without `--send` it is a dry run):
+
+    node tools/indexnow.js --send
 
 ## deploy
 
