@@ -80,14 +80,14 @@ function aboutPage(){if(APP.view=='state'&&document.querySelector('[data-page=ab
  // portrait: my sketch, sat straight on the page paper (its paper is matched to the page cream, so no frame or box)
  const pf=H('figure',{position:'absolute',left:'900px',top:'150px',width:'230px',height:'290px',margin:0,display:'flex',justifyContent:'center'},r);pf.className='portrait-slot';pf.dataset.portrait='sketch';
  {const im=H('img',{width:'218px',height:'290px',display:'block',mixBlendMode:'multiply'},pf);im.src='/img/portrait.webp?v=20261103a';im.srcset='/img/portrait.webp?v=20261103a 2x, /img/portrait@3x.webp?v=20261103a 3x';im.width=218;im.height=290;im.loading='lazy';im.decoding='async';im.alt='a sketch of me, smiling, in glasses and a jacket'}
- // where else the work lives
- H('h2',{position:'absolute',left:'162px',top:'388px',margin:0,fontFamily:"'EB Garamond',serif",fontWeight:'500',fontSize:'26px',color:C.ink},r,'find my work elsewhere');
- H('div',{position:'absolute',left:'163px',top:'421px',fontFamily:'Kalam,cursive',fontSize:'16px',color:C.inkSoft},r,'i do a lot of random stuff');
- const ul=H('ul',{position:'absolute',left:'162px',top:'454px',width:'740px',margin:0,padding:0,listStyle:'none',columnCount:2,columnGap:'40px'},r);
+ // where else the work lives (set one bio line lower: the bio runs to six lines since the one-liner went in)
+ H('h2',{position:'absolute',left:'162px',top:'418px',margin:0,fontFamily:"'EB Garamond',serif",fontWeight:'500',fontSize:'26px',color:C.ink},r,'find my work elsewhere');
+ H('div',{position:'absolute',left:'163px',top:'451px',fontFamily:'Kalam,cursive',fontSize:'16px',color:C.inkSoft},r,'i do a lot of random stuff');
+ const ul=H('ul',{position:'absolute',left:'162px',top:'484px',width:'740px',margin:0,padding:0,listStyle:'none',columnCount:2,columnGap:'40px'},r);
  ABOUT.links.forEach(([k,t,u])=>{const li=H('li',{display:'flex',gap:'12px',alignItems:'baseline',padding:'2px 0',breakInside:'avoid'},ul);H('span',{fontFamily:'Kalam,cursive',fontSize:'13px',letterSpacing:'.1em',color:'#83531a',width:'92px',flex:'none'},li,k);
   const a=H('a',{fontFamily:"'EB Garamond',serif",fontSize:'19px'},li,t);a.className='lnk';a.href=u;if(u[0]!='/'){a.target='_blank';a.rel='noopener me';a.setAttribute('aria-label',t+' (opens in a new tab)')}});
- H('h2',{position:'absolute',left:'162px',top:'684px',margin:0,fontFamily:"'EB Garamond',serif",fontWeight:'500',fontSize:'26px',color:C.ink},r,'write to me');
- const m=H('div',{position:'absolute',left:'162px',top:'724px',fontFamily:'Kalam,cursive',fontSize:'19px',color:C.inkSoft},r,'');const ma=H('a',{fontFamily:"'EB Garamond',serif",fontSize:'20px'},m,ABOUT.mail);ma.className='lnk';ma.href='mailto:'+ABOUT.mail;m.append(document.createTextNode(' or '));{const sh=H('a',{fontFamily:"'EB Garamond',serif",fontSize:'20px'},m,'say hello');sh.className='lnk';sh.href='/say-hello'}
+ H('h2',{position:'absolute',left:'162px',top:'714px',margin:0,fontFamily:"'EB Garamond',serif",fontWeight:'500',fontSize:'26px',color:C.ink},r,'write to me');
+ const m=H('div',{position:'absolute',left:'162px',top:'754px',fontFamily:'Kalam,cursive',fontSize:'19px',color:C.inkSoft},r,'');const ma=H('a',{fontFamily:"'EB Garamond',serif",fontSize:'20px'},m,ABOUT.mail);ma.className='lnk';ma.href='mailto:'+ABOUT.mail;m.append(document.createTextNode(' or '));{const sh=H('a',{fontFamily:"'EB Garamond',serif",fontSize:'20px'},m,'say hello');sh.className='lnk';sh.href='/say-hello'}
  const close=()=>{if(!s.root.isConnected)return;document.removeEventListener('keydown',esc,true);s.leave();navClose(prevHash);APP.closers.delete(close);if(APP.instant)return;APP.chrome.index&&APP.chrome.index.focus({preventScroll:true})};
  const esc=e=>{if(e.key=='Escape'&&s.root.isConnected&&!APP.indexOpen&&!APP.layers.over.children.length){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
  backTabCtl(s.root,36,0,close);s.close=close;onRouteClose(close);return s}
