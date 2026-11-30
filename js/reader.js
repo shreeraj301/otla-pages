@@ -96,8 +96,8 @@ function openAllPieces(){if(APP.busy)return;APP.view='list';chromeVisible(false,
  H('div',{position:'absolute',left:'172px',top:'92px',fontFamily:'Kalam,cursive',fontSize:'15px',color:C.inkSoft},root,'every poem and essay from the wall.');
  const box=H('div',{position:'absolute',left:'170px',top:'140px',width:'940px',columnCount:2,columnGap:'60px'},root);
  DATA.pieces.forEach((p,i)=>{const r=H('button',{display:'flex',gap:'14px',alignItems:'baseline',width:'100%',padding:'5px 0',background:'none',border:'none',cursor:'pointer',textAlign:'left',breakInside:'avoid',outline:'none'},box);r.className='lnkrow';
-  H('span',{fontFamily:'Kalam,cursive',fontSize:'11px',letterSpacing:'.1em',color:C.gold,width:'44px',textTransform:'lowercase'},r,p.k);H('span',{fontFamily:"'EB Garamond',serif",fontSize:'18px',color:C.ink,borderBottom:'1px solid transparent'},r,p.t);
+  H('span',{fontFamily:'Kalam,cursive',fontSize:'11px',letterSpacing:'.1em',color:C.gold,width:'44px',textTransform:'lowercase'},r,p.k);H('span',{fontFamily:"'EB Garamond',serif",fontSize:'18px',color:C.ink,borderBottom:'1px solid transparent'},r,p.t);if(p.k=='essay')H('span',{fontFamily:'Kalam,cursive',fontSize:'13px',color:C.inkSoft,whiteSpace:'nowrap'},r,'on substack'); // audit con-003
   r.addEventListener('click',()=>openPiece(p,null,()=>r.focus({preventScroll:true})))});
- const st=document.getElementById('lnkrow-css')||H('style',{},document.head,'.lnkrow:hover span:last-child{background:#e9c77a77}.lnkrow:focus-visible{box-shadow:0 0 0 3px #fbf7ef,0 0 0 5px #2e2a26}');st.id='lnkrow-css';
+ const st=document.getElementById('lnkrow-css')||H('style',{},document.head,'.lnkrow:hover span:nth-child(2){background:#e9c77a77}.lnkrow:focus-visible{box-shadow:0 0 0 3px #fbf7ef,0 0 0 5px #2e2a26}');st.id='lnkrow-css';
  const back=()=>{relT();root.remove();L.style.pointerEvents='none';APP.view='room';chromeVisible(true);document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key=='Escape'&&APP.view=='list'&&!APP.busy&&!APP.justBack)back()};document.addEventListener('keydown',esc);
  backTabCtl(root,36,0,back)}

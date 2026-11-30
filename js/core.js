@@ -38,7 +38,7 @@ function buildStage(){const st=setup('','');st.lastElementChild.remove();// drop
   APP.fits.forEach(f=>{if(f()===false)APP.fits.delete(f)})};
  fit();addEventListener('resize',fit);APP.refit=fit;
  APP.layers={};const ZL=['room','chrome','over','book','top'];// stacking stays room, chrome, over, book, top; the dom (tab) order puts the sound toggle and the room chrome before the room
- ['top','chrome','room','over','book'].forEach(n=>{APP.layers[n]=H('div',{position:'absolute',left:0,top:0,width:W+'px',height:HH+'px',zIndex:10+ZL.indexOf(n)*20,pointerEvents:n=='room'?'auto':'none'},st)});if(APP.wide)fit();
+ /* tail (audit a11y-002): music player and footer, after the room in tab order, stacked with the chrome */['top','chrome','room','tail','over','book'].forEach(n=>{APP.layers[n]=H('div',{position:'absolute',left:0,top:0,width:W+'px',height:HH+'px',zIndex:10+ZL.indexOf(n=='tail'?'chrome':n)*20,pointerEvents:n=='room'?'auto':'none'},st)});if(APP.wide)fit();
  wallLayer(st);APP.tint=H('div',{position:'absolute',inset:0,opacity:0,pointerEvents:'none',zIndex:5},st);
  return st}
 // viewport rect of the 1280x800 design frame (equals the stage rect on 16:10 screens)

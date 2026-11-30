@@ -28,16 +28,16 @@ function buildChrome(){const L=APP.layers.chrome;const ch=APP.chrome={};
   const bl=S('g',{style:'transform-origin:16px 16px'},m.s);const fg=S('g',{transform:`rotate(${MARK_TILT[i]} 16 16)`},bl);const fill=S('path',{d,fill:PASTEL[i],'fill-opacity':0,filter:'url(#rough)'},fg);inkPath(fg,d,{'stroke-width':1.4});const dot=S('circle',{cx:16,cy:16,r:1.8,fill:C.ink},fg);
   m.b.addEventListener('click',()=>goRoom(i));ch.marks.push({b:m.b,fill,bl,dot})});
  // music player, bottom right
- buildPlayer(L);
+ buildPlayer(APP.layers.tail);
  const footRight=W-(parseFloat(APP.player.box.style.left)+parseFloat(APP.player.box.style.width));
- ch.foot=H('footer',{position:'absolute',right:footRight+'px',top:'776px',textAlign:'right',fontFamily:'Kalam,cursive',fontSize:'12px',color:C.inkFaint},L,'otla pages &middot; shreeraj narwade &middot; <a href="/privacy" class="tap44" style="color:inherit;pointer-events:auto">privacy</a>');tap44(ch.foot.querySelector('a'));
+ ch.foot=H('footer',{position:'absolute',right:footRight+'px',top:'776px',textAlign:'right',fontFamily:'Kalam,cursive',fontSize:'12px',color:C.inkFaint},APP.layers.tail,'otla pages &middot; shreeraj narwade &middot; <a href="/privacy" class="tap44" style="color:inherit;pointer-events:auto">privacy</a>');tap44(ch.foot.querySelector('a'));
  buildDiya(APP.layers.top)}
 function setChrome(i,anim){const r=ROOMS[i],ch=APP.chrome;
  const swap=(e,txt)=>{if(!anim||RM){e.textContent=txt;return}A(e,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px)'}],{duration:260}).then(()=>{e.textContent=txt;e.getAnimations().forEach(a=>a.cancel());A(e,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'})})};
  swap(ch.title,r.title);swap(ch.markLabel,r.name);ch.help.style.display='none';
  ch.marks.forEach((m,k)=>{const sel=k==i,was=m.fill.getAttribute('fill-opacity')>.5;m.b.setAttribute('aria-current',sel?'true':'false');A(m.fill,[{fillOpacity:m.fill.getAttribute('fill-opacity')},{fillOpacity:sel?.95:0}],{duration:anim?520:1});m.fill.setAttribute('fill-opacity',sel?.95:0);m.dot.setAttribute('fill',sel?'#a86a22':C.ink);
   if(sel&&!was&&anim&&!RM)A(m.bl,[{transform:'scale(.82) rotate(-8deg)'},{transform:'scale(1.12) rotate(3deg)',offset:.6},{transform:'scale(1) rotate(0)'}],{duration:620,easing:'cubic-bezier(.2,.72,.24,1)'})})}
-function chromeVisible(v,d=500){const L=APP.layers.chrome;L.style.visibility='visible';A(L,[{opacity:getComputedStyle(L).opacity},{opacity:v?1:0}],{duration:RM?1:d}).then(()=>{if(!v)L.style.visibility='hidden'})}
+function chromeVisible(v,d=500){[APP.layers.chrome,APP.layers.tail].forEach(L=>{L.style.visibility='visible';A(L,[{opacity:getComputedStyle(L).opacity},{opacity:v?1:0}],{duration:RM?1:d}).then(()=>{if(!v)L.style.visibility='hidden'})})}
 // G5-natural diya sound toggle (approved): irregular flicker, gutter, ember, smoke wisp, spark relight
 const DIYA_LABEL={on:'page sounds on',off:'page sounds off',helpOn:'tap to turn off',helpOff:'tap to turn on'}; // swap the diya wording here
 function fbm(seed){const a=vnoise(seed),b=vnoise(seed+17),c=vnoise(seed+41);return t=>a(t)*.55+b(t*2.17)*.3+c(t*4.73)*.15}

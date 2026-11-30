@@ -51,12 +51,12 @@ function wallRoom(root){const out={cards:[]};const BX=200,BY=118,BW=840,BH=540;s
   const tint=[C.raised,C.raised,C.parchLight||C.raised,'#f6ead2','#f3e3cf'][i%5];
   S('path',{d:cd,fill:tint},s);washPath(s,wobRect(-4,-4,w+8,h+8,[3,3,3,3],14),C.wash,.55,{class:'wash'});S('path',{d:cd,fill:tint,'fill-opacity':.55},s);inkPath(s,cd,{'stroke-width':1.3});
   S('path',{d:`M2 ${h+1} Q${w/2} ${h+5} ${w-2} ${h+1}`,fill:'none',stroke:'rgba(46,42,38,.18)','stroke-width':3},s);
-  for(let k=0;k<2;k++)inkPath(s,scrib(12,88+k*13,(k==1?.45:.8)*(w-26),1.3,7),{stroke:C.inkSoft,'stroke-width':.9});
+  if(p.k!='essay')for(let k=0;k<2;k++)inkPath(s,scrib(12,88+k*13,(k==1?.45:.8)*(w-26),1.3,7),{stroke:C.inkSoft,'stroke-width':.9});
   const px=Math.round(w*(.28+rnd()*.44));
   if(rnd()<.3){const tp=S('rect',{x:px-17,y:-6,width:34,height:12,fill:'rgba(233,201,120,.62)',transform:`rotate(${jit(9)} ${px} 0)`},s)}
   else{S('circle',{cx:px,cy:7,r:4.4,fill:rnd()<.8?C.terra:C.lamp},s);S('circle',{cx:px-1.3,cy:5.7,r:1.3,fill:'#fff',opacity:.45},s)}
   H('div',{position:'absolute',left:'11px',top:'15px',width:w-24+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'10.5px',letterSpacing:'.16em',color:C.gold},c,p.k);
-  H('div',{position:'absolute',left:'11px',top:'31px',width:w-24+'px',maxHeight:'40px',overflow:'hidden',display:'-webkit-box',webkitLineClamp:'2',webkitBoxOrient:'vertical',fontFamily:'Kalam,cursive',fontSize:(p.t.length>30?'13px':p.t.length>22?'14px':'15px'),lineHeight:'20px',color:C.ink},c,p.t);{const g=pieceGist(p.t);if(g)H('span',{},c,', '+g).className='sr'}
+  H('div',{position:'absolute',left:'11px',top:'31px',width:w-24+'px',maxHeight:'40px',overflow:'hidden',display:'-webkit-box',webkitLineClamp:'2',webkitBoxOrient:'vertical',fontFamily:'Kalam,cursive',fontSize:(p.t.length>30?'13px':p.t.length>22?'14px':'15px'),lineHeight:'20px',color:C.ink},c,p.t);{const g=pieceGist(p.t);if(g)H('span',{},c,', '+g).className='sr'}if(p.k=='essay')H('div',{position:'absolute',left:'11px',top:'74px',fontFamily:'Kalam,cursive',fontSize:'12px',lineHeight:'16px',color:C.inkSoft},c,'on substack'); // audit con-003: essays carry on at substack; sits above the next row's overlap, read after the title
   const lifted=`rotate(${rot*.4}deg) translateY(-6px) scale(1.04)`;
   c.addEventListener('pointerenter',()=>{if(APP.busy)return;c.style.zIndex=200;A(c,[{transform:`rotate(${rot}deg)`},{transform:lifted}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'})});
   c.addEventListener('pointerleave',()=>{if(APP.busy)return;A(c,[{transform:lifted},{transform:`rotate(${rot}deg)`}],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'}).then(()=>{if(!c.matches(':hover'))c.style.zIndex=z})});
@@ -94,7 +94,10 @@ function openIndex(){if(APP.indexOpen)return;APP.indexOpen=true;const L=APP.laye
  const first=item('poetry shelf',()=>{shut();goRoom(0)},21);item('story shelf',()=>{shut();goRoom(1)},21);item('writing room',()=>{shut();goRoom(2)},21);item('guestbook',()=>{shut();goRoom(3)},21);let going=false;
  y+=10;H('div',{position:'absolute',left:'40px',top:y+'px',fontFamily:"'EB Garamond',serif",fontWeight:'600',fontSize:'17px',letterSpacing:'.12em',color:C.inkFaint},dr,'top works');y+=30; // hand-picked, in order
  DATA.topWorks.list.slice(0,5).forEach(w=>item(w.t.toLowerCase(),async()=>{if(going)return;going=true;await shut();await openWork(w)},17));
- y+=14;item('about',async()=>{if(going)return;going=true;await shut();navPush('#/about');route()},15);item('privacy',async()=>{if(going)return;going=true;await shut();navPush('#/privacy');route()},15);item('say hello',async()=>{if(going)return;going=true;await shut();openHello()},15);
+ y+=14;item('about',async()=>{if(going)return;going=true;await shut();navPush('#/about');route()},15);
+ // audit phase a: resume and portfolio one click from every room (plain links, same look and rhythm as the items)
+ {const link=(t,u,ext)=>{const a=H('a',{position:'absolute',left:'40px',top:y+'px'},dr,t);a.href=u;a.className='lnk';a.style.fontSize='15px';a.style.fontFamily="'EB Garamond',serif";if(ext){a.target='_blank';a.rel='noopener me'}y+=15+22;return a};link('resume','/resume');link('portfolio','https://shreerajnarwade.com/',1)}
+ item('privacy',async()=>{if(going)return;going=true;await shut();navPush('#/privacy');route()},15);item('say hello',async()=>{if(going)return;going=true;await shut();openHello()},15);
  if(!RM){A(dr,[{transform:'translateX(-420px)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.72,.24,1)'});A(dim,[{opacity:0},{opacity:1}],{duration:500})}
  setTimeout(()=>first.focus({preventScroll:true}),RM?0:300);
  const key=e=>{if(e.key=='Escape'){e.stopPropagation();shut()}};document.addEventListener('keydown',key,true);dim.addEventListener('click',()=>shut());close.b.addEventListener('click',()=>shut());

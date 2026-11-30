@@ -22,7 +22,7 @@ function navClose(h){if(APP.instant)return;if(history.state&&history.state.otla)
 APP.closers=new Set();
 function onRouteClose(f){APP.closers.add(f);return ()=>APP.closers.delete(f)}
 // everything behind an open overlay or book is inert: no focus, no clicks, not read out
-function bgInert(v){if(!APP.layers)return;[APP.layers.room,APP.layers.chrome].forEach(l=>{if(v)l.setAttribute('inert','');else l.removeAttribute('inert')})}
+function bgInert(v){if(!APP.layers)return;[APP.layers.room,APP.layers.chrome,APP.layers.tail].forEach(l=>{if(v)l.setAttribute('inert','');else l.removeAttribute('inert')})}
 function closeAll(){APP.instant=true;APP.busy=false;
  try{if(APP.bookApi&&APP.bookApi.kill)APP.bookApi.kill();[...APP.closers].forEach(f=>{APP.closers.delete(f);try{f()}catch(e){console.error(e)}})}finally{APP.instant=false}
  APP.busy=false;APP.indexOpen=false;APP.pieceApi=null;
@@ -48,8 +48,8 @@ let lastPV='';function pageview(){const path=routePath();if(path==lastPV)return;
   APP.layers.room.id='pg-main';APP.layers.chrome.id='pg-menu';
   document.querySelectorAll('a.skip').forEach(a=>{const m=/nav|menu/.test(a.getAttribute('href'));a.setAttribute('href',m?'#pg-menu':'#pg-main');a.addEventListener('click',e=>go(e,m?menu:page))})}
  // the room chrome (index, titles, arrows, player, footer) and the top layer (sound toggle, loader) are labelled regions, so nothing sits outside a landmark
- APP.layers.chrome.setAttribute('role','region');APP.layers.chrome.setAttribute('aria-label','room controls');APP.layers.top.setAttribute('role','region');APP.layers.top.setAttribute('aria-label','page sounds');APP.layers.book.setAttribute('role','region');APP.layers.book.setAttribute('aria-label','open book');
- {const f=APP.layers.chrome.querySelector('footer');if(f){f.setAttribute('role','group');f.setAttribute('aria-label','site credits')}}
+ APP.layers.chrome.setAttribute('role','region');APP.layers.chrome.setAttribute('aria-label','room controls');APP.layers.tail.setAttribute('role','region');APP.layers.tail.setAttribute('aria-label','music and credits');APP.layers.top.setAttribute('role','region');APP.layers.top.setAttribute('aria-label','page sounds');APP.layers.book.setAttribute('role','region');APP.layers.book.setAttribute('aria-label','open book');
+ {const f=APP.layers.tail.querySelector('footer');if(f){f.setAttribute('role','group');f.setAttribute('aria-label','site credits')}}
  const hideSvg=root=>{(root.tagName&&root.tagName.toLowerCase()=='svg'?[root]:[...(root.querySelectorAll?root.querySelectorAll('svg'):[])]).forEach(s=>{if(!s.hasAttribute('role')&&!s.hasAttribute('aria-label')&&!s.closest('[role=img]'))s.setAttribute('aria-hidden','true')})};
  const st=document.getElementById('stage')||document.body;hideSvg(st);
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1)hideSvg(n)}))).observe(st,{childList:true,subtree:true});
