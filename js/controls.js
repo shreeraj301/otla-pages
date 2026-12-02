@@ -27,6 +27,8 @@ function buildChrome(){const L=APP.layers.chrome;const ch=APP.chrome={};
   const P=[];for(let k=0;k<40;k++){const a=k/40*Math.PI*2;const rr=6+5*Math.pow(Math.abs(Math.cos(a*2.5)),.8)+jit(.5);P.push([16+rr*Math.cos(a),16+rr*Math.sin(a)])}const d=smooth(P);
   const bl=S('g',{style:'transform-origin:16px 16px'},m.s);const fg=S('g',{transform:`rotate(${MARK_TILT[i]} 16 16)`},bl);const fill=S('path',{d,fill:PASTEL[i],'fill-opacity':0,filter:'url(#rough)'},fg);inkPath(fg,d,{'stroke-width':1.4});const dot=S('circle',{cx:16,cy:16,r:1.8,fill:C.ink},fg);
   m.b.addEventListener('click',()=>goRoom(i));ch.marks.push({b:m.b,fill,bl,dot})});
+ // buy me a coffee link, bottom left (coffee.js): before the player, so the tab order runs left to right
+ if(typeof buildCoffee=='function')buildCoffee(APP.layers.tail);
  // music player, bottom right
  buildPlayer(APP.layers.tail);
  const footRight=W-(parseFloat(APP.player.box.style.left)+parseFloat(APP.player.box.style.width));
