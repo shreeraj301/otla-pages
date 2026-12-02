@@ -168,3 +168,10 @@ html.js #txt{position:absolute!important;width:1px;height:1px;margin:-1px;paddin
 /* cloudflare turnstile on the forms: invisible unless a click is needed, then a quiet paper box */
 .ts-box{margin:2px 0 12px;padding:8px 10px 6px;background:#fbf7ef;border:1.3px dashed #b9ad9c;border-radius:6px 3px 7px 4px}.ts-box[hidden]{display:none}.ts-cap{font:14px Kalam,cursive;color:#5a534b;margin:0 0 6px}/* in the small note card the check floats as a paper slip just above the button, only while cloudflare needs a click */
 .ts-box.slip{position:absolute;left:0;right:0;bottom:54px;z-index:5;margin:0;border-style:solid;box-shadow:0 6px 18px rgba(46,42,38,.18)}
+
+
+/* buy me a coffee link (coffee.js): steam rises over the cup on hover or keyboard focus, and stays put under reduced motion */
+.coffee .steam{opacity:0;transform:translateY(3px);transition:opacity 300ms ease,transform 300ms ease}
+.coffee:hover .steam,.coffee:focus-visible .steam{opacity:.85;transform:none;transition:opacity 420ms cubic-bezier(.2,.72,.24,1),transform 700ms cubic-bezier(.2,.72,.24,1)}
+.coffee.rm .steam{transform:none}
+@media (prefers-reduced-motion:reduce){.coffee .steam{transform:none;transition:opacity 150ms}}

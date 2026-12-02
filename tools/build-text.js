@@ -24,7 +24,7 @@ const HOME_D=grab('index.html',/<meta name="description" content="([^"]*)"/,'hom
 const FORM='https://forms.gle/b6qtMNXZrVwM4N6T7';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const R=k=>ROOMS.find(r=>r.id==k);const url=r=>'/'+r;
-const nav=`<nav id="txt-nav" aria-label="otla pages"><ul>${ROOMS.map(r=>`<li><a href="${r.id=='poetry'?'/':url(r.id)}">${r.name}</a></li>`).join('')}<li><a href="/about">about</a></li><li><a href="/resume">resume</a></li><li><a href="/say-hello">say hello</a></li><li><a href="/privacy">privacy</a></li></ul></nav>`;
+const nav=`<nav id="txt-nav" aria-label="otla pages"><ul>${ROOMS.map(r=>`<li><a href="${r.id=='poetry'?'/':url(r.id)}">${r.name}</a></li>`).join('')}<li><a href="/about">about</a></li><li><a href="/resume">resume</a></li><li><a href="/say-hello">say hello</a></li><li><a href="https://buymeacoffee.com/madebyshreeraj" rel="noopener">buy me a coffee</a></li><li><a href="/privacy">privacy</a></li></ul></nav>`;
 const room=(k,body='')=>`<h2>${R(k).title}</h2><p>${R(k).help}</p>${body}`;
 const books=()=>`<ul>${DATA.shelf.poetry.map(([n])=>`<li><a href="/poetry/${DATA.slug(n)}">${esc(n)}</a>, ${(DATA.books[n]||[]).length} poems</li>`).join('')}</ul>`;
 const pieceLink=p=>`<a href="/writing/${DATA.slug(p.t)}">${esc(p.t)}</a>`;
