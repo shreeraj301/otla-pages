@@ -4,7 +4,7 @@ const SEO={base:'https://otlapages.com/',
  stories:['the story shelf | otla pages','my longer stories, bound and shelved for a quiet evening.'],
  writing:['the writing room | otla pages','my poems and essays, pinned to a hand-drawn wall.'],
  guestbook:['the guestbook wall | otla pages','leave a note on my guestbook wall for whoever comes in after you. i read every one before it goes up.'],
- about:['about me | otla pages',"architect turned product designer. i design and build tools that make complicated things feel simple, and i write the poems and essays on otla pages."],
+ about:['about me | otla pages',"ai-native product designer with an architecture background. i design and build tools that make complicated things feel simple, and i write the poems and essays on otla pages."],
  'say-hello':['say hello | otla pages','write to me: a hello, a thought about something you read, a question, or a note about the site. i read every one.'],
  privacy:['privacy | otla pages','how i treat your visit to otla pages: no accounts, no tracking cookies, visits counted without knowing who you are, and form notes kept in a private sheet.'],
  nf:['page not found | otla pages','this page wandered off. there is a gap on my shelf where it used to be. head back to the shelf and pick another book.']};

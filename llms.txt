@@ -5,7 +5,7 @@
 Website: https://otlapages.com/
 Author: Shreeraj Narwade (https://otlapages.com/about)
 
-Shreeraj Narwade is an architect turned product designer in India. He designs and builds tools that make complicated, information-heavy things feel simple, like money, paperwork and reading.
+Shreeraj Narwade is an AI-native product designer with an architecture background in India. He designs and builds tools that make complicated, information-heavy things feel simple, like money, paperwork and reading.
 
 ## Rooms
 
@@ -13,7 +13,7 @@ Shreeraj Narwade is an architect turned product designer in India. He designs an
 - [the story shelf](https://otlapages.com/stories): longer tales, bound and shelved for a quiet evening.
 - [the writing room](https://otlapages.com/writing): poems and essays, pinned where the light is good.
 - [the guestbook wall](https://otlapages.com/guestbook): leave a note for whoever comes in after you.
-- [about me](https://otlapages.com/about): architect turned product designer. i design and build tools that make complicated things feel simple, and i write the poems and essays on otla pages.
+- [about me](https://otlapages.com/about): ai-native product designer with an architecture background. i design and build tools that make complicated things feel simple, and i write the poems and essays on otla pages.
 - [resume](https://otlapages.com/resume): the resume page, with a pdf download at https://otlapages.com/shreeraj-narwade-resume.pdf
 - [say hello](https://otlapages.com/say-hello): write to me: a hello, a thought about something you read, a question, or a note about the site. i read every one.
 - [privacy](https://otlapages.com/privacy): how i treat your visit to otla pages: no accounts, no tracking cookies, visits counted without knowing who you are, and form notes kept in a private sheet.
@@ -69,7 +69,7 @@ the stories are still being written. Story books will land on these shelves as t
 
 ## About me
 
-i trained as an architect and finished my b.arch in 2026. i'm an architect turned product designer, and i design and build tools that make complicated things feel simple, carrying the way buildings are planned into how screens and interfaces get made. i also write poems and essays, and otla pages is where they live: just a bunch of rooms for my words, drawn by me.
+i trained as an architect and finished my b.arch in 2026. i'm an ai-native product designer with an architecture background, and i design and build tools that make complicated things feel simple, carrying the way buildings are planned into how screens and interfaces get made. i also write poems and essays, and otla pages is where they live: just a bunch of rooms for my words, drawn by me.
 
 - work: [portfolio](https://shreerajnarwade.com/)
 - work: [resume](https://otlapages.com/resume)

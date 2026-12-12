@@ -54,7 +54,7 @@ for(const [k,f] of Object.entries(files)){const fp=path.join(root,f);let h=fs.re
 // llms.txt: a plain guide for answer engines, from the same copy
 const U=p=>base+p;const L=[];
 L.push('# Otla Pages','',`> ${HOME_D}`,'',`Website: ${base}`,`Author: Shreeraj Narwade (${U('about')})`,'',
-  'Shreeraj Narwade is an architect turned product designer in India. He designs and builds tools that make complicated, information-heavy things feel simple, like money, paperwork and reading.','',
+  'Shreeraj Narwade is an AI-native product designer with an architecture background in India. He designs and builds tools that make complicated, information-heavy things feel simple, like money, paperwork and reading.','',
  '## Rooms','',...ROOMS.map(r=>`- [${r.title}](${r.id=='poetry'?base:U(r.id)}): ${r.help}`),`- [about me](${U('about')}): ${SEO.about[1]}`,`- [resume](${U('resume')}): the resume page, with a pdf download at ${U('shreeraj-narwade-resume.pdf')}`,`- [say hello](${U('say-hello')}): ${SEO['say-hello'][1]}`,`- [privacy](${U('privacy')}): ${SEO.privacy[1]}`,'',
  '## Poetry books','',...DATA.shelf.poetry.map(([n])=>`- [${n}](${U('poetry/'+DATA.slug(n))}): ${ctx.seoBookDesc(n)}`),'',
  '## The writing room','',...DATA.pieces.map(p=>`- [${p.t}](${U('writing/'+DATA.slug(p.t))}): ${p.k}`+(p.k=='essay'?`, keep reading on Substack: ${(LK[p.t]||LKD)[0]}`:'')),'',
