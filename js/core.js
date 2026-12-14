@@ -10,7 +10,7 @@ function seed(v){_s=v}
 const SFX={ctx:null,buf:{},raw:{},el:{}};
 // the newer sounds come in variant sets (below). they ship as opus with an mp3 fallback, tested the same way as the music, and load after the first tap
 // so the page itself stays as light as before. the older flips and the two old book sounds stay mp3 and load up front as they always did
-const SETS={'diya-blowout':['diya-blowout-a','diya-blowout-b','diya-blowout-c'],'diya-relight':['diya-relight-a','diya-relight-b','diya-relight-c'],'cassette-play':['cassette-play-a','cassette-play-b'],'cassette-pause':['cassette-pause-a','cassette-pause-b'],
+const SETS={'diya-blowout':['diya-blowout-a','diya-blowout-c'],'diya-relight':['diya-relight-a','diya-relight-b','diya-relight-c'],'cassette-play':['cassette-play-a','cassette-play-b'],'cassette-pause':['cassette-pause-a','cassette-pause-b'],
  'book-open':['book-open-a','book-open-b','book-open'],'book-close':['book-close-a','book-close-b','book-close'],'guestbook-note':['guestbook-note-a','guestbook-note-b']};
 const SFX2=new Set(Object.values(SETS).flat().filter(n=>/-[abc]$/.test(n)));
 // the two old book sounds were recorded much louder than the flips; their gain brings them to the same level as the rest
