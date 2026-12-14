@@ -8,17 +8,32 @@ function el(tag,cls,parent,html){const e=document.createElement(tag);if(cls)e.cl
 function seed(v){_s=v}
 // page sounds: fetched and decoded up front into Web Audio buffers, so a turn plays the instant it starts (no new Audio per turn)
 const SFX={ctx:null,buf:{},raw:{},el:{}};
-function sfxLoad(name){if(SFX.raw[name])return;SFX.raw[name]=fetch('sound/'+name+'.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
- try{const a=new Audio('sound/'+name+'.mp3');a.preload='auto';a.volume=.55;a.load();SFX.el[name]=a}catch(e){}}
+// the newer sounds come in variant sets (below). they ship as opus with an mp3 fallback, tested the same way as the music, and load after the first tap
+// so the page itself stays as light as before. the older flips and the two old book sounds stay mp3 and load up front as they always did
+const SETS={'diya-blowout':['diya-blowout-a','diya-blowout-c'],'diya-relight':['diya-relight-a','diya-relight-b','diya-relight-c'],'cassette-play':['cassette-play-a','cassette-play-b'],'cassette-pause':['cassette-pause-a','cassette-pause-b'],
+ 'book-open':['book-open-a','book-open-b','book-open'],'book-close':['book-close-a','book-close-b','book-close'],'guestbook-note':['guestbook-note-a','guestbook-note-b']};
+const SFX2=new Set(Object.values(SETS).flat().filter(n=>/-[abc]$/.test(n)));
+// the two old book sounds were recorded much louder than the flips; their gain brings them to the same level as the rest
+const SFXG={'book-open':.13,'book-close':.06};const sfxGain=n=>SFXG[n]||.55;
+function sfxOpus(){if(sfxOpus.v==null){try{sfxOpus.v=/probably|maybe/.test(document.createElement('audio').canPlayType('audio/ogg; codecs=opus')||'')}catch(e){sfxOpus.v=false}}return sfxOpus.v}
+function sfxUrl(n){return 'sound/'+n+(SFX2.has(n)&&sfxOpus()?'.opus':'.mp3')}
+function sfxLoad(name){if(SFX.raw[name])return;SFX.raw[name]=fetch(sfxUrl(name)).then(r=>r.arrayBuffer()).catch(()=>null);
+ // a sound that arrives after the audio context exists is decoded as it lands
+ if(SFX.ctx)SFX.raw[name].then(ab=>ab&&SFX.ctx.decodeAudioData(ab.slice(0)).then(b=>SFX.buf[name]=b).catch(()=>{}));
+ try{const a=new Audio(sfxUrl(name));a.preload='auto';a.volume=sfxGain(name);a.load();SFX.el[name]=a}catch(e){}}
+function sfxLazy(){if(SFX.lazyDone)return;SFX.lazyDone=1;const go=()=>SFX2.forEach(sfxLoad);if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,300)}
 function sfxCtx(){if(SFX.ctx)return SFX.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;SFX.ctx=new AC();
  Object.keys(SFX.raw).forEach(n=>SFX.raw[n].then(ab=>ab&&SFX.ctx.decodeAudioData(ab.slice(0)).then(b=>SFX.buf[n]=b).catch(()=>{})));return SFX.ctx}
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,e=>{if(e.isTrusted)APP.acted=true;const c=sfxCtx();if(c&&c.state=='suspended')c.resume().catch(()=>{})},{capture:true,passive:true}));
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,e=>{if(e.isTrusted)APP.acted=true;const c=sfxCtx();if(c&&c.state=='suspended')c.resume().catch(()=>{});if(e.isTrusted&&APP.sound)sfxLazy()},{capture:true,passive:true}));
 sfxLoad('page-turn');['flip2','flip3','flip4','book-close','book-open'].forEach(sfxLoad);
 // page turns pick one of four flip sounds at random, never the same one twice in a row
 const FLIPS=['page-turn','flip2','flip3','flip4'];let lastFlip=-1;function flipSfx(){let k;do{k=Math.floor(Math.random()*FLIPS.length)}while(k==lastFlip);lastFlip=k;sfx(FLIPS[k])}
-function sfx(name){APP.sfx.push({name,t:performance.now(),on:APP.sound});if(!APP.sound)return;sfxLoad(name);const c=sfxCtx();
- if(c&&SFX.buf[name]&&c.state=='running'){const src=c.createBufferSource();src.buffer=SFX.buf[name];const g=c.createGain();g.gain.value=.55;src.connect(g).connect(c.destination);src.start(0);return}
- try{const a=SFX.el[name];if(a){a.currentTime=0;a.play().catch(()=>{});SFX.el[name]=a.cloneNode();SFX.el[name].volume=.55;SFX.el[name].load()}}catch(e){}}
+function sfx(name,force){APP.sfx.push({name,t:performance.now(),on:APP.sound});if(!APP.sound&&!force)return;sfxLoad(name);const c=sfxCtx();
+ if(c&&SFX.buf[name]&&c.state=='running'){const src=c.createBufferSource();src.buffer=SFX.buf[name];const g=c.createGain();g.gain.value=sfxGain(name);src.connect(g).connect(c.destination);src.start(0);return}
+ try{const a=SFX.el[name];if(a){a.currentTime=0;a.play().catch(()=>{});SFX.el[name]=a.cloneNode();SFX.el[name].volume=sfxGain(name);SFX.el[name].load()}}catch(e){}}
+// one variant from a set, at random, never the same one twice in a row (the same idea as the page turns). force plays it with the sound off:
+// only the diya's own blow-out uses that, since it is the sound of the switch itself
+const LASTV={};function sfxSet(set,force){const L=SETS[set];let k=0;if(L.length>1)do{k=Math.floor(Math.random()*L.length)}while(k==LASTV[set]);LASTV[set]=k;sfx(L[k],force)}
 // two-tone focus ring (ink outer, paper inner) as an svg inside a control
 function ring(btn,w,h,sd=91){const s=S('svg',{class:'ring',width:w+12,height:h+12,viewBox:`-6 -6 ${w+12} ${h+12}`},btn);seed(sd);const d=wobRect(-3,-3,w+6,h+6,[1,1,1,1],10);inkPath(s,d,{stroke:C.raised,'stroke-width':5,filter:''});inkPath(s,d,{stroke:C.ink,'stroke-width':2});return s}
 // roughed lamp wash blob used for hover

@@ -101,7 +101,7 @@ function buildDiya(Lyr){const btn=H('button',{pointerEvents:'auto'},Lyr);btn.cla
  const on=()=>{btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','page sounds on');setLbl('on',RM?0:260);dimDiya(0);if(RM){mode='lit';L=1;still();fl.style.opacity=1;return}
   emitting=false;emberA=0;spark.style.transformOrigin='30px 34.5px';spark.setAttribute('opacity',1);A(spark,[{opacity:1,transform:'scale(.4)'},{opacity:1,transform:'scale(1.6)',offset:.4},{opacity:0,transform:'scale(.6)'}],{duration:200,easing:'ease-out'}).then(()=>spark.setAttribute('opacity',0));
   setTimeout(()=>{mode='in';t0=performance.now();vel=6},110)};
- btn.addEventListener('click',()=>{APP.sound=!APP.sound;localStorage.setItem('otla.sound',APP.sound?'on':'off');APP.sfx.push({name:APP.sound?'sound-on':'sound-off',t:performance.now()});APP.sound?on():off();if(!APP.sound&&APP.player)musicQuiet()});
+ btn.addEventListener('click',()=>{APP.sound=!APP.sound;localStorage.setItem('otla.sound',APP.sound?'on':'off');APP.sfx.push({name:APP.sound?'sound-on':'sound-off',t:performance.now()});APP.sound?on():off();sfxSet(APP.sound?'diya-relight':'diya-blowout',true);if(APP.sound)sfxLazy();if(!APP.sound&&APP.player)musicQuiet()});
  if(!APP.sound)off(true);APP.diya=btn}
 // opt-in music player, option C cassette card: tape window with two reels, gold progress line (click or drag to seek), prev / play-pause / next, gold off
 // audio: two or more decks through Web Audio gains; every change is an equal-power crossfade that starts from wherever the gains are right now
@@ -158,7 +158,8 @@ function buildPlayer(L){const P=APP.player={i:0,state:'idle',decks:[]};const PX=
  const pb=ctl(box,121,y,z,z,'play music',115);lampWash(pb.s,-2,-2,z+4,z+4,.6,116);circ(pb.s,z/2,z/2,15,109);P.icon=inkPath(pb.s,'',{'stroke-width':1.7});P.btn=pb.b;
  P.setIcon=pl=>{P.icon.setAttribute('d',pl?`M${z*.38} ${z*.27} L${z*.37} ${z*.73} M${z*.62} ${z*.27} L${z*.63} ${z*.73}`:`M${z*.36} ${z*.26} L${z*.76} ${z*.5} L${z*.36} ${z*.74} Z`);pb.b.setAttribute('aria-label',pl?'pause music':'play music')};P.setIcon(false);
  const off=H('button',{position:'absolute',left:'204px',top:'58px',fontFamily:'Kalam,cursive',fontSize:'13px',lineHeight:'18px',color:GOLD,pointerEvents:'auto'},box,'<span style="border-bottom:1px solid '+GOLD+'">music off</span>');off.className='lnk hit tap';tap44(off,{down:true});off.style.color=GOLD;P.off=off;
- [pb.b,P.prevB,P.nextB].forEach(b=>b.classList.add('pctl'));pb.b.addEventListener('click',()=>P.state=='playing'?musicPause():musicTry(P.i));P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
+ [pb.b,P.prevB,P.nextB].forEach(b=>b.classList.add('pctl'));pb.b.addEventListener('click',()=>{if(P.state=='playing'){sfxSet('cassette-pause');musicPause();return}const lit=APP.sound;musicTry(P.i);// pressing play with the diya out relights it first; the click waits a beat so the two do not pile up
+  if(lit)sfxSet('cassette-play');else setTimeout(()=>sfxSet('cassette-play'),350)});P.prevB.addEventListener('click',()=>musicSkip(-1));P.nextB.addEventListener('click',()=>musicSkip(1));
  // track lengths are written into TRACKS (measured from the files with ffprobe), so the time shows before anything plays
  // and no audio is fetched until a song is actually played
  if(P.t1&&P.state!='playing'&&P.state!='paused')P.t1.textContent=fmt(TRACKS[P.i].dur);off.addEventListener('click',()=>musicStop());
