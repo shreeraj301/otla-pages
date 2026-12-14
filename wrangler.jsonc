@@ -7,6 +7,8 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-11-19",
   "observability": { "enabled": true },
+  // branch previews (workers builds runs `wrangler preview` on every branch except main); the block can stay empty, everything else is shared with the live worker
+  "previews": {},
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
